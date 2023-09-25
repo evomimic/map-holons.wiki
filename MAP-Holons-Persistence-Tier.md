@@ -1,8 +1,8 @@
-The **_MAP Holons Persistence Tier_** is built on the _**holochain platform**_. It specifies a single Zome type (map_holons) that consist of a Holon EntryType and a SmartLink LinkType. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on MAP Descriptors that are managed in shared Metaspaces. The MAP Holons Persistence Tier can store any information that can be described by MAP Descriptors. MAP Descriptors can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component.
+The **_MAP Holons Persistence Tier_** is built on the _**holochain platform**_. It specifies a single Zome type (`map_holons`) that consist of a `Holon EntryType` and a `SmartLink LinkType`. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _MAP Holons Persistence Tier_ can store, validate, and provide access to any information that can be described by _MAP Descriptors_. M_AP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
 
 ## Holon EntryType
 
-MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. 
+MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. 
 
 ```
 pub struct Holon {
@@ -24,7 +24,7 @@ pub struct PropertyMap {
 }
 ```
 
-Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a BaseValueType that determines how values of that property type will be represented in a given language binding. A small set of BaseValueTypes is supported in the prototype. The number of supported BaseValueTypes will grow as the MAP evolves. 
+Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
 
 ```
 pub enum PropertyValue {
@@ -42,8 +42,6 @@ pub enum PropertyValue {
 Holons are related to each other via _holon relationships_. The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. 
 
 Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of `HolonReferences`. For a 1-to-1 relationship, that collection will just contain a single reference. 
-
-
 
 # MAP Query Engine
 
