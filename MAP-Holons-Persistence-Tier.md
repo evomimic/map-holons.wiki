@@ -1,4 +1,4 @@
-
+The **_MAP Holons Persistence Tier_** is built on the _**holochain platform**_. It specifies a single Zome type (map_holons) that consist of a Holon EntryType and a SmartLink LinkType. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on MAP Descriptors that are managed in shared Metaspaces. The MAP Holons Persistence Tier can store any information that can be described by MAP Descriptors. MAP Descriptors can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component.
 
 ## Holon EntryType
 
