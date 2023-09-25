@@ -1,12 +1,12 @@
-The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (similar to [Open Cypher](https://opencypher.org)Open Cypher).
+The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (similar to [Open Cypher](https://opencypher.org)).
 
 ## Query Evaluator
 
 ## SmartLinks Layer
 
 * Manages creation and deletion of SmartLinks
-* Creates 1 SmartLink for each defined _access_path_spec for a _role_name_ of a relationship.
-* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering and sorting of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+* Creates 1 SmartLink for each defined _access_path_spec for each navigable _role_name_ of a relationship.
+* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
 * Specifically,  
     * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
