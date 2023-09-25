@@ -94,10 +94,10 @@ The Rust definition of a SmartLink is as follows:
 pub struct SmartLink {			
 	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
 	from_address: EntryHash, // identifies the from-holon for this relationship
-	target_address: EntryHash, // identifies the to-holon for this relationships
-	direction: SmartLinkDirection, // determines role_name and which address is used as the base address in the Link 
-        access_path: AccessPathSpec, // specifies which of the relationship role's offered_access_paths applies to this link	
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
+	to_address: EntryHash, // identifies the to-holon for this relationships
+	direction: SmartLinkDirection, // determines role_name and address mapping 
+        access_path: AccessPathSpec, // specifies which offered_access_paths applies to this link	
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes
 }			
 
 pub enum SmartLinkDirection {
