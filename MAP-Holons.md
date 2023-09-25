@@ -1,7 +1,3 @@
-Home page for MAP Holons wiki
-
-A
-
 # Introduction  
 This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with MAP Descriptors and MAP Visualizers comprise the foundational (L0) layer of the Memetic Activation Platform (MAP). At its core, all MAP information can be represented as self-describing, active Holons or HolonRelationships. Holons have an extensible set of **_properties_**, participate in **_relationships_**, offer a set of behavioral capabilities referred to as **_affordances_**, and include a reference to their HolonDescriptor. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its RelationshipDescriptor that specifies what holon types are the _source_ and _target_ of that relationship and what _constraints_ apply to each direction of that relationship. 
 
@@ -17,9 +13,7 @@ MAP Holons consist of three subsystems:
 
 
 
-# Foundational Concepts
 
-_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. A HolonSpace can store **any** information that can be described by MAP Descriptors. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. A _**MAP Query Engine**_ supports execution of fairly rich queries on top of the holochain storage layer.
 
 ## Holon EntryType
 
