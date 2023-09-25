@@ -18,7 +18,7 @@ The _**SmartLinks Component**_ of the _**MAP Query Engine**_ is responsible for:
 
 The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)).
 
-Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one role_name_ of a relationship. Each of these elements is explained below.
+Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one navigable role_name_ of a relationship. Each of these elements is explained below.
 
 MAP RelationshipDescriptors describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (from-source-to-target or from-target-to-source) is described by a RelationshipRole. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
 
@@ -118,7 +118,7 @@ In this case, both of the SmartLinks for this Holon need to be deleted for this 
 
 ## Navigating a Relationship
 
-The holochain  function can be used to get a vector of links for a relationship. The holochain [get_links](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function returns a vector of `Links` that match the filtering conditions specified in the the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
+The holochain [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function can be used to get a vector of links for a relationship. It returns a vector of `Links` that match the filtering conditions specified in the the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
 
 ```
 pub struct GetLinksInput {
