@@ -5,7 +5,7 @@ MAP Visualizers, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN),
 
 ## MAP Holons Architecture
 MAP Holons consist of three subsystems:  
-![image](https://github.com/evomimic/map-holons/assets/17620758/b89a2383-8b0c-4e47-84dd-79e7d7b7fd93)
+![image](https://github.com/evomimic/map-holons/assets/17620758/9c6121a0-4679-43ae-85b5-2f117ce7ad27)
 
 * **_MAP Uniform API_**. Offers a very general interface, that supports create, update, delete and retrieval and querying for any type of holon, navigating any type of holon relationship, and invocation of any type of affordance. The MAP Uniform API is used by DAHN and MAP Visualizers. HolonAdaptors can be used to transform calls on the Uniform API into calls on other Holochain or non-Holochain applications.   
 * _**MAP Holons Data Manager**_. Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an _**information graph**_. The MAP Query Engine supports queries against this information graph.  
