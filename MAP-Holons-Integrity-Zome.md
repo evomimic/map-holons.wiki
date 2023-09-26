@@ -1,4 +1,6 @@
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of a `Holon EntryType` and a `SmartLink LinkType`. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _MAP Holons Persistence Tier_ can store, validate, and provide access to any information that can be described by _MAP Descriptors_. M_AP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of a `Holon EntryType` and three LinkTypes:     `HolonUpdates`, `AllHolons`, and `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _MAP Holons Persistence Tier_ can store, validate, and provide access to any information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
+
+<INSERT HOLONS CLASS DIAGRAM HERE>
 
 ## Holon EntryType
 
@@ -42,6 +44,17 @@ pub enum PropertyValue {
 Holons are related to each other via _holon relationships_. The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. 
 
 Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of `HolonReferences`. For a 1-to-1 relationship, that collection will just contain a single reference. 
+
+
+
+
+
+***
+
+Everything beyond this point can probably be deleted.
+
+
+***
 
 # MAP Query Engine
 
