@@ -3,12 +3,14 @@ This document specifies the design for the _**MAP Holons**_ component of the MAP
 
 MAP Visualizers, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the MAP Holons Uniform API to access MAP information and generate human experiences of the MAP. DAHN leverages MAP Descriptors to visualize and edit properties, navigate relationships, and invoke affordances.  
 
-
+## MAP Holons Architecture
 MAP Holons consist of three subsystems:  
+![image](https://github.com/evomimic/map-holons/assets/17620758/b89a2383-8b0c-4e47-84dd-79e7d7b7fd93)
 
 * **_MAP Uniform API_**. Offers a very general interface, that supports create, update, delete and retrieval and querying for any type of holon, navigating any type of holon relationship, and invocation of any type of affordance. The MAP Uniform API is used by DAHN and MAP Visualizers. HolonAdaptors can be used to transform calls on the Uniform API into calls on other Holochain or non-Holochain applications.   
-* _**MAP Query Engine**_. Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an _**information graph**_. The MAP Query Engine supports queries against this information graph.  
-* _**MAP Persistence Tier**_. MAP Holons leverages holochain for its persistence tier. Specifically, the holons and holons_integrity zomes consist of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. The MAP Holons Persistence Tier can store **any** information that can be described by MAP Descriptors. MAP Descriptors can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component. 
+* _**MAP Holons Data Manager**_. Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an _**information graph**_. The MAP Query Engine supports queries against this information graph.  
+* _**MAP Holons Integrity Zome**_. MAP Holons leverages holochain for its persistence tier. Specifically, the holons_integrity zomes consist of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. The MAP Holons Persistence Tier can store **any** information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component. 
+* _**Holochain Persistence Tier**_. Holochain handles persistent storage and retrieval of data to/from a distributed set of agent-centric devices. It also dispatches integrity_zome validation functions are various stages within the data lifecycle. Access to this tier is provided by the holochain `hdi` API.
 
 
 
