@@ -1,10 +1,10 @@
 # Introduction  
-This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with MAP Descriptors and MAP Visualizers comprise the foundational (L0) layer of the Memetic Activation Platform (MAP). At its core, all MAP information can be represented as self-describing, active Holons or HolonRelationships. Holons have an extensible set of **_properties_**, participate in **_relationships_**, offer a set of behavioral capabilities referred to as **_affordances_**, and include a reference to their HolonDescriptor. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its RelationshipDescriptor that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
+This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptor_s and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN)**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_. At its core, all MAP information can be represented as self-describing, active Holons or HolonRelationships. Holons have an extensible set of **_properties_**, participate in **_relationships_**, offer a set of behavioral capabilities referred to as **_affordances_**, and include a reference to their HolonDescriptor. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its RelationshipDescriptor that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
 
-MAP Visualizers, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the MAP Holons Uniform API to access MAP information and generate human experiences of the MAP. DAHN leverages MAP Descriptors to visualize and edit properties, navigate relationships, and invoke affordances.  
+_MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the MAP Holons Uniform API to access MAP information and generate human experiences of the MAP. DAHN leverages MAP Descriptors to visualize and edit properties, navigate relationships, and invoke affordances.  
 
-## MAP Holons Architecture
-MAP Holons consist of three subsystems:  
+# MAP Holons Architecture
+The logical architecture for MAP Holons is depicted in the following diagram:  
 ![image](https://github.com/evomimic/map-holons/assets/17620758/9c6121a0-4679-43ae-85b5-2f117ce7ad27)
 
 * **_MAP Uniform API_**. Offers a very general interface, that supports create, update, delete and retrieval and querying for any type of holon, navigating any type of holon relationship, and invocation of any type of affordance. The MAP Uniform API is used by DAHN and MAP Visualizers. HolonAdaptors can be used to transform calls on the Uniform API into calls on other Holochain or non-Holochain applications.   
@@ -12,9 +12,32 @@ MAP Holons consist of three subsystems:
 * _**MAP Holons Integrity Zome**_. MAP Holons leverages holochain for its persistence tier. Specifically, the holons_integrity zomes consist of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. The MAP Holons Persistence Tier can store **any** information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component. 
 * _**Holochain Persistence Tier**_. Holochain handles persistent storage and retrieval of data to/from a distributed set of agent-centric devices. It also dispatches integrity_zome validation functions are various stages within the data lifecycle. Access to this tier is provided by the holochain `hdi` API.
 
+## MAP Uniform API
+<TBD>
+
+## MAP Holons Data Manager
+
+# MAP Query Engine
+
+The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (initially [Open Cypher](https://opencypher.org)Open Cypher).
 
 
+## SmartLinks Layer
 
+* Manages creation and deletion of SmartLinks
+* Creates 1 SmartLink for each defined _access_path_spec for a _role_name_ of a relationship.
+* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering and sorting of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+
+* Specifically,  
+    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
+    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
+
+The layer ABOVE the SmartLinks layer can then perform filtering and sorting (and pagination) on the "suffix" of the SmartLink's content field. Note that the `extra` entry is not really required, since I have access to the actual Holon via its ActionHash if I need to access more of its fields than will fit in the SmartLink's content field. Some sort of flag should be included to indicate when values were too long to fit into content.
+    
+
+# Holons Integrity Zome
+
+Persistence storage of Holons and their properties is based on the `Holon EntryType`. Holon Relationships are realized via the `SmartLink LinkType`.
 
 
 ## Holon EntryType
@@ -62,23 +85,6 @@ Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-
 
 
 
-# MAP Query Engine
-
-The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (initially [Open Cypher](https://opencypher.org)Open Cypher).
-
-
-## SmartLinks Layer
-
-* Manages creation and deletion of SmartLinks
-* Creates 1 SmartLink for each defined _access_path_spec for a _role_name_ of a relationship.
-* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering and sorting of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
-
-* Specifically,  
-    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
-    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
-
-The layer ABOVE the SmartLinks layer can then perform filtering and sorting (and pagination) on the "suffix" of the SmartLink's content field. Note that the `extra` entry is not really required, since I have access to the actual Holon via its ActionHash if I need to access more of its fields than will fit in the SmartLink's content field. Some sort of flag should be included to indicate when values were too long to fit into content.
-    
 
 ## Holochain Storage Layer
 
