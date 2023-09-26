@@ -6,31 +6,32 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 
 # MAP Holons Storage Functions
 
-# Querying Holon Relationships via SmartLinks
+# SmartLinks Component
 
 `SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a relationship without (as much as possible) requiring linked holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
-The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)).
-
-
-MAP `RelationshipDescriptors` describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (`SourceToTarget` or `TargetToSource`) is described by a `RelationshipRole`. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
-
-Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one navigable role_name_ of a relationship. Each of these elements is explained below.
-
+The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). MAP `RelationshipDescriptors` describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (`SourceToTarget` or `TargetToSource`) is described by a `RelationshipRole`. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
 
 The _**SmartLinks Component**_ of the _MAP Data Manager_ is responsible for creating and deleting SmartLinks in response to operations that create, update, or delete holons and that add, update, and remove holons from holon relationships. Specifically, the SmartLinks component:
 * Creates 1 SmartLink for each defined **_access_path_** for a HolonType.
 * Creates 1 SmartLink for each defined **_access_path_** for each navigable **_role_name_** of a **_relationship_**.
-
 
 ## TODOS:
 1. The SmartLinks approach should also be used to support Holon Queries (e.g., get_all_xxx) queries. Sorting, filtering and pagination also apply to Holon queries -- as do offering multiple access paths.
 1. Define FilterSpecs for Holons and HolonRelationships
 1. 
 
-SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability by holochain's _get_links(_) function. The SmartLink query functions provide filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability by holochain's _get_links(_) function. 
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/91712023-a748-496c-b669-0342c01d2492)
+Holochain's get_links() function offers the following filtering options on Links:
+* by Link tags that start with a supplied prefix
+* link added time (before/after)
+
+
+
+The SmartLink component adds additional filtering functionality as well as sorting and pagination. 
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/761dbc92-cc8e-46de-abbc-dfd0410fb507)
 
 * Specifically,  
     * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
