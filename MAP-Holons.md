@@ -5,7 +5,8 @@ _MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN
 
 # MAP Holons Architecture
 The logical architecture for MAP Holons is depicted in the following diagram:  
-![image](https://github.com/evomimic/map-holons/assets/17620758/82863b71-81d6-4415-904b-b795eed1615c)
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/4e0b9614-1122-43eb-afbe-7d8114092d17)
 
 * _**Holochain Persistence Tier**_. Holochain handles persistent storage and retrieval of data to/from a distributed set of agent-centric devices. It also dispatches _integrity_zome_ validation functions at various stages within the data lifecycle. Access to this tier is provided by the holochain `hdi` API.   
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome). MAP Holons leverages holochain for its persistence tier. Specifically, the holons_integrity zomes consist of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. The MAP Holons Persistence Tier can store **any** information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component.  
