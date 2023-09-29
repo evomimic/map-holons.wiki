@@ -1,5 +1,7 @@
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of a `Holon EntryType` and three LinkTypes:     `HolonUpdates`, `AllHolons`, and `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _MAP Holons Persistence Tier_ can store, validate, and provide access to any information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
 
+_(TODO: Can/should HolonUpdates and AllHolons be reduced to SmartLinks?)_
+
 <INSERT HOLONS CLASS DIAGRAM HERE>
 
 ## Holon EntryType
