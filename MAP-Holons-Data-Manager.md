@@ -36,7 +36,7 @@ The SmartLink component adds additional filtering functionality as well as sorti
 ![image](https://github.com/evomimic/map-holons/assets/17620758/761dbc92-cc8e-46de-abbc-dfd0410fb507)
 
 * Specifically,  
-    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
+    * putting `role_name` and `access_path_name` at the beginning of the content field allows hdk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
     * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
 
 
