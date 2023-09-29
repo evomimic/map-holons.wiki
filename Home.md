@@ -1,4 +1,6 @@
-# Introduction  
+# MAP Holons
+
+
 This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptors_ and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN)**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_. At its core, all MAP information can be represented as _self-describing_, _active_ _Holons_ or _HolonRelationships_. Holons have an extensible set of **_properties_**, participate in **_relationships_**, offer a set of behavioral capabilities referred to as **_affordances_**, and include a reference to their HolonDescriptor. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its `RelationshipDescriptor` that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
 
 _MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the _MAP Holons Uniform API_ to access MAP information and generate human experiences of the MAP. DAHN leverages _MAP Descriptors_ to visualize and edit properties, navigate relationships, and invoke affordances.  
