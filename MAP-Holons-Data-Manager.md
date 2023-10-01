@@ -2,6 +2,18 @@
 
 Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an information graph. The _MAP Data Manager_ supports create, update and delete functions for this information graph and also provides a general graph query execution layer based on the Holons and SmartLinks provided by the _MAP Holons Integrity Zome_. Specifically, it supports filtered relationship navigation inspired by graph database query languages (e.g., [Open Cypher](https://opencypher.org)).
 
+## In-Memory Data Model
+
+```
+pub struct Holon {
+    descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
+    properties: PropertyMap, // values for the scalar properties of this holon
+    relationships: RelationshipMap, // a map of all of the relationships originating from this Holon 
+   
+}
+```
+
+The descriptor and properties are loaded directly from the Holon EntryType. The relationships are populated on demand.
 
 ## Data Manager Storage Functions
 
