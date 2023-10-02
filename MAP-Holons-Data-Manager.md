@@ -125,35 +125,22 @@ In this case, both of the SmartLinks for this Holon need to be deleted for this 
 
 ## MAP Query Engine
 
-The _MAP Query Engine_ leverages SmartLinks (and in the future AnchorLinks) to perform queries for MAP Holons.
+The _MAP Query Engine_ leverages SmartLinks to query relationships and AnchorLinks to query anchored holon collections.
+
+Query semantics are specified by QueryInput structures that can thought of as representing clauses within a query expression. Initially, the MAP Query Engine will support RelationshipQuery and AnchoredCollectionQuery clauses. The RelationshipQuery clause is shown below
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/ffd15823-ac20-4dfe-86d5-d9e68f815bda)
+
+The high-level flow for evaluating relationship queries is shown in the following diagram:
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/592e3bec-8522-4ea3-8b32-2f78ea3511c7)
 
 
-Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of holons (that may contain _1..n_ holons, constrained by the cardinality for that relationship). 
-
-A `RelationshipDescriptor` can specify one or more candidate sort orderings for the collection of holons returned through a `role_name` by including a vector of `SortSpec`.
-
-```
-pub struct SortSpec {
-   sort_items:Vec<SortField>, // An ordered list of one or more SortFields specifying how to sort the HolonCollection when retrieving Holons via this Relationship role_name. 
-}
-
-pub SortField {
-    property_name: String, // the property name within a PropertyMap whose values are to be sorted on
-    sort_direction: AscOrDesc, // indicates ascending or descending sort order
-}
-
-pub enum AscOrDesc {
-    Ascending, // A to Z
-    Descending, // Z to A
-}
-```
 
 For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
 1. by `publication_date`, `Ascending` (oldest to newest)
 1. by `publication_date`, `Descending` (newest to oldest)
 1. by _rating_, _Descending_, then by _title_, _Ascending_.
-
-
 
 
 The holochain [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function can be used to get a vector of links for a relationship. It returns a vector of `Links` that match the filtering conditions specified in the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
@@ -190,91 +177,6 @@ Suppose we have the Person Holon for Fritjof Capra and we want to find all of th
 
 This includes only links whose tag starts with the specified tag_prefix. 
 Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
-
-# Future Directions
-
-## Filtering and Sorting Relationship Collections
-
-
-
-
-
-
-
- 
-
-Relationships between Holons are represented using `RelationshipMaps`. 
-
-```
-pub struct RelationshipMap {
-   related_holons: BTreeMap<RoleName, BTreeMap<OrderSpec,RelationshipNavigation>>, 
-}
-
-pub type RoleName:String; // Relationship role_name
-pub type OrderSpecId: HolonReference<OrderSpec>;
-
-```
-
-Each entry in the outer BTreeMap corresponds to a RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
-
-```
-pub struct RelationshipNavigation {
-   descriptor: HolonReference, // Reference to the RelationshipDescriptor for this relationship
-   filter_spec: HolonReference, // Reference to the FilterSpec for this relationship
-   order_spec: HolonReference, // Reference to the OrderSpec for this flavor of this relationship
-   related_holons: Vec<SmartLink> // A place to store the retreived results of a fetch on this relationship
-
-}
-
-```
-
-
-
-
-
-Because the `actions` are determined by the HolonType (they don't have "values"), they needn't be included in the Holon EntryType itself. Invoking an action involves instantiating an Action objecthe actions available at any point in time are returned in Response objects
-
-
-
-
-
-### Supporting Data Structures
-
-```
-pub struct PropertyMap {
-   properties: BTreeMap<String, PropertyValue>, // where the key is the property_name
-}
-```
-
-The PropertyType enum specifies the list of supported base types for Properties. 
-```
-pub enum PropertyType {
-   String,
-   Boolean,
-   Integer,
-   ValueCollection,
-   HolonId,
-}
-```
-
-Values for each of the PropertyTypes are represented via the `PropertyValue` enum.
-```
-pub enum PropertyValue {
-   StringValue(StringValue),
-   BooleanValue(bool),
-   IntegerValue(i64),
-   ValueCollection<PropertyType>
-   HolonId(
-}
-```
-
-Since the 
-
-
-## HolonRelationships
-
-	
-
 
 ## SmartLinks Layer
 
