@@ -1,34 +1,12 @@
 # MAP Holons Data Manager  
 
-Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an information graph. The _MAP Data Manager_ supports create, update and delete functions for this information graph and also provides a general graph query execution layer based on the Holons and SmartLinks provided by the [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome). Specifically, it supports filtered relationship navigation inspired by graph database query languages (e.g., [Open Cypher](https://opencypher.org)). 
+The following diagram depicts the **MAP Holons Data Manager** in the context of the **MAP Holons Architecture**.
 
-## HolonCache
+![image](https://github.com/evomimic/map-holons/assets/17620758/889593e8-c5b3-4e51-a4f3-7267cb384068)
 
-This component allows Holon Records to be cached and retrieved via their `HolonId` (`ActionHash`). Because holochain records are immutable, the cache can be shared across sessions, while still remaining stateless from a client perspective. In other words, the cache can persist beyond the lifetime of a request on the MAP Holons component (though the feasibility and design for doing this in a Conductor process is TBD).
+Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an information graph. The _MAP Data Manager_ supports create, update and delete functions for this information graph via [Holon Storage Functions](#holon-storage-functions). The [Query Engine](#query-engine) provides a general graph query execution layer inspired by graph database query languages (e.g., [Open Cypher](https://opencypher.org)). The _Query Engine_ relies on the Holons and Links provided by the [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome). It also leverages SmartLinks (and AnchoredLinks) to support filtering, sorting, and pagination of query results. Creation and removal of these links is managed by the [SmartLink Manager](#SmartLink Manager). The [Holon Cache](#holon-cache) provides a cache of holon state and manages the retrieval of holons from the _Holons Integrity Zome_. 
 
-Another advantage of having immutable records, is that we don't have to worry about cached records becoming inconsistent with their backing store. This means, for example, it is not necessary to maintain a 'dirty bit'. The primary motivation for dropping cached records is to stay within memory constraints. We probably don't need to worry about this in the prototype, but a _Least Recently Used_ (LRU) cache replacement policy can be implemented. Each cache entry includes a `used_at` property that is updated on each access and can be leveraged by the LRU clean up process.
-
-```
-pub struct CachedHolon {  
-     id: HolonId,
-     used_at: Timestamp,
-     holon: Option<Record>,
-}
-
-pub struct HolonCache {  
-     map: HashMap<HolonId,Record>,
-}  
-
-```
-
-`HolonCache` provides the following methods:
-
-     `get(id:HolonId)-> Result<Record>` -- searches the cache for the specified id. If not found, the record is retrieved via the `map-holons` zome and a `CachedHolon` element is added to the `HolonCache`. Once the record identified by `id` is in the cache, its `used_at` property is set to the current time and a clone of the Record is returned.  
-     `load(holon_record : Record)-> Result<Record>` -- loads the specified record into the cache, if it is not already loaded.  
-     `clean() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory. The exact method it uses to determine which (and how many) records to remove is TBD.
-
-
-## SmartLinks
+## SmartLink Manager
 
 `SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution without (as much as possible) requiring linked holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
@@ -101,7 +79,7 @@ _TODO: The encoding of the prolog for anchor_holon SmartLinks is different than 
 
 Note that the grammar divides the tag content into two sections: _prolog_ (everything in the tag up through the '⊣' character) and _body_  everthing after the '⊣' character). The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name. The property values encoded AFTER the prolog, provide values that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK. 
 
-## Data Manager Storage Functions
+## Holon Storage Functions
 
 This component provides the basic Create, Update, and Delete (CUD) operations for holons and their relationships. The bulk of the implementation of the CUD functions are automatically generated by the holochain scaffolding tool for the `map-holons` coordinator zome. This section describes the SmartLink related behavior associated with each operation.
 
@@ -115,6 +93,8 @@ Create all of the _AnchorLinks_ for this Holon. (FUTURE)
 #### Adding a Holon to a Relationship
 
 SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each access_path defined on the _to-holon_ type for each navigable role for this relationship. 
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/36e9fa77-7fa9-4b6a-a0b6-f529c3e1fd62)
 
 Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`. _**TODO: Flesh out this example**_
 
@@ -182,61 +162,30 @@ Since the source HolonType for the _authoring_ relationship is Book and we want 
 ### Retrieving Subsequent Pages of QueryResults
 
 
-## Holon References
+## Holon Cache
 
-The need to express references to another object arises in multiple guises within the MAP. One example is [Shared Property Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Property-Descriptors#shared-or-dedicated-property-descriptors). If they are to be shared, they need to be separately stored (i.e., as Holons) and referenced from multiple HolonDescriptor properties.
+The [MAP Query Engine](#query-engine) returns vectors containing holon identifiers, not the holons themselves. All retrieval of holon state from the persistence tier is performed by the HolonCache. This component allows Holon Records to be cached and retrieved via their `HolonId` (`ActionHash`). Because holochain records are immutable, the cache can be shared across sessions, while still remaining stateless from a client perspective. In other words, the cache can persist beyond the lifetime of a request on the MAP Holons component (though the feasibility and design for doing this in a Conductor process is TBD).
 
-How should we represent such references? Is anything beyond ActionHash required? Do HolonReferences need to be a persistent EntryType (in the MAP Holons zome) or are they just in-memory data structures?
-
-## Reference as ActionHash:
-
-The simplest way may be with a `HolonReference` type that simply contains the `ActionHash` for the latest action performed on the desired `PropertyDescriptor` holon.
+Another advantage of having immutable records, is that we don't have to worry about cached records becoming inconsistent with their backing store. This means, for example, it is not necessary to maintain a 'dirty bit'. The primary motivation for dropping cached records is to stay within memory constraints. We probably don't need to worry about this in the prototype, but a _Least Recently Used_ (LRU) cache replacement policy can be implemented. Each cache entry includes a `used_at` property that is updated on each access and can be leveraged by the LRU clean up process.
 
 ```
-pub struct HolonReference {
-     id: ActionHash,
-}
-```
-But `ActionHash` is only intelligible as an identifier within a DHT. So if a reference is simply an `EntryHash`, we can only reference types defined in the same DHT as the referrer.
-
-#### Reference as Id + NameSpaceId
-
-```
-pub struct HolonReference {
-     id: EntryHash,
-     namespace: NamespaceId,
-}
-```
-The NamespaceId could, perhaps by the applicationId of the DHT containing the desired property descriptor. But this just pushes the issue one level higher. How are NamespaceId's resolved? In other words, what namespace contains the directory of NamespaceIds? _TODO: need to resolve this._
-
-#### References to Foreign (non-holochain) Objects
-
-The concept of Namespace could be generalized to allow references to objects not stored in holochain (i.e., with no concept of ActionHash or EntryHash). For example, in the semantic web, objects are referenced via [URI](https://en.wikipedia.org/wiki/Uniform_Resource_Identifier).
-
-While the ability to reference foreign objects will no doubt be required, generalizing the _MAP Object Reference Model_ feels a step too far. Holochain offers many affordances on its entries, including built-in ways to resolve these ActionHashes and EntryHashes. References to such foreign objects can perhaps better be handled via a separate ExternalReference type. than by (over-)generalizing the MAP Object Reference Model.
-
-
-#### Versioned References
-
-`ActionHash` is the identity that corresponds to a specific version of an entry. What if new versions have been created? Might we want to update the reference to refer to a new version of this entry? Must this decision always be mediated by human intervention, or are there circumstances where we might want to automatically update the reference to a new version. This could specified via a version update policy.
-
-It may make sense to store the `EntryId` as part of the `HolonReference` type and also way to specify the update policy. For now we can make the version update policy a simple enum.
-
-```
-pub struct HolonReference {
-     id: EntryHash,
-     namespace: NamespaceId,
-     tid: ActionHash, // the ActionHash of the original version of this Type 
-     version_update_policy: VersionUpdatePolicy,
+pub struct CachedHolon {  
+     id: HolonId,
+     used_at: Timestamp,
+     holon: Option<Record>,
 }
 
-pub enum VersionUpdatePolicy {
-     Manual,
-     AutoUpdate_Non_Breaking,
-}
+pub struct HolonCache {  
+     map: HashMap<HolonId,Record>,
+}  
+
 ```
-#### Typed References
 
-Since all independent objects are stored as holons in the MAP, the generic HolonReference type defined above can suffice to refer to _any_ type of object. This is very simple and flexible, but could lead to various kinds of errors. For example, when referring to a shared PropertyDescriptor via HolonReference, what if the type of the referenced holon is not PropertyDescriptor. These problems are similar to the issues encountered with dynamically typed vs. statically type programming languages. The advantage of statically types languages is that they can detect errors of this type at compile time vs. run-time. However, given the dynamic nature of the MAP, compile-time checking is not really an option. We_could_ define typed references and then check for type compatibility upon assignment by retrieving the referenced object and comparing its type, but this adds complexity and overhead to the updating transaction. A better option may be to defer such checking to validation functions. This approach favors the optimistic assumption that most of the time, the correct assignment happens.
+`HolonCache` provides the following methods:
 
-Thus... for now, we will adopt the approach of just defining a single generic HolonReference type with type checking deferred to validation functions.
+     `get(id:HolonId)-> Result<Record>` -- searches the cache for the specified id. If not found, the record is retrieved via the `map-holons` zome and a `CachedHolon` element is added to the `HolonCache`. Once the record identified by `id` is in the cache, its `used_at` property is set to the current time and a clone of the Record is returned.  
+     `load(holon_record : Record)-> Result<Record>` -- loads the specified record into the cache, if it is not already loaded.  
+     `clean() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory. The exact method it uses to determine which (and how many) records to remove is TBD.
+
+
+
