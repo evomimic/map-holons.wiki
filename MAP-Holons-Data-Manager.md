@@ -135,15 +135,19 @@ The high-level flow for evaluating relationship queries is shown in the followin
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/592e3bec-8522-4ea3-8b32-2f78ea3511c7)
 
-
-
 For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
 1. by `publication_date`, `Ascending` (oldest to newest)
 1. by `publication_date`, `Descending` (newest to oldest)
 1. by _rating_, _Descending_, then by _title_, _Ascending_.
 
+### Holochain HDK get_links()  
+Holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function offers the following filtering options on Links:
+* by LinkType (all SmartLinks share the SmartLink LinkType)
+* by link added time (before/after)
+* by author's AgentPubKey (the id of the Agent cell that created the link)
+* by Link tags that start with a supplied `tag_prefix`
 
-The holochain [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function can be used to get a vector of links for a relationship. It returns a vector of `Links` that match the filtering conditions specified in the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
+It returns a vector of links that match the filtering conditions specified in the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
 
 ```
 pub struct GetLinksInput {
@@ -158,17 +162,6 @@ pub struct GetLinksInput {
 
 In effect, each parameter specifies a filter condition and a `Link` is returned if and only if it meets all of the filter conditions provided. The tag_prefix filter condition uses _**starts-with**_ (not _**contains**_) logic. Only `Link's` whose `tag` property _starts with_ `tag_prefix` satisfy this condition.
 
-
-Holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function offers the following filtering options on Links:
-* by LinkType (all SmartLinks share the SmartLink LinkType)
-* by link added time (before/after)
-* by author's AgentPubKey (the id of the Agent cell that created the link)
-* by Link tags that start with a supplied `tag_prefix`
-
-The SmartLink component adds additional filtering functionality as well as sorting and pagination. 
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/761dbc92-cc8e-46de-abbc-dfd0410fb507)
-
 Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored:
 
 * `base_address` would be set to the ActionHash of the Person Holon for Fritjof Capra.
@@ -178,144 +171,15 @@ Suppose we have the Person Holon for Fritjof Capra and we want to find all of th
 This includes only links whose tag starts with the specified tag_prefix. 
 Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
 
-## SmartLinks Layer
+### Unpack Link to QueryResult
 
-* Manages creation and deletion of SmartLinks
-* Creates 1 SmartLink for each defined _access_path_spec for a _role_name_ of a relationship.
-* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering and sorting of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+### Filter
 
-* Specifically,  
-    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
-    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
+### Sort
 
-The layer ABOVE the SmartLinks layer can then perform filtering and sorting (and pagination) on the "suffix" of the SmartLink's content field. Note that the `extra` entry is not really required, since I have access to the actual Holon via its ActionHash if I need to access more of its fields than will fit in the SmartLink's content field. Some sort of flag should be included to indicate when values were too long to fit into content.
-    
+### Paginate
 
-# Holons Integrity Zome
-
-Persistence storage of Holons and their properties is based on the `Holon EntryType`. Holon Relationships are realized via the `SmartLink LinkType`.
-
-
-## Holon EntryType
-
-MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. 
-
-```
-pub struct Holon {
-    descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
-    properties: PropertyMap, // values for the scalar properties of this holon
-    relationships: RelationshipMap, // a map of all of the relationships originating from this Holon 
-    affordances: AffordanceMap, // the set of affordance (invokable actions) offered by this Holon in its current state
-}
-```
-
-
-### Holon Properties
-
-Property values are stored in a `PropertyMap` within the `Holon` EntryType. 
-
-```
-pub struct PropertyMap {
-    properties: BTreeMap<String,PropertyValue> // where the key is the `name` of that property
-}
-```
-
-Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a BaseValueType that determines how values of that property type will be represented in a given language binding. A small set of BaseValueTypes is supported in the prototype. The number of supported BaseValueTypes will grow as the MAP evolves. 
-
-```
-pub enum PropertyValue {
-    StringValue(StringValue),
-    BooleanValue(bool),
-    IntegerValue(i64),
-    AnyLinkableHash(AnyLinkableHash),
-    ActionHash(ActionHash),
-    EntryHash(EntryHash),
-}
-```
-
-### HolonRelationships
-
-Holons are related to each other via _holon relationships_. The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. 
-
-Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of `HolonReferences`. For a 1-to-1 relationship, that collection will just contain a single reference. 
-
-
-
-
-## Holochain Storage Layer
-
-This layer provides persistent storage functions for instances of `Holon EntryTypes` and `SmartLink LinkTypes`. It also supports retrieval of a Vec<Link> The holochain get_links() function(input: GetLinksInput) -> ExternResult<Vec<Link>>](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) provides retrieval of a Vec<
-
-* 
-Use get_link prefixes to select the desired relationship, role_name, and access_path. 
-* The remainder of the tag content can be used to store null separated property_values. The sequence of property_values to store is specified by the access_path.
-
-
-
-```
-pub struct AccessPathSpec {
-    relationship_descriptor: HolonReference,
-    role_name: String,
-    filter_spec: FilterSpec,
-
-    
-}
-
-
-get_related_holons(from_holon: HolonReference, using_access_path: AccessPath) -> ExternResult<Vec<Record>>. The Records returned are HolonReferences.
-
-```
-# Holon Zome Functions
-
-
-Relationships between Holons are realized via `SmartLinks.` A SmartLink is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without requiring linked entries to be retrieved. The concept and design of SmartLinks was inspired by the _**TrustAtom**_ concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). SmartLinks allow the MAP to support bi-directional navigation of any relationship. They also lay the foundation for supporting filtered and (eventually) ordered and paginated result sets.
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/1851328b-7a54-4d11-8433-7b071ca0c7b3)
-
-
-It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their `HolonId` as their key. The caching design is described here: (TODO: add wiki for caching design). 
-
-The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (similar to [Open Cypher](https://opencypher.org)).
-
-## Query Evaluator
-
-## SmartLinks Layer
-
-* Manages creation and deletion of SmartLinks
-* Creates 1 SmartLink for each defined _access_path_spec for each navigable _role_name_ of a relationship.
-* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
-
-* Specifically,  
-    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
-    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
-
-The layer ABOVE the SmartLinks layer can then perform filtering and sorting (and pagination) on the "suffix" of the SmartLink's content field. Note that the `extra` entry is not really required, since I have access to the actual Holon via its ActionHash if I need to access more of its fields than will fit in the SmartLink's content field. Some sort of flag should be included to indicate when values were too long to fit into content.
-    
-
-## Holochain Storage Layer
-
-
-
-* 
-Use get_link prefixes to select the desired relationship, role_name, and access_path. 
-* The remainder of the tag content can be used to store null separated property_values. The sequence of property_values to store is specified by the access_path.
-
-
-
-```
-pub struct AccessPathSpec {
-    relationship_descriptor: HolonReference,
-    role_name: String,
-    filter_spec: FilterSpec,
-
-    
-}
-
-
-get_related_holons(from_holon: HolonReference, using_access_path: AccessPath) -> ExternResult<Vec<Record>>. The Records returned are HolonReferences.
-
-
-
+### Retrieving Subsequent Pages of QueryResults
 
 
 ## Holon References
