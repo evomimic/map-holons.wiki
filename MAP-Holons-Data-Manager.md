@@ -9,7 +9,7 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). MAP `RelationshipDescriptors` describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (`SourceToTarget` or `TargetToSource`) is described by a `RelationshipRole`. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
 
 The _MAP Data Manager_ is responsible for creating and deleting SmartLinks in response to the various Create, Update, and Delete (CUD) operations it supports for holons and holon relationships. Specifically,   
-* One SmartLink is created for each defined **anchor_holon** for a HolonType. Common examples of anchor_holons are _All<holon-type-name>_ and _All<holon-type-name>Updates_. These SmartLinks the HolonId of their **_anchor-holon_** as their `base_address`.
+* One SmartLink is created for each defined **anchor_holon** for a HolonType. Common examples of anchor_holons are _All\<holon-type-name>_ and _All\<holon-type-name>Updates_. These SmartLinks use the `HolonId` of their **_anchor-holon_** as their `base_address`.
 * One SmartLink is created for each defined **_access_path_** for each navigable **_role_name_** of a **_relationship_**.
 
 The _MAP Data Manager's Query Engine_ leverages those SmartLinks to execute queries.
@@ -31,12 +31,15 @@ The SmartLink's `direction` property is used to determine how to map its `source
 
 The `link_type` parameter is always set to `SmartLink`.
 
-The `tag` parameter is encoded from various SmartLink fields as shown in the following table:
+The `tag` parameter is encoded from various SmartLink fields as shown below.
 
 
 #### Grammar for encoding SmartLink tags	
 
 Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
+
+_TODO: The encoding of the prolog for anchor_holon SmartLinks is different than the prolog of relationship SmartLinks -- instead of direction, relationship_descriptor, and role name, anchor_holons use anchor_holon_name + holon_descriptor. Additionally, some way of distinguishing anchor SmartLinks vs. relationship SmartLinks is required (probably ⚓ in the header_bytes as [0xE2][0x9A][0x93)). Support for AnchorLinks can probably be deferred._
+
 ```		
 | Field				| Field Type		| Length(bytes)	| Comments
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -69,18 +72,6 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 
 ```
-
-
-
-Holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function offers the following filtering options on Links:
-* by LinkType (all SmartLinks share the SmartLink LinkType)
-* by link added time (before/after)
-* by author's AgentPubKey (the id of the Agent cell that created the link)
-* by Link tags that start with a supplied `tag_prefix`
-
-The SmartLink component adds additional filtering functionality as well as sorting and pagination. 
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/761dbc92-cc8e-46de-abbc-dfd0410fb507)
 
 Note that the grammar divides the tag content into two sections: _prolog_ (everything in the tag up through the '⊣' character) and _body_  everthing after the '⊣' character). The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name. The property values encoded AFTER the prolog, provide values that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK. 
 
@@ -123,6 +114,17 @@ pub struct GetLinksInput {
 ```
 
 In effect, each parameter specifies a filter condition and a `Link` is returned if and only if it meets all of the filter conditions provided. The tag_prefix filter condition uses _**starts-with**_ (not _**contains**_) logic. Only `Link's` whose `tag` property _starts with_ `tag_prefix` satisfy this condition.
+
+
+Holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function offers the following filtering options on Links:
+* by LinkType (all SmartLinks share the SmartLink LinkType)
+* by link added time (before/after)
+* by author's AgentPubKey (the id of the Agent cell that created the link)
+* by Link tags that start with a supplied `tag_prefix`
+
+The SmartLink component adds additional filtering functionality as well as sorting and pagination. 
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/761dbc92-cc8e-46de-abbc-dfd0410fb507)
 
 Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored:
 
