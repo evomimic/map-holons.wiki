@@ -5,7 +5,7 @@ The following diagram depicts the **_MAP Holons Integrity Zome_** in the context
 
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of a **Holon** `EntryType` and **SmartLink** `LinkType`. Taken together, these can be thought of as representing the nodes and links of a graph database. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _[MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)_ is responsible for managing the creation of SmartLinks and mapping them into Holochain Link data structures as well as storing, validating, and querying any information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
 
-_(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functionality against AllHolons._
+_(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functionality against AllHolons.)_
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/c21fd14d-08d1-4286-9ffa-e010383f9670)
 
