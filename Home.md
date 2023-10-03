@@ -17,3 +17,6 @@ The logical architecture for MAP Holons is depicted in the following diagram:
 
 
 
+
+
+
