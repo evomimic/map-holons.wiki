@@ -4,7 +4,7 @@ The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) 
 
 _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functionality against AllHolons.)_
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/682a34dc-1c6b-4f0c-8f79-6b465ab26450)
+![image](https://github.com/evomimic/map-holons/assets/17620758/f841ef92-736e-4c7d-a1f4-462c04ec4d2a)
 
 ## Holon EntryType
 
@@ -20,8 +20,6 @@ Values for each of a Holon's properties are represented via the `PropertyValue` 
 ### RelationshipMap
 
 A holon's RelationshipMap provides the means for accessing other holons related through holon relationships. Holon relationships are bi-directional. Each direction of the relationship is identified by a `role_name` and this is used as the key within the `RelationshipMap`. The cardinality of the relationship determines how the target of the relationship is represented. 
-
-
 
 
 ## SmartLinks
