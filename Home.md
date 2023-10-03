@@ -1,14 +1,20 @@
-# MAP Holons
+## MAP Holons Home
+
+This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptors_ and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN)**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_. 
+
+## MAP Prototype Architecture
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/af32fa05-b7d4-403d-bbd4-a60b3ae6bbdb)
 
 
-This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptors_ and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN)**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_. At its core, all MAP information can be represented as _self-describing_, _active_ _Holons_ or _HolonRelationships_. Holons have an extensible set of **_properties_**, participate in **_relationships_**, offer a set of behavioral capabilities referred to as **_affordances_**, and include a reference to their HolonDescriptor. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its `RelationshipDescriptor` that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
+At its core, all MAP information can be represented as _self-describing_, _active_ _Holons_ or _HolonRelationships_. Holons have a reference to their HolonDescriptor, have an extensible set of **_properties_**, participate in **_relationships_**, and offer a set of behavioral capabilities referred to as **_affordances_**. As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _affordances_ they offer. Similarly, each instance of a HolonRelationship includes a reference to its `RelationshipDescriptor` that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
 
 _MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the _MAP Holons Uniform API_ to access MAP information and generate human experiences of the MAP. DAHN leverages _MAP Descriptors_ to visualize and edit properties, navigate relationships, and invoke affordances.  
 
-# MAP Holons Architecture
+## MAP Holons Architecture
 The logical architecture for MAP Holons is depicted in the following diagram:  
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/31c6daf1-03ce-4626-9260-369577fea6b5)
+![image](https://github.com/evomimic/map-holons/assets/17620758/e7d5c6b8-707a-4d41-b5bf-77f59a512a17)
 
 * _**Holochain Persistence Tier**_. Holochain handles persistent storage and retrieval of data to/from a distributed set of agent-centric devices. It also dispatches _integrity_zome_ validation functions at various stages within the data lifecycle. Access to this tier is provided by the holochain `hdi` API.   
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome). MAP Holons leverages holochain for its persistence tier. Specifically, the holons_integrity zome consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. The MAP Holons Persistence Tier can store **any** information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy a the MAP Holons component.  
