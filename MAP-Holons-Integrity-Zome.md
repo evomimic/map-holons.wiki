@@ -7,7 +7,7 @@ The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) 
 
 _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functionality against AllHolons.)_
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/c21fd14d-08d1-4286-9ffa-e010383f9670)
+![image](https://github.com/evomimic/map-holons/assets/17620758/682a34dc-1c6b-4f0c-8f79-6b465ab26450)
 
 ## Holon EntryType
 
