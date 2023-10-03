@@ -11,29 +11,21 @@ _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functio
 
 ## Holon EntryType
 
-MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. 
+MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. 
 
-```
-pub struct Holon {
-    descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
-    properties: BTreeMap<String, PropertyValue>,  // Key is property_name 
+### PropertyMap
 
-}
-```
+The PropertyMap stores the values for each of the Holon's properties (as specified in its HolonDescriptor).
 
 ### Property Values
 
-Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
+Values for each of a Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
 
-```
-pub enum PropertyValue {
-    StringValue(StringValue),
-    BooleanValue(bool),
-    IntegerValue(i64),
-    HolonId(ActionHash),
-    HolonDescriptorId(ActionHash),
-}
-```
+
+### RelationshipMap
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/17f58b9c-3c48-456d-adbe-4fa9c68222d8)
+
 
 ## SmartLinks
 
