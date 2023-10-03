@@ -11,13 +11,11 @@ _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functio
 
 ## Holon EntryType
 
-MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. 
+MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford.  
 
 ### PropertyMap
 
-The PropertyMap stores the values for each of the Holon's properties (as specified in its HolonDescriptor).
-
-### Property Values
+The PropertyMap stores the values for each of the Holon's properties (as specified in its `HolonDescriptor`).
 
 Values for each of a Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
 
