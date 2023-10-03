@@ -22,7 +22,7 @@ Values for each of a Holon's properties are represented via the `PropertyValue` 
 
 ### RelationshipMap
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/17f58b9c-3c48-456d-adbe-4fa9c68222d8)
+
 
 
 ## SmartLinks
