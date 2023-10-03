@@ -105,15 +105,20 @@ In this case, both of the SmartLinks for this Holon need to be deleted for this 
 
 ## MAP Query Engine
 
-The _MAP Query Engine_ leverages SmartLinks to query relationships and AnchorLinks to query anchored holon collections.
+The _MAP Query Engine_ leverages SmartLinks to query relationships and AnchorLinks to query anchored holon collections. Both relationship queries and anchored collection queries accept holon collections as input and produce holon collections as output. Thus, they may be composed together to provide powerful capabilities to query the MAP information graph. 
+
+Both query types include filtering capabilities. The following figure shows an example of how Human Agents could visualize and define filters.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/51718b7d-37b0-494c-9da2-1d5968b39abc)
+
 
 Query semantics are specified by QueryInput structures that can thought of as representing clauses within a query expression. Initially, the MAP Query Engine will support RelationshipQuery and AnchoredCollectionQuery clauses. The RelationshipQuery clause is shown below
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/ffd15823-ac20-4dfe-86d5-d9e68f815bda)
+![image](https://github.com/evomimic/map-holons/assets/17620758/c118a8ce-4a33-45ac-918f-ff1216f80b8e)
 
-The high-level flow for evaluating relationship queries is shown in the following diagram:
+The high-level flow for evaluating queries is shown in the following diagram:
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/592e3bec-8522-4ea3-8b32-2f78ea3511c7)
+![image](https://github.com/evomimic/map-holons/assets/17620758/46aa05d1-f5c3-4934-984a-62ecb4bc6460)
 
 For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
 1. by `publication_date`, `Ascending` (oldest to newest)
@@ -151,7 +156,9 @@ Suppose we have the Person Holon for Fritjof Capra and we want to find all of th
 This includes only links whose tag starts with the specified tag_prefix. 
 Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
 
-### Unpack Link to QueryResult
+### Unpack Link to QueryResult  
+
+This step maps the vector of holochain links returned by get_links() into the QueryResultHeader and Element representations shown in the diagram above. This puts them into a more usable representation for filtering, sorting and pagination.
 
 ### Filter
 
