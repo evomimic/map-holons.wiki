@@ -1,5 +1,4 @@
 [MAP Holons](https://github.com/evomimic/map-holons/wiki/Home)
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
-* [MAP Holon Reference Model](https://github.com/evomimic/map-holons/wiki/MAP-Holon-Reference-Model)
 * [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)
 * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
