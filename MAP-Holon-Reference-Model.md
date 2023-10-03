@@ -1,4 +1,4 @@
-The need to express references to another object arises in multiple guises within the MAP. For example, in Holon Relationships whose "to- cardinality" is [0..1} or [1], we just want to store the reference to the related holon. Another frequent example is each holon's reference to its `HolonDescriptor`. 
+The need to express references to another object arises in multiple guises within the MAP. For example, in Holon Relationships whose "to- cardinality" is [0..1] or [1], we just want to store the reference to the related holon. Another frequent example is each holon's reference to its `HolonDescriptor`. 
 
 _**How should we represent such references?**_
 
@@ -18,7 +18,7 @@ _**How should we represent such references?**_
 EntryHashes are not guaranteed to be unique.
 
 #### Use DnaHash + ActionHash for Foreign References
-Under the assumption that the DnaHash is different for each DHT, even they are clones. Then DnaHash can identify the specific DHT within which the ActionHash can be resolved.
+Under the assumption that the `DnaHash` is different for each DHT, even they are clones. Then `DnaHash` can identify the specific DHT within which the `ActionHash` can be resolved. The method for discovering and connecting to foreign DHT's identified by their DnaHash is TBD.
 
 #### Versioned References
 
