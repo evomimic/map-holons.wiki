@@ -22,6 +22,8 @@ Values for each of a Holon's properties are represented via the `PropertyValue` 
 A holon's RelationshipMap provides the means for accessing other holons related through holon relationships. Holon relationships are bi-directional. Each direction of the relationship is identified by a `role_name` and this is used as the key within the `RelationshipMap`. The cardinality of the relationship determines how the target of the relationship is represented. 
 
 
+
+
 ## SmartLinks
 
 Holon Relationships are represented via the `SmartLinks` `LinkType`. `SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a relationship without (as much as possible) requiring linked holon entries to be retrieved. See _[MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)_ for details on the management and use of SmartLinks. 
