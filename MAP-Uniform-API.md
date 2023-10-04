@@ -8,7 +8,11 @@
 * (Eventually) asynchronous requests and callbacks will be supported.
 * Modeled after RESTful patterns.
 
-### Holon Affordances
+### Queries
+Query a holon collection
+Get next page of results
+Navigate a relationship
+
 
 #### HolonBuilder Workflow
 Create HolonBuilder
