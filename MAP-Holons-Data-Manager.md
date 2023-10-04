@@ -162,12 +162,23 @@ This step maps the vector of holochain links returned by get_links() into the Qu
 
 ### Filter
 
+In this stage, the filter_spec provided for this query is evaluated for each Element in the Query result. Type-specific comparator operators perform the specified comparison operations. Results of individual filter comparisons are combined based on the Boolean operator associated with each filter element. If the final result evaluates to `false`, that element is removed from the query results.
+
+Note that as long as all of the property names referenced in the filter spec are included in the SmartLink's access_path, the filter evaluations can be performed without having to retrieve the to-holon referenced by the SmartLink. If any property is required for filtering that was not included in the access_path, the to-holon is fetched via the [Holon Cache Manager](#holon-cache-manager). 
+
+After all elements have been evaluated, only elements that pass the filter conditions will remain in the query result.
+
 ### Sort
+
+Once filtering is completed, the remaining elements can be sorted based on the OrderByClause included in the QueryInput. As with filtering, if values for any property specified in the OrderByClause was NOT encoded in the access path, the _to-holon_ is fetched via the [Holon Cache Manager](#holon-cache-manager).
 
 ### Paginate
 
+If the number of filtered and sorted elements remaining in the query result exceeds the limit specified in the QueryInput, only the first limit elements are returned in the result. The result can also include _result_count_ value so the client knows how many elements satisfy the filter condition. A get_next_page Affordance is also included in the query result. It contains the sort key and to-holon address for the last element returned in the results.
+
 ### Retrieving Subsequent Pages of QueryResults
 
+The client can invoke the get_next_page request returned as a result of the previous call. The _stateless server principle_ means that the server will no longer have the query result from the previous query, so the execution steps will need to be repeated. Because of the nature of distributed, eventually consistent systems, the links returned by Holochain could be different.
 
 ## Holon Cache
 
