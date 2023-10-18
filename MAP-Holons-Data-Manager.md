@@ -90,7 +90,7 @@ SmartLink creation is triggered when a _target holon_ is added to a relationship
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/36e9fa77-7fa9-4b6a-a0b6-f529c3e1fd62)
 
-Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`. _**TODO: Flesh out this example**_
+Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ relationship and one from _The Systems View of Life_ for the _authored_by_ relationship. _**TODO: Flesh out this example**_
 
 #### Removing a Holon from a Relationship
 
