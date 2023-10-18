@@ -8,13 +8,13 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 
 ## SmartLink Manager
 
-`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution without (as much as possible) requiring linked holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution without (as much as possible) requiring linked holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. `RelationshipSmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. AnchoredSmartLinks (), enable efficient access to collections of Holons via link Anchors. 
 
-The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). MAP `RelationshipDescriptors` describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (`SourceToTarget` or `TargetToSource`) is described by a `RelationshipRole`. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
+The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `Descriptors` (see [MAP Descriptors](https://github.com/evomimic/map-descriptors2/wiki)). MAP `RelationshipDescriptors` describe _uni-directional_ relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable relationship, is a relationship for which `navigation_is_allowed` is `true`. 
 
 The _MAP Data Manager_ is responsible for creating and deleting SmartLinks in response to the various Create, Update, and Delete (CUD) operations it supports for holons and holon relationships. Specifically,   
-* One SmartLink is created for each defined **anchor_holon** for a HolonType. Common examples of anchor_holons are _All\<holon-type-name>_ and _All\<holon-type-name>Updates_. These SmartLinks use the `HolonId` of their **_anchor-holon_** as their `base_address`.
-* One SmartLink is created for each defined **_access_path_** for each navigable **_role_name_** of a **_relationship_**.
+* One AnchoredSmartLink is created for each defined **anchor_holon** for a HolonType. Common examples of anchor_holons are _All\<holon-type-name>_ and _All\<holon-type-name>Updates_. These SmartLinks use the `HolonId` of their **_anchor-holon_** as their `base_address`.
+* One RelationshipSmartLink is created for each defined **_access_path_** for each navigable **_relationship_** for which that holon is either a source or target.
 
 The _MAP Data Manager's Query Engine_ leverages those SmartLinks to execute queries.
 
@@ -28,10 +28,6 @@ Creating a holochain `Link` for a SmartLink requires values for the following pa
     link_type: LinkType,
     tag: LinkTag
 ```
-
-The SmartLink's `direction` property is used to determine how to map its `source_address` and `target_address` to the `Link's` `base_address` and `target_address` fields. Specifically,
-* for SourceToTarget, HC `base_address` = SmartLink `source_address` and HC `target_address` = SmartLink `target_address`
-* for TargetToSource, HC `base_address` = SmartLink `target_address` and HC `target_address` = SmartLink `source_address` 
 
 The `link_type` parameter is always set to `SmartLink`.
 
@@ -56,8 +52,6 @@ _TODO: The encoding of the prolog for anchor_holon SmartLinks is different than 
 | relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
 |				| 			|		| RelationshipDescriptor that provides metadata about this
 |				| 			|		| relationship. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| role_name			| String		|     90	| the role_name of the relationship in this direction
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00], delimits the end of the role_name value
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -84,7 +78,7 @@ Note that the grammar divides the tag content into two sections: _prolog_ (every
 This component provides the basic Create, Update, and Delete (CUD) operations for holons and their relationships. The bulk of the implementation of the CUD functions are automatically generated by the holochain scaffolding tool for the `map-holons` coordinator zome. This section describes the SmartLink related behavior associated with each operation.
 
 #### Create Holon  
-Create all of the _AnchorLinks_ for this Holon. (FUTURE)  
+Create all of the _AnchorLinks_ for this Holon.
 #### Delete Holon  
 Delete all of the _AnchorLinks_ for this Holon. (FUTURE) 
 #### Update Holon (i.e., create new version of a Holon)  
