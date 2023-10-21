@@ -6,6 +6,16 @@ _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functio
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/f841ef92-736e-4c7d-a1f4-462c04ec4d2a)
 
+## HolonSpace EntryType
+A **_HolonSpace_** is holon that serves as a container for other _Holons_. _HolonSpace_ is a foundation at L0 for L1 _**AgentSpaces**_.
+
+Every holon belongs to exactly one HolonSpace. A _HolonSpace_ maintains a map of other HolonSpaces to which it is linked. A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_. 
+
+**_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first be linked to the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
+
+### HolonSpaces and Cache Managers
+
+other allow holons in one HolonSpace to be related to holons in other HolonSpaces.
 ## Holon EntryType
 
 MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford.  
