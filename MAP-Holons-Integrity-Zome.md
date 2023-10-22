@@ -1,13 +1,13 @@
 # MAP Holons Integrity Zome
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of a **Holon** `EntryType` and **SmartLink** `LinkType`. Holons store their property values. Taken together, these can be thought of as representing the nodes and links of a graph database. SmartLinks enable efficient access to holon collections and for efficiently navigating relationships between holons. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _[MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)_ is responsible for managing the creation of SmartLinks and mapping them into Holochain Link data structures as well as storing, validating, and querying any information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **HolonSpace** and **Holon** `EntryTypes` and **SmartLink** `LinkType`. Holons store their property values. Taken together, these can be thought of as representing the nodes and links of a graph database. SmartLinks enable efficient access to holon collections and for efficiently navigating relationships between holons. Holons and SmartLinks reference and rely on _MAP Descriptors_ that are managed in shared Metaspaces. The _[MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)_ is responsible for managing the creation of SmartLinks and mapping them into Holochain Link data structures as well as storing, validating, and querying any information that can be described by _MAP Descriptors_. _MAP Descriptors_ can be extended and edited in real-time without having to recompile or redeploy the _MAP Holons_ component.
 
 _(TODO: Add the design for AnchorHolons and AnchorLinks to provide query functionality against AllHolons.)_
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/f841ef92-736e-4c7d-a1f4-462c04ec4d2a)
 
 ## HolonSpace EntryType
-A **_HolonSpace_** is holon that serves as a container for other _Holons_. _HolonSpace_ is a foundation at L0 for L1 _**AgentSpaces**_.
+A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
 
 Every holon belongs to exactly one HolonSpace. A _HolonSpace_ maintains a map of other HolonSpaces to which it is linked. A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_. 
 
