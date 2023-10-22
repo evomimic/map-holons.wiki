@@ -6,7 +6,7 @@ The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) 
 ## HolonSpace EntryType
 A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/d1a531f8-5bbc-4f30-91a5-f5590034dd94)
+![image](https://github.com/evomimic/map-holons/assets/17620758/b8d2591f-2b5f-4618-8296-a1e301ec45b7)
 
 Every holon belongs to exactly one HolonSpace. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace.
 
