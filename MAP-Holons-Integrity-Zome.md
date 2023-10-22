@@ -1,6 +1,6 @@
 # MAP Holons Integrity Zome
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **HolonSpace** and **Holon** `EntryTypes` and **SmartLink** `LinkType`. SmartLinks are used to represent HolonRelationships and to provide access to collections of Holons. 
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **_HolonSpace_** and **_Holon_** `EntryTypes` and **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons. 
 
 
 ## HolonSpace EntryType
@@ -14,9 +14,6 @@ A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via
 
 **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
 
-### HolonSpaces and Cache Managers
-
-other allow holons in one HolonSpace to be related to holons in other HolonSpaces.
 ## Holon EntryType
 
 MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford.  
