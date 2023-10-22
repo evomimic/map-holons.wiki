@@ -193,6 +193,12 @@ pub struct HolonCache {
 
 ```
 
+### Cache Managers and HolonSpaces
+
+In addition to caching local holon records, a HolonCache caches holon records from referenced HolonSpaces. d
+
+
+
 `HolonCache` provides the following methods:
 
      `get(id:HolonId)-> Result<Record>` -- searches the cache for the specified id. If not found, the record is retrieved via the `map-holons` zome and a `CachedHolon` element is added to the `HolonCache`. Once the record identified by `id` is in the cache, its `used_at` property is set to the current time and a clone of the Record is returned.  
