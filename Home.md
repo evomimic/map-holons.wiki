@@ -12,7 +12,7 @@ At its core, all MAP information can be represented as _self-describing_, _activ
 _MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN), use the _MAP Holons Uniform API_ to access MAP information and generate human experiences of the MAP. DAHN leverages _MAP Descriptors_ to visualize and edit properties, navigate relationships, and invoke affordances.  
 
 ### MAP Holons Architecture
-The logical architecture for MAP Holons is depicted in the following diagram:  
+The logical architecture for MAP Holons component is depicted in the following diagram:  
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/dd58466f-671e-4032-a0aa-41913be73fa4)
 
