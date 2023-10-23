@@ -1,6 +1,6 @@
 # MAP Holons Integrity Zome
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **_HolonSpace_** and **_Holon_** `EntryTypes` and **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons. 
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **_HolonSpace_** and **_Holon_** `EntryTypes` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons. 
 
 
 ## HolonSpace EntryType
@@ -12,11 +12,11 @@ Every holon belongs to exactly one HolonSpace. HolonSpaces have a `holons` relat
 
 A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via a `references`/`referenced_by` relationship.
 
-**_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
+As described below, **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
 
 ## Holon EntryType
 
-MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**affordances**_ that Holons of that type afford.  
+MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
 
 ### PropertyMap
 
