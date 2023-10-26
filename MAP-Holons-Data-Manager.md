@@ -6,12 +6,10 @@ The following diagram depicts the **MAP Holons Data Manager** in the context of 
 
 Since everything in MAP is represented as holons (nodes) or relationships (links), MAP data can be viewed as an information graph. As its foundation, the MAP Holons Data Manager relies on Holon References and a Holon Cache. The [Holon Cache](#holon-cache) provides a cache of holon state and manages the retrieval of holons from the _Holons Integrity Zome_. The _MAP Data Manager_ supports create, update and delete functions for this information graph via [Holon Storage Functions](#holon-storage-functions). The [Query Engine](#query-engine) provides a general graph query execution layer inspired by graph database query languages (e.g., [Open Cypher](https://opencypher.org)). The _Query Engine_ relies on the Holons and Links provided by the [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome). It also leverages SmartLinks to support filtering, sorting, and pagination of query results. Creation and removal of these links is managed by the [SmartLink Manager](#SmartLink Manager). 
 
-## Holon References
 
-Relationships between holons are represented via the _RelationshipTarget_ type -- an enum with the following variants:
 
-## Holon References
-The need to express references to another object arises in multiple guises within the MAP. For example, in Holon Relationships whose "to- cardinality" is [0..1] or [1], we just want to store the reference to the related holon. 
+# Holon References
+The need to express references to another object arises in multiple guises within the MAP. The prime example is in Holon Relationships whose "to- cardinality" is [0..1] or [1], we just want to store the reference to the related holon. 
 
 _**How should we represent such references?**_
 
@@ -25,40 +23,42 @@ _**How should we represent such references?**_
 1. _**Support versioned references**_ -- where holons support semantic versioning, support the ability to update to new versions of holons per a _version_update_ policy.
 1. _**Support foreign references**_ (FUTURE) -- to objects that reside in a different systems (i.e., outside the MAP). Note that the method for identifying such objects is specific to the foreign system being referenced. 
 
+- **_Use ActionHash for Local References._** EntryHashes are not guaranteed to be unique.
+- **_Type-checking should be performed as a validation whenever a HolonReference is established_**
+- **_Assume we always have access to the appropriate HolonDescriptor when we need it for this type checking WITHOUT having to store a descriptor reference in the HolonReference itself._**
+- **_Policies for governing version updates should be defined at the descriptor-level, not the instance-level and are likely to be performed as a background task (their design is still pending), so there doesn't seem to be any requirement related to versioning that affects the current structure of HolonReferences._**
 
-## Design Considerations
+#### Use RelationshipTarget as the datatype for representing Holon relationships within a holon.
 
-#### Use ActionHash for Local References
-EntryHashes are not guaranteed to be unique.
+```  
+pub enum RelationshipTarget {
+    ZeroOrOne(Option<HolonReference>),
+    ExactlyOne(HolonReference),
+    Many(HolonCollectionReference)
+    
+}
 
-#### hrl's 
-In a [DM with Guillem](https://discord.com/channels/@me/1022595018239778947/1158723310515933204), he discussed the use of _Holon Resource Locators_ (hrl) to refer to objects in external DHT's. This concept was added to the [We app](https://github.com/lightningrodlabs/we/blob/1c7cdbd1bfcbe9d61949cff67d6d0f3d3a8d7a9d/ui/libs/we-applet/src/types.ts). Hrl's use a syntax similar to URL's: `hrl://DNAHASH/ANYDHTHASH`. In this design, ANYDHTHASH is the ActionHash or EntryHash of the external object and DNAHASH is the unique identifier for the DHT within which ANYDHTHASH can be resolved. In this design, hrl's are resolved on the client side via a [TypeScript service](https://github.com/lightningrodlabs/we/blob/1c7cdbd1bfcbe9d61949cff67d6d0f3d3a8d7a9d/ui/app/src/processes/hrl/locate-hrl.ts#L23). This assumes the client-side is maintaining a table of bindings to known DHT's -- i.e., the client-side is assuming the same responsibility for resolving hrl's that DNS plays when resolving URL's.
+```
 
-In the MAP, HolonReferences need to be resolvable on the server-side. Thus, the DNS-like service needs to be maintained in the server (i.e., in a Rust Coordinator Zome). Thus, _We-like_ hrl's are not directly applicable to the MAP.
+For any given relationship, the appropriate variant is selected based on the target cardinalities specified by the RelationshipDescriptorbfor that relationship. If the max_target_cardinality is greater than 1, then the Many variant is selected. Otherwise, a HolonReference is used. If the `min_target_cardinality` = 0, then the `ZeroOrOne` variant is selected, otherwise the `ExactlyOne` variant is selected.
 
-#### Typed References
+The _HolonReference_ enum is used to represent both local holons (i.e., in the same HolonSpace as the source holon) and external holons (i.e., in a different HolonSpace).
 
-Since all independent objects are stored as holons in the MAP, the generic HolonReference type defined above can suffice to refer to _any_ type of object. This is very simple and flexible, but could lead to various kinds of errors. For example, when referring to a shared PropertyDescriptor via HolonReference, what if the type of the referenced holon is not PropertyDescriptor. These problems are similar to the issues encountered with dynamically typed vs. statically type programming languages. The advantage of statically types languages is that they can detect errors of this type at compile time vs. run-time. However, given the dynamic nature of the MAP, compile-time checking is not really an option. Run-time type checking for HolonReferences is the best we can do, but it seems desirable. 
+```
+pub enum HolonReference {
+    LocalReference(HolonId),
+    ExternalReference(ExternalHolonReference),
+}
 
-This means we need access to the intended HolonType for a HolonReference whenever values are assigned to that reference. A naive approach would be to have each HolonReference be self-describing by including an indication of its intended type. However, this is problematic:
-* it means every HolonReference, itself, needs to include a reference to the HolonDescriptor for its target type. This begs the question of how to represent the descriptor reference so as not to get caught in an infinite regress.
-* it costs storage by requiring space for the descriptor-reference in EVERY instance of HolonReference. 
+pub struct ExternalHolonReference {
+    proxy_id: OutboundProxyId, //  the ActionHash of the _OutboundSpaceProxy_ in the local space that proxies for the desired external  HolonSpace 
+    external_id: HolonId, // the ActionHash of the target holon in the External Space that owns it.
+}
+ 
+```
 
-We avoid descriptor storage costs for ValueTypes by capturing the intended type of a property in its PropertyDescriptor -- i.e., at the descriptor-level instead of the instance-level. And it is important to note that HolonReferences always exist in some larger context, for example, as a _property_ of a Holon or as a way of representing a single-valued HolonRelationship. In the both cases, we have descriptors that could specify the intended type of the HolonReference. 
-
-
-We_could_ define typed references and then check for type compatibility upon assignment by retrieving the referenced object and comparing its type, but this adds complexity and overhead to the updating transaction. A better option may be to defer such checking to validation functions. This approach favors the optimistic assumption that most of the time, the correct assignment happens.
-
-Regardless of the timing and method of the type checking, the real question is whether the HolonReference should, itself, include a reference to the HolonDescriptor that describes the type of Holon being referenced. Doing so will give us freedom to experiment with different type-checking implementation strategies. Thus... for now, we will adopt the approach of referencing (via a HolonReference) the HolonDescriptor of the type expected by that reference.
-
-#### Versioned References
-
-`ActionHash` is the identity that corresponds to a specific version of an entry. What if new versions have been created? Might we want to update the reference to refer to a new version of this entry? Must this decision always be mediated by human intervention, or are there circumstances where we might want to automatically update the reference to a new version. This could specified via a version update policy. Note, however, that the version update policy shouldn't vary on an instance level, so repeatedly storing the policy doesn't make sense.
-
-It may make sense to store the `OriginalActionHash` as part of the `HolonReference`, but (I believe) the `OriginalActionHash` can always be determined from the Record the ActionHash references, so no need to store that in the reference either.
-
-Policies for governing version updates should be defined at the descriptor-level, not the instance-level. are likely to be a background task (their design is still pending), so there doesn't seem to be any requirement related to versioning that affects the current structure of HolonReferences.
-
+## Representing HolonReferences in SmartLinks. 
+The HolonId (i.e., ActionHash) present in either HolonReference variant can be stored in the target_address of the Holochain Link struct. However, the ExternalReference's proxy_id, will need to be encoded in the link tag. There also needs to be an indicator within the LinkTag of whether the HolonReference is Local or External. 
 
 
 
