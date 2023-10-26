@@ -2,13 +2,12 @@
 
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons.
 
+![image](https://github.com/evomimic/map-holons/assets/17620758/2addafcf-1aba-414b-8bc8-be9c1c84c0c4)
 
 
 # Holon EntryType
 
 MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/db95b32e-1fe7-4f4f-9a0a-80d677d60fdc)
 
 
 ## PropertyMap
