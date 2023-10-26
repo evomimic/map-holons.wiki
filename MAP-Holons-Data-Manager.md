@@ -11,9 +11,7 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 # Holon References
 The need to express references to another object arises in multiple guises within the MAP. The prime example is in Holon Relationships whose "to- cardinality" is [0..1] or [1], we just want to store the reference to the related holon. 
 
-_**How should we represent such references?**_
-
-### Requirements
+## Requirements
 1. _**Support local references**_ -- i.e., to holons that reside in the SAME DHT as the referring holon.
 1. _**Support external references**_ -- to holons that reside in a DIFFERENT DHT as the referring holon. Note that the different DHT does NOT necessarily imply different DNA. 
 1. _**Support direct relationship targets**_ -- in these cases the Holon Reference is stored within the Holon's Entry (not in a Link)
@@ -23,10 +21,16 @@ _**How should we represent such references?**_
 1. _**Support versioned references**_ -- where holons support semantic versioning, support the ability to update to new versions of holons per a _version_update_ policy.
 1. _**Support foreign references**_ (FUTURE) -- to objects that reside in a different systems (i.e., outside the MAP). Note that the method for identifying such objects is specific to the foreign system being referenced. 
 
+Refer to [Design Spike: Descriptor Re-factor #37](https://github.com/evomimic/map-descriptors2/issues/37#user-content-holonreference-design) for the design considerations that led to the design described below.
+
+Design Overview:
+
 - **_Use ActionHash for Local References._** EntryHashes are not guaranteed to be unique.
 - **_Type-checking should be performed as a validation whenever a HolonReference is established_**
 - **_Assume we always have access to the appropriate HolonDescriptor when we need it for this type checking WITHOUT having to store a descriptor reference in the HolonReference itself._**
 - **_Policies for governing version updates should be defined at the descriptor-level, not the instance-level and are likely to be performed as a background task (their design is still pending), so there doesn't seem to be any requirement related to versioning that affects the current structure of HolonReferences._**
+
+INSERT DIAGRAM HERE
 
 #### Use RelationshipTarget as the datatype for representing Holon relationships within a holon.
 
