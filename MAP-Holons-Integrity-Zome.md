@@ -8,6 +8,11 @@ The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) 
 
 MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
 
+Every holon belongs to exactly one _HolonSpace_. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace. 
+
+Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
+
+See [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces) for details.
 
 ## PropertyMap
 
@@ -35,9 +40,6 @@ A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 fou
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/cfc90d83-fe2d-4259-afd9-9d8173cd64a6)
 
-Every holon belongs to exactly one HolonSpace. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace. 
-
-Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
 
 A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via a `references`/`referenced_by` relationship.
 
