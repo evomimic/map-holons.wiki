@@ -1,21 +1,8 @@
 # MAP Holons Integrity Zome
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **_HolonSpace_** and **_Holon_** `EntryTypes` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons. 
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/b13142d1-1f90-428e-a5f0-05499f297f96)
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons.
 
 
-
-# HolonSpace EntryType
-A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/b8d2591f-2b5f-4618-8296-a1e301ec45b7)
-
-Every holon belongs to exactly one HolonSpace. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace.
-
-A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via a `references`/`referenced_by` relationship.
-
-As described below, **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
 
 # Holon EntryType
 
@@ -44,3 +31,16 @@ Holon Relationships are represented via the `SmartLinks` `LinkType`. `SmartLinks
 
 TODO: Add the design for Anchored SmartLinks to provide query functionality for collections of holons.
 TODO: Resolve the relationship between SmartLinks and Holochain's CRUD links.
+
+# HolonSpace
+A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/cfc90d83-fe2d-4259-afd9-9d8173cd64a6)
+
+Every holon belongs to exactly one HolonSpace. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace. 
+
+Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
+
+A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via a `references`/`referenced_by` relationship.
+
+As described below, **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
