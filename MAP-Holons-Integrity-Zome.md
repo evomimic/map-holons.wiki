@@ -2,8 +2,7 @@
 
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/2addafcf-1aba-414b-8bc8-be9c1c84c0c4)
-
+![image](https://github.com/evomimic/map-holons/assets/17620758/df116110-c07a-408b-89bc-12e9be577e20)
 
 # Holon EntryType
 
