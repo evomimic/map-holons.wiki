@@ -3,7 +3,7 @@
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of **_HolonSpace_** and **_Holon_** `EntryTypes` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons. 
 
 
-## HolonSpace EntryType
+# HolonSpace EntryType
 A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/b8d2591f-2b5f-4618-8296-a1e301ec45b7)
@@ -14,18 +14,21 @@ A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via
 
 As described below, **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
 
-## Holon EntryType
+# Holon EntryType
 
 MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
 
-### PropertyMap
+![image](https://github.com/evomimic/map-holons/assets/17620758/db95b32e-1fe7-4f4f-9a0a-80d677d60fdc)
+
+
+## PropertyMap
 
 The PropertyMap stores the values for each of the Holon's properties (as specified in its `HolonDescriptor`). The `property_name` is used as the key in the PropertyMap. 
 
 Values for each of a Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
 
 
-### RelationshipMap
+## RelationshipMap
 
 A holon's RelationshipMap provides the means for accessing other holons related through holon relationships. Holon relationships are bi-directional. Each direction of the relationship is identified by a `role_name` and this is used as the key within the `RelationshipMap`. The cardinality of the relationship determines how the target of the relationship is represented. 
 
