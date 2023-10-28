@@ -11,8 +11,8 @@ This design presumes the objects shown in the diagram are stored and retrieved a
 ### HolonSpace
 A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. The HolonSpace holon:
 * anchors the `holons` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
-* maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces.
-* maintains zero or more `inbound_proxies` that handle dance requests from external holon spaces
+* maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces. Each outbound_proxy corresponds to exactly one external holon space.
+* maintains zero or more `inbound_proxies` that handle inbound dance requests from external holon spaces. Each inbound_proxy corresponds to exactly one external holon space.
 
 ### OutboundSpaceProxy
 Each OutboundSpaceProxy enables dance requests originating from within a HolonSpace to be forwarded to an external holon space. The OutboundSpaceProxy:
