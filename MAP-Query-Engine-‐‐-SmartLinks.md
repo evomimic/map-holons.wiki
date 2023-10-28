@@ -4,7 +4,7 @@
 
 The _**SmartLinks Component**_ of the _**MAP Query Engine**_ is responsible for:
 * Creating and deleting SmartLinks
-* Creates 1 SmartLink for each defined **_access_path_** for each navigable **_role_name_** of a **_relationship_**.
+* Creates 1 SmartLink for each defined **_access_path_** for each navigable **_relationship_**.
 * Encoding/decoding information in the tag field of a holochain `Link`, to support prefix filtering by _get_links(_) and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
 
