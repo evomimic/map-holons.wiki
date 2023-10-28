@@ -2,7 +2,9 @@
 
 The _MAP Query Engine_ supports rich GraphDB type semantics for navigating the nodes and links (holons and holon relationships) of the MAP Holons information storey.
 
-leverages SmartLinks to query relationships and AnchorLinks to query anchored holon collections. Both relationship queries and anchored collection queries accept holon collections as input and produce holon collections as output. Thus, they may be composed together to provide powerful capabilities to query the MAP information graph. 
+Query evaluators accept SmartCollections as inputs and produce SmartCollections as outputs. Thus, they may be composed together to provide powerful capabilities to query the MAP information graph. 
+
+SmartCollections consist of a collection of SmartReferences -- the in-memory representation of SmartLinks. SmartReferences enable filtering, sorting and pagination operations to be performed without having to retrieve the referenced holon. In cases where, the referenced holon DOES need to be fetched, the fetching is performed by the MAP Holons Cache Manager. The Cache Manager immediately returns already fetched holons and, if not already present in the cache, fetches and caches the holon before returning it. This minimizes fetches to the backing store.
 
 Both query types include filtering capabilities. The following figure shows an example of how Human Agents could visualize and define filters.
 
