@@ -23,7 +23,7 @@ Values for each of a Holon's properties are represented via the `PropertyValue` 
 
 ## RelationshipMap
 
-A holon's RelationshipMap provides the means for accessing other holons related through holon relationships. Holon relationships are described by uni-directional _RelationshipDescriptors_ (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). Each _RelationshipDescriptor_ specifies a `source_holon_type` and a `target_holon_type` for the relationship. The _RelationshipMap_ for a holon contains an entry for each _RelationshipDescriptor_ that identifies that holon's type as the `source_holon_type` for the relationship. The type_name of the _RelationshipDescriptor_ is used as the key within the `RelationshipMap`. The cardinality of the relationship determines how the target of the relationship is represented. 
+A holon's _RelationshipMap_ provides the means for accessing other holons related through holon relationships. Holon relationships are described by uni-directional _RelationshipDescriptors_ (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). Each _RelationshipDescriptor_ specifies a `source_holon_type` and a `target_holon_type` for the relationship. The _RelationshipMap_ for a holon contains an entry for each _RelationshipDescriptor_ that identifies that holon's type as the `source_holon_type` for the relationship. The RelationshipMap maps _RelationshipNames_ to _RelationshipTargets_. The _type_name_ of the _RelationshipDescriptor_ is used as the RelationshipName. The cardinality of the relationship determines how the target of the relationship is represented. 
 
 
 ## SmartLink LinkType
@@ -35,12 +35,4 @@ Holon Relationships are represented via the `SmartLinks` `LinkType`. `SmartLinks
 TODO: Add the design for Anchored SmartLinks to provide query functionality for collections of holons.
 TODO: Resolve the relationship between SmartLinks and Holochain's CRUD links.
 
-# HolonSpace
-A **_HolonSpace_** serves as a container for _Holons_. _HolonSpace_ is an L0 foundation on which _**AgentSpaces**_ will be built in L1.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/cfc90d83-fe2d-4259-afd9-9d8173cd64a6)
-
-
-A _HolonSpace_ can be dynamically linked to zero or more other _HolonSpaces_ via a `references`/`referenced_by` relationship.
-
-As described below, **_HolonRelationships_** connect holons both within and across _HolonSpaces_ via _Local_ and _External_ _HolonReferences_, respectively. To relate a source holon to a holon in a different _HolonSpace_, the source _HolonSpace_ must first `reference` the _HolonSpace_ containing the target holon. If the inverse relationship is navigable, then the inverse _HolonSpace_ link must also be established.
