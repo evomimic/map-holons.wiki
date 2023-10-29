@@ -29,8 +29,7 @@ If the `max_target_cardinality` is greater than 1, then the relationship is repr
 
 ## Holon References
 
-HolonReferences are used to identify a single holon by its identifier. The target holon can either be _local_ (i.e., in the same HolonSpace as the source holon) or _external_ (i.e., in a different HolonSpace). Within each HolonSpace, holons are uniquely identified by their HolonId (which is a type alias that maps to their holochain ActionHash). Thus, to refer to a local holon, only its HolonId is required. For external holon references, the `proxy_id` identifies the OutboundSpaceProxy in the local space that proxies for the external HolonSpace containing the target holon. The `external_holon_id` is the HolonId of the target holon in the HolonSpace that owns it. 
-
+HolonReferences are used to tie a single source holon to a single _local_ (i.e., in the same HolonSpace as the source holon) or _external_ (i.e., in a different HolonSpace) external holon. Within each HolonSpace, holons are uniquely identified by their HolonId (which is a type alias that maps to their holochain ActionHash). Thus, to refer to a local holon, only its HolonId is required. For external holon references, a `proxy_id` identifies the OutboundSpaceProxy in the local space that proxies for the external HolonSpace containing the target holon. The `external_holon_id` is the HolonId of the target holon in the HolonSpace that owns it. 
 
 Refer to [Design Spike: Descriptor Re-factor #37](https://github.com/evomimic/map-descriptors2/issues/37#user-content-holonreference-design) for the design considerations that led to the design of HolonReferences. 
 
