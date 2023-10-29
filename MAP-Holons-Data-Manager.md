@@ -9,38 +9,6 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 
 
 
-## Holon Cache
-
-The [MAP Query Engine](#query-engine) returns vectors containing holon identifiers, not the holons themselves. All retrieval of holon state from the persistence tier is performed by the HolonCache. This component allows Holon Records to be cached and retrieved via their `HolonId` (`ActionHash`). Because holochain records are immutable, the cache can be shared across sessions, while still remaining stateless from a client perspective. In other words, the cache can persist beyond the lifetime of a request on the MAP Holons component (though the feasibility and design for doing this in a Conductor process is TBD).
-
-Another advantage of having immutable records, is that we don't have to worry about cached records becoming inconsistent with their backing store. This means, for example, it is not necessary to maintain a 'dirty bit'. The primary motivation for dropping cached records is to stay within memory constraints. We probably don't need to worry about this in the prototype, but a _Least Recently Used_ (LRU) cache replacement policy can be implemented. Each cache entry includes a `used_at` property that is updated on each access and can be leveraged by the LRU clean up process.
-
-```
-pub struct CachedHolon {  
-     id: HolonId,
-     used_at: Timestamp,
-     holon: Option<Record>,
-}
-
-pub struct HolonCache {  
-     map: HashMap<HolonId,Record>,
-}  
-
-```
-
-### Cache Managers and HolonSpaces
-
-In addition to caching local holon records, a HolonCache caches holon records from referenced HolonSpaces. d
-
-
-
-`HolonCache` provides the following methods:
-
-     `get(id:HolonId)-> Result<Record>` -- searches the cache for the specified id. If not found, the record is retrieved via the `map-holons` zome and a `CachedHolon` element is added to the `HolonCache`. Once the record identified by `id` is in the cache, its `used_at` property is set to the current time and a clone of the Record is returned.  
-     `load(holon_record : Record)-> Result<Record>` -- loads the specified record into the cache, if it is not already loaded.  
-     `clean() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory. The exact method it uses to determine which (and how many) records to remove is TBD.
-
-
 
 ## SmartLink Manager
 
