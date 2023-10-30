@@ -1,4 +1,3 @@
-# MAP Holons Integrity Zome
 
 The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. All _HolonRelationships_ are represented via SmartLinks.
 
@@ -17,8 +16,6 @@ See [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spa
 The PropertyMap stores the values for each of the Holon's properties (as specified in its `HolonDescriptor`). The `property_name` is used as the key in the PropertyMap. 
 
 Values for each of a Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
-
-
 
 
 # SmartLink LinkType
