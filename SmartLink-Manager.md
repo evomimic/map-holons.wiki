@@ -4,38 +4,9 @@
 
 The _**SmartLinks Component**_ of the _**MAP Query Engine**_ is responsible for:
 * Creating and deleting SmartLinks
-* Creates 1 SmartLink for each defined **_access_path_** for each navigable **_relationship_**.
 * Encoding/decoding information in the tag field of a holochain `Link`, to support prefix filtering by _get_links(_) and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
-
-
-* Specifically,  
-    * put role_name and access_path_name at the beginning of the content field (prolog), to allow hdk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
-    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
-
-
-## Adding a Holon to a Relationship
-
-The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)).
-
-Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one navigable role_name_ of a relationship. Each of these elements is explained below.
-
-MAP RelationshipDescriptors describe _uni-directional_ relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships have inverses that allow navigation the opposite direction, but this need not be true for all relationships.   
-
-## Adding a Holon to a Relationship
-
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each access_path for each navigable role for this relationship. 
-
-Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`.
-
-Creating a holochain `Link` for a SmartLink requires values for the following parameters:
-
-```
-    base_address: AnyLinkableHash,
-    target_address: AnyLinkableHash,
-    link_type: LinkType,
-    tag: LinkTag
-```
+## Encoding SmartLinks in Holochain Links
 
 SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
 
@@ -50,14 +21,19 @@ Creating a holochain `Link` for a SmartLink requires values for the following pa
 
 The `link_type` parameter is always set to `SmartLink`.
 
-The `tag` parameter is encoded from various SmartLink fields as shown below.
+The method for assigning values to the other parameters is elaborated in the following sections.
 
+### Determining the Base and Target Addresses
 
-## Grammar for encoding SmartLink tags	
+Each SmartLink represents a linkage between a single _source holon_ and a single _target holon_. The `base_address` parameter is always set to the `HolonId` of the source holon. 
 
-Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
+The `target_address` parameter is always set to the `HolonId` of the target holon. However, this HolonId can only be resolved in the HolonSpace that owns the target holon. If the target holon is owned by the same HolonSpace as the source holon (i.e., is owned by the Local HolonSpace), then assigning its HolonId to the `target_address` parameter is all that is required. 
 
-_TODO: The encoding of the prolog for anchor_holon SmartLinks is different than the prolog of relationship SmartLinks -- instead of direction, relationship_descriptor, and role name, anchor_holons use anchor_holon_name + holon_descriptor. Additionally, some way of distinguishing anchor SmartLinks vs. relationship SmartLinks is required (probably ⚓ in the header_bytes as [0xE2][0x9A][0x93)). Support for AnchorLinks can probably be deferred._
+However, if the target holon is in an external HolonSpace, we also need to identify the HolonSpace that can resolve the target holon's HolonId. In these cases, SmartLink encodes the HolonId of the OutboundSpaceProxy for the external HolonSpace the holochain `LinkTag` parameter. This is described in the next section. 
+
+### Grammar for encoding SmartLink tags	
+
+The following table shows how SmartLink information is encoded within the Holochain [LinkTag](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110). Note that LinkTags are limited to 1K bytes in length. 
 
 ```		
 | Field				| Field Type		| Length(bytes)	| Comments
@@ -95,15 +71,31 @@ _TODO: The encoding of the prolog for anchor_holon SmartLinks is different than 
 ```
 
 Note that the grammar divides the tag content into three sections: 
-* _prolog_ (everything in the tag up through the '⊣' character) and _body_  everthing after the '⊣' character). The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship. 
-* _reference_type_ indicates whether the target holon is Local or External. Both reference types use the Link's target_address to store the HolonId of the target holon. But for External references, we also need to identify the external space containing the target holon. For External reference types (only), the proxy_id of the OutboundSpaceProxy in the local space that proxies for the space owning the target holon is also encoded in the link tag.
-* _body_ (the property values encoded AFTER the reference_type section), provide values that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK. 
+* _prolog_ (everything in the tag up through the '⊣' character). T
+* _reference_type_section_ consisting of the reference type indicator (local or external) and, for external references only, the proxy_id
+* _body_ (the property values encoded AFTER the reference_type section)
+
+The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for the specified access_path of the specified relationship. 
+
+The _body_ provides values for properties of the target holon that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK without having to retrieve the target holon itself. 
 
 
-***
 
-TODO: Add the design for Anchored SmartLinks to provide query functionality for collections of holons.
-TODO: Resolve the relationship between SmartLinks and Holochain's CRUD links.
+
+
+## Adding a Holon to a Relationship
+
+The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)).
+
+Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one navigable role_name_ of a relationship. Each of these elements is explained below.
+
+MAP RelationshipDescriptors describe _uni-directional_ relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships have inverses that allow navigation the opposite direction, but this need not be true for all relationships.   
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each access_path for each navigable role for this relationship. 
+
+Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`.
 
 
 
