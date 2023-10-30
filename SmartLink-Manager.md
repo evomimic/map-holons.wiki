@@ -84,29 +84,24 @@ The _body_ provides values for properties of the target holon that can be used t
 As noted above, each SmartLink represents a linkage between a single _source holon_ and a single _target holon_. This means that, given a source holon, I can use SmartLinks to find all of the holons that are related to that source holon. For example, given a Person source holon, I could find all of the Movies that the Person ACTED_IN. But how would I query for all of the Person holons? Holochain uses special links referred to as Anchors for this purpose, but the MAP supports this capability a bit differently. Specifically, a HolonSpace has SmartLinks to all of the holons in that space. So the HolonSpace itself, can be used as the source holon to retrieve all of the holons in that HolonSpace. Holons support an access path, that includes the `type_name` of the holon (from its HolonDescriptor). Thus, to retrieve, say, all of the Person holons within a HolonSpace, follow the `holons` relationship from the HolonSpace holon where `type_name = "Person"`. 
 
 
-
-
-
 ## Adding a Holon to a Relationship
 
-The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)).
 
-Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one navigable role_name_ of a relationship. Each of these elements is explained below.
+Each `SmartLink` represents a linkage between _one source holon_ and _one  target holon_ for _one access_path_ for _one relationship_. Each of these elements is explained below.
 
 MAP RelationshipDescriptors describe _uni-directional_ relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships have inverses that allow navigation the opposite direction, but this need not be true for all relationships.   
 
 ## Adding a Holon to a Relationship
 
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each access_path for each navigable role for this relationship. 
+The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)) and MAP HolonDescriptors (see [MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors)).
 
-Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`.
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each _access_path_ defined for the target holon type for this relationship. If the relationship has an inverse, then SmartLinks ALSO need to be added for the inverse relationship. 
 
-
+Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ relationship and one for _The Systems View of Life_ for the _authored_by_ relationship.
 
 ## Removing a Holon from a Relationship
 
-In this case, both of the SmartLinks for this Holon need to be deleted for this relationship
-
+In this case, any existing SmartLinks for this holon and this relationship need to be deleted and, if the relationship has an inverse, all existing SmartLinks for the inverse also need to be deleted.
 
 ## Navigating a Relationship
 
