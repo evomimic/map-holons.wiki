@@ -1,16 +1,14 @@
 # MAP Holons Integrity Zome
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. _SmartLinks_ are used to represent _HolonRelationships_ and to provide access to collections of Holons.
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. All _HolonRelationships_ are represented via SmartLinks.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/df116110-c07a-408b-89bc-12e9be577e20)
+![image](https://github.com/evomimic/map-holons/assets/17620758/3bf4595a-ada6-46ac-91aa-8e79a3b6df20)
 
 # Holon EntryType
 
-MAP Holons are self-describing, active subjects. To conserve space, Holon's _reference_ (rather than store) their `HolonDescriptors`. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
+MAP Holons are self-describing, active subjects. Holon's _reference_ (rather than store) their `HolonDescriptor` via the `descriptor` relationship. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances it can participate in, and the set of _**dances**_ that Holons of that type afford.  
 
-Every holon belongs to exactly one _HolonSpace_. HolonSpaces have a `holons` relationship to all of the holons owned by that HolonSpace. The inverse is a `holon_space` relationship from Holon to HolonSpace. 
-
-Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
+Every holon belongs to exactly one _HolonSpace_. Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
 
 See [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces) for details.
 
@@ -19,22 +17,6 @@ See [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spa
 The PropertyMap stores the values for each of the Holon's properties (as specified in its `HolonDescriptor`). The `property_name` is used as the key in the PropertyMap. 
 
 Values for each of a Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a `BaseValueType` that determines how values of that property type will be represented in a given language binding. A small set of `BaseValueTypes` is supported in the prototype. The number of supported `BaseValueTypes` will grow as the MAP evolves. 
-
-
-## RelationshipMap
-
-A holon's _RelationshipMap_ provides the means for accessing other holons related through holon relationships. Holon relationships are described by uni-directional _RelationshipDescriptors_ (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). Each _RelationshipDescriptor_ specifies a `source_holon_type` and a `target_holon_type` for the relationship. The _RelationshipMap_ for a holon contains an entry for each _RelationshipDescriptor_ that specifies that holon's type as the `source_holon_type` for the relationship. The RelationshipMap maps _RelationshipNames_ to _RelationshipTargets_. The _type_name_ of the _RelationshipDescriptor_ is used as the RelationshipName. The cardinality of the relationship determines how the target of the relationship is represented.
-
-If the `max_target_cardinality` is greater than 1, then the relationship is represented via _SmartLinks_. Otherwise, the relationship is represented via a _HolonReference_. If the `min_target_cardinality` = 0, then the `ZeroOrOne` variant is selected which treats the HolonReference as optional, otherwise the `ExactlyOne` variant is selected.
-
-## Holon References
-
-HolonReferences are used to tie a single source holon to a single _local_ (i.e., in the same HolonSpace as the source holon) or _external_ (i.e., in a different HolonSpace) external holon. Within each HolonSpace, holons are uniquely identified by their HolonId (which is a type alias that maps to their holochain ActionHash). Thus, to refer to a local holon, only its HolonId is required. For external holon references, a `proxy_id` identifies the OutboundSpaceProxy in the local space that proxies for the external HolonSpace containing the target holon. The `external_holon_id` is the HolonId of the target holon in the HolonSpace that owns it. 
-
-Refer to [Design Spike: Descriptor Re-factor #37](https://github.com/evomimic/map-descriptors2/issues/37#user-content-holonreference-design) for the design considerations that led to the design of HolonReferences. 
-
-
-## HolonCollectionReference
 
 
 
