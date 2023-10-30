@@ -101,5 +101,21 @@ Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book
 In this case, both of the SmartLinks for this Holon need to be deleted for this relationship
 
 
+## RelationshipMap
+
+A holon's _RelationshipMap_ provides the means for accessing other holons related through holon relationships. Holon relationships are described by uni-directional _RelationshipDescriptors_ (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)). Each _RelationshipDescriptor_ specifies a `source_holon_type` and a `target_holon_type` for the relationship. The _RelationshipMap_ for a holon contains an entry for each _RelationshipDescriptor_ that specifies that holon's type as the `source_holon_type` for the relationship. The RelationshipMap maps _RelationshipNames_ to _RelationshipTargets_. The _type_name_ of the _RelationshipDescriptor_ is used as the RelationshipName. The cardinality of the relationship determines how the target of the relationship is represented.
+
+If the `max_target_cardinality` is greater than 1, then the relationship is represented via _SmartLinks_. Otherwise, the relationship is represented via a _HolonReference_. If the `min_target_cardinality` = 0, then the `ZeroOrOne` variant is selected which treats the HolonReference as optional, otherwise the `ExactlyOne` variant is selected.
+
+## Holon References
+
+HolonReferences are used to tie a single source holon to a single _local_ (i.e., in the same HolonSpace as the source holon) or _external_ (i.e., in a different HolonSpace) external holon. Within each HolonSpace, holons are uniquely identified by their HolonId (which is a type alias that maps to their holochain ActionHash). Thus, to refer to a local holon, only its HolonId is required. For external holon references, a `proxy_id` identifies the OutboundSpaceProxy in the local space that proxies for the external HolonSpace containing the target holon. The `external_holon_id` is the HolonId of the target holon in the HolonSpace that owns it. 
+
+Refer to [Design Spike: Descriptor Re-factor #37](https://github.com/evomimic/map-descriptors2/issues/37#user-content-holonreference-design) for the design considerations that led to the design of HolonReferences. 
+
+
+## HolonCollectionReference
+
+
 
 
