@@ -37,75 +37,73 @@ Creating a holochain `Link` for a SmartLink requires values for the following pa
     tag: LinkTag
 ```
 
-The SmartLink's `direction` property is used to determine how to map its `source_address` and `target_address` to the `Link's` `base_address` and `target_address` fields. Specifically,
-* for SourceToTarget, HC `base_address` = SmartLink `source_address` and HC `target_address` = SmartLink `target_address`
-* for TargetToSource, HC `base_address` = SmartLink `target_address` and HC `target_address` = SmartLink `source_address` 
+SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
+
+Creating a holochain `Link` for a SmartLink requires values for the following parameters:
+
+```
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    link_type: LinkType,
+    tag: LinkTag
+```
 
 The `link_type` parameter is always set to `SmartLink`.
 
-The `tag` parameter is encoded from various SmartLink fields as shown in the following table:
+The `tag` parameter is encoded from various SmartLink fields as shown below.
 
 
 ## Grammar for encoding SmartLink tags	
 
 Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
+
+_TODO: The encoding of the prolog for anchor_holon SmartLinks is different than the prolog of relationship SmartLinks -- instead of direction, relationship_descriptor, and role name, anchor_holons use anchor_holon_name + holon_descriptor. Additionally, some way of distinguishing anchor SmartLinks vs. relationship SmartLinks is required (probably ⚓ in the header_bytes as [0xE2][0x9A][0x93)). Support for AnchorLinks can probably be deferred._
+
 ```		
 | Field				| Field Type		| Length(bytes)	| Comments
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| direction			| Unicode character	|      2	| [0x21][0x92] (unicode →) means: HC target = SL target
-|				| 			|		| [0x21][0xA9] (unicode ↩) means: HC target = SL source
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
-|				| or EntryHash?		|		| RelationshipDescriptor that provides metadata about this
-|				| 			|		| relationship. Use EntryHash instead?
+|				| 			|		| RelationshipDescriptor that provides metadata about this
+|				| 			|		| relationship. 
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| role_name			| String		|     90	| the role_name of the relationship in this direction
+| access_path			| String		|     90	| associates this link with an access path defined by the 
+| 				| 			|    		| target-holon's HolonDescriptor
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00], delimits the end of the role_name value
+| <End of Prolog Separator>	| NullByte + ⊣		|      2	| [0x00] [0xE2][0x8A][0xA3]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| access_path			| String		|     90	| associates this link with an access path
+| reference_type		| 			|      2	| indicates whether the target holon is:
+|				| 			|		| Local Ⓛ [0xE2] [0x93] [0x81] or 
+|				| 			|		| External Ⓧ [0xE2] [0x93] [0x8D]
+|				| 			|		| 
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
+| proxy_id			| ActionHash		|    53		| identifier for the OutboundSpaceProxy in the local 
+| (only used for External	| 			|    		| HolonSpace that proxies for the external HolonSpace 
+| References)			| 			|    		| containing the target holon. 
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| rating			| String		|      5    	| A prefix-selectable "5-start" rating value for this 
-| 				| 			|    		| relationship. "1", "12", "123", "1234", "12345". To
-| 				| 			|    		| select all links with a rating of 3 or more stars, use
-| 				| 			|    		| "123".
+| property_values		| String		|    600	| Null-separated values (serialized into a String) for each
+| 				| 			|    		| of the properties listed in the access_path for this 
+| 				| 			|    		| SmartLink. These values allow the Query Engine to 
+| 				| 			|    		| filter/sort SmartLinks without having to fetch the target
+| 				| 			|    		| holon. 
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| property_values		| String		|    600	| Values available for Query Engine to filter/sort on
-| 				| 			|    		| without having to fetch target holon. The properties
-| 				| 			|    		| included here are determined by the selected access_path
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|    179	| reserved for future use
+| unused			| n/a			|    134	| reserved for future use
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 
 ```
 
+Note that the grammar divides the tag content into three sections: 
+* _prolog_ (everything in the tag up through the '⊣' character) and _body_  everthing after the '⊣' character). The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship. 
+* _reference_type_ indicates whether the target holon is Local or External. Both reference types use the Link's target_address to store the HolonId of the target holon. But for External references, we also need to identify the external space containing the target holon. For External reference types (only), the proxy_id of the OutboundSpaceProxy in the local space that proxies for the space owning the target holon is also encoded in the link tag.
+* _body_ (the property values encoded AFTER the reference_type section), provide values that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK. 
 
-The Rust definition of a SmartLink is as follows:
-**_TODO: need to firm up design to determine proper SmartLink structure. What is used for input? What is returned from queries? To what extent is encoding assumed to be happen outside this struct?_**
 
-```
-pub struct SmartLink {			
-	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
-	from_address: EntryHash, // identifies the from-holon for this relationship
-	to_address: EntryHash, // identifies the to-holon for this relationships
-	direction: SmartLinkDirection, // determines role_name and address mapping 
-        access_path: AccessPathSpec, // specifies which offered_access_paths applies to this link	
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes
-}			
+***
 
-pub enum SmartLinkDirection {
-    SourceToTarget, // 
-    TargetToSource,
-}
-
-```
+TODO: Add the design for Anchored SmartLinks to provide query functionality for collections of holons.
+TODO: Resolve the relationship between SmartLinks and Holochain's CRUD links.
 
 
 
@@ -256,73 +254,6 @@ The _MAP Holons Data Manager's SmartLink Manager_ is responsible for creating an
 
 The _MAP Holons Data Manager's Query Engine_ leverages those SmartLinks to execute queries.
 
-SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
-
-Creating a holochain `Link` for a SmartLink requires values for the following parameters:
-
-```
-    base_address: AnyLinkableHash,
-    target_address: AnyLinkableHash,
-    link_type: LinkType,
-    tag: LinkTag
-```
-
-The `link_type` parameter is always set to `SmartLink`.
-
-The `tag` parameter is encoded from various SmartLink fields as shown below.
-
-
-## Grammar for encoding SmartLink tags	
-
-Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
-
-_TODO: The encoding of the prolog for anchor_holon SmartLinks is different than the prolog of relationship SmartLinks -- instead of direction, relationship_descriptor, and role name, anchor_holons use anchor_holon_name + holon_descriptor. Additionally, some way of distinguishing anchor SmartLinks vs. relationship SmartLinks is required (probably ⚓ in the header_bytes as [0xE2][0x9A][0x93)). Support for AnchorLinks can probably be deferred._
-
-```		
-| Field				| Field Type		| Length(bytes)	| Comments
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
-|				| 			|		| RelationshipDescriptor that provides metadata about this
-|				| 			|		| relationship. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| access_path			| String		|     90	| associates this link with an access path defined by the 
-| 				| 			|    		| target-holon's HolonDescriptor
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <End of Prolog Separator>	| NullByte + ⊣		|      2	| [0x00] [0xE2][0x8A][0xA3]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| reference_type		| 			|      2	| indicates whether the target holon is:
-|				| 			|		| Local Ⓛ [0xE2] [0x93] [0x81] or 
-|				| 			|		| External Ⓧ [0xE2] [0x93] [0x8D]
-|				| 			|		| 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| proxy_id			| ActionHash		|    53		| identifier for the OutboundSpaceProxy in the local 
-| (only used for External	| 			|    		| HolonSpace that proxies for the external HolonSpace 
-| References)			| 			|    		| containing the target holon. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| property_values		| String		|    600	| Null-separated values (serialized into a String) for each
-| 				| 			|    		| of the properties listed in the access_path for this 
-| 				| 			|    		| SmartLink. These values allow the Query Engine to 
-| 				| 			|    		| filter/sort SmartLinks without having to fetch the target
-| 				| 			|    		| holon. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|    134	| reserved for future use
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-
-```
-
-Note that the grammar divides the tag content into three sections: 
-* _prolog_ (everything in the tag up through the '⊣' character) and _body_  everthing after the '⊣' character). The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship. 
-* _reference_type_ indicates whether the target holon is Local or External. Both reference types use the Link's target_address to store the HolonId of the target holon. But for External references, we also need to identify the external space containing the target holon. For External reference types (only), the proxy_id of the OutboundSpaceProxy in the local space that proxies for the space owning the target holon is also encoded in the link tag.
-* _body_ (the property values encoded AFTER the reference_type section), provide values that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK. 
-
-
-***
-
-TODO: Add the design for Anchored SmartLinks to provide query functionality for collections of holons.
-TODO: Resolve the relationship between SmartLinks and Holochain's CRUD links.
 
 
 	
