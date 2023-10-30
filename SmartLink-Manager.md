@@ -1,14 +1,14 @@
 # Introduction  
 
-`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a holon collection without (as much as possible) requiring linked holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a holon collection while greatly reducing the need to retrieve the linked holons. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
-The _**SmartLinks Component**_ of the _**MAP Query Engine**_ is responsible for:
+The _**SmartLinks Component**_ of the _**MAP Holons Data Manager**_ is responsible for:
 * Creating and deleting SmartLinks
 * Encoding/decoding information in the tag field of a holochain `Link`, to support prefix filtering by _get_links(_) and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
-## Encoding SmartLinks in Holochain Links
+# Encoding SmartLinks in Holochain Links
 
-SmartLinks encode/decode information in the tag field of a holochain `Link` in order to take advantage of the prefix filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
+SmartLinks encode/decode information in the holochain `Link` structure to take advantage of the filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
 
 Creating a holochain `Link` for a SmartLink requires values for the following parameters:
 
@@ -23,15 +23,15 @@ The `link_type` parameter is always set to `SmartLink`.
 
 The method for assigning values to the other parameters is elaborated in the following sections.
 
-### Determining the Base and Target Addresses
+## Determining the Base and Target Addresses
 
 Each SmartLink represents a linkage between a single _source holon_ and a single _target holon_. The `base_address` parameter is always set to the `HolonId` of the source holon. 
 
 The `target_address` parameter is always set to the `HolonId` of the target holon. However, this HolonId can only be resolved in the HolonSpace that owns the target holon. If the target holon is owned by the same HolonSpace as the source holon (i.e., is owned by the Local HolonSpace), then assigning its HolonId to the `target_address` parameter is all that is required. 
 
-However, if the target holon is in an external HolonSpace, we also need to identify the HolonSpace that can resolve the target holon's HolonId. In these cases, SmartLink encodes the HolonId of the OutboundSpaceProxy for the external HolonSpace the holochain `LinkTag` parameter. This is described in the next section. 
+However, if the target holon is owned by an external HolonSpace, we also need to identify the HolonSpace that can resolve the target holon's HolonId. In these cases, SmartLink encodes the HolonId of the **_OutboundSpaceProxy_** for the external HolonSpace in the holochain `LinkTag` parameter as described in the next section. 
 
-### Grammar for encoding SmartLink tags	
+## Grammar for encoding SmartLink tags	
 
 The following table shows how SmartLink information is encoded within the Holochain [LinkTag](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110). Note that LinkTags are limited to 1K bytes in length. 
 
@@ -78,6 +78,10 @@ Note that the grammar divides the tag content into three sections:
 The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for the specified access_path of the specified relationship. 
 
 The _body_ provides values for properties of the target holon that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK without having to retrieve the target holon itself. 
+
+## Special Capabilities of the HolonSpace Holon
+
+As noted above, each SmartLink represents a linkage between a single _source holon_ and a single _target holon_. This means that, given a source holon, I can use SmartLinks to find all of the holons that are related to that source holon. For example, given a Person source holon, I could find all of the Movies that the Person ACTED_IN. But how would I query for all of the Person holons? Holochain uses special links referred to as Anchors for this purpose, but the MAP supports this capability a bit differently. Specifically, a HolonSpace has SmartLinks to all of the holons in that space. So the HolonSpace itself, can be used as the source holon to retrieve all of the holons in that HolonSpace. Holons support an access path, that includes the `type_name` of the holon (from its HolonDescriptor). Thus, to retrieve, say, all of the Person holons within a HolonSpace, follow the `holons` relationship from the HolonSpace holon where `type_name = "Person"`. 
 
 
 
