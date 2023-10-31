@@ -3,6 +3,7 @@
 * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
 * [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)
   * [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager)
+  * [Holon Storage Functions](https://github.com/evomimic/map-holons/wiki/Holon-Storage-Functions)
   * [Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine)
   * [Holon Cache Manager](https://github.com/evomimic/map-holons/wiki/Holon-Cache)
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
