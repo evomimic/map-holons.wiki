@@ -1,10 +1,10 @@
 ## MAP Query Engine
 
-The _MAP Query Engine_ supports rich GraphDB type semantics for navigating the nodes and links (holons and holon relationships) of the MAP Holons information storey.
+The _MAP Query Engine_ supports rich graph database type query capabilities (e.g., [Open Cypher](https://opencypher.org))for navigating the nodes and links (holons and holon relationships) of the MAP Holons information store.
 
 Query evaluators accept SmartCollections as inputs and produce SmartCollections as outputs. Thus, they may be composed together to provide powerful capabilities to query the MAP information graph. 
 
-SmartCollections consist of a collection of SmartReferences -- the in-memory representation of SmartLinks. SmartReferences enable filtering, sorting and pagination operations to be performed without having to retrieve the referenced holon. In cases where, the referenced holon DOES need to be fetched, the fetching is performed by the MAP Holons Cache Manager. The Cache Manager immediately returns already fetched holons and, if not already present in the cache, fetches and caches the holon before returning it. This minimizes fetches to the backing store.
+SmartCollections consist of a collection of SmartReferences -- the in-memory representation of SmartLinks. SmartReferences enable filtering, sorting and pagination operations to be performed without having to retrieve the referenced holon. In cases where, the referenced holon DOES need to be fetched, the fetching is performed by the MAP [Holons Cache Manager](https://github.com/evomimic/map-holons/wiki/Holon-Cache). The _Cache Manager_ returns holons that, if not already present in the cache, are first _fetched_ from the holochain persistence tier. This minimizes fetches to the backing store.
 
 Both query types include filtering capabilities. The following figure shows an example of how Human Agents could visualize and define filters.
 
