@@ -9,7 +9,11 @@ MAP _RelationshipDescriptors_ describe _uni-directional_ relationships between a
 Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one access_path_ for _one relationship_.
 
 ## Creating a Holon
- 
+
+- to descriptor
+- constraint
+- holon space
+
 [MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. 
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/69161d1c-076a-4c31-99a3-f0438dd8be64)
