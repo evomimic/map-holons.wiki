@@ -2,12 +2,19 @@ This component provides the basic Create, Update, and Delete (CUD) operations fo
 
 This section describes the SmartLink related behavior associated with each operation.
 
-
 The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [MAP Relationship Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Relationship-Descriptors)) and MAP HolonDescriptors (see [MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors)).
 
 MAP _RelationshipDescriptors_ describe _uni-directional_ relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships have inverses that allow navigation in the opposite direction, but this need not be true for all relationships.
  
 Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one access_path_ for _one relationship_.
+
+## Creating a Holon
+ 
+[MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. 
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/69161d1c-076a-4c31-99a3-f0438dd8be64)
+
+SmartLinks are used to aid in the enforcement of these constraints. Specifically, SmartLink 
 
 ## Adding a Holon to a Relationship
 
@@ -29,8 +36,7 @@ Suppose we wanted to add Fritjof Capra (target holon) as an _AUTHOR_OF_ the book
 In this case, any existing SmartLinks for this holon and this relationship need to be deleted and, if the relationship has an inverse, all existing SmartLinks for the inverse also need to be deleted.
 
 
-### Create Holon  
-Create all of the _AnchorLinks_ for this Holon.
+
 ### Delete Holon  
 Delete all of the _AnchorLinks_ for this Holon. (FUTURE) 
 #### Update Holon (i.e., create new version of a Holon)  
