@@ -10,11 +10,13 @@ Each `SmartLink` represents a linkage between _one source holon_ and _one target
 
 ## Creating a Holon
 
+[MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. Before creating a holon, the ho
+During 
 - to descriptor
 - constraint
 - holon space
 
-[MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. 
+
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/69161d1c-076a-4c31-99a3-f0438dd8be64)
 
