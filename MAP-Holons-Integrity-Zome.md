@@ -9,6 +9,10 @@ MAP Holons are self-describing, active subjects. Holon's _reference_ (rather tha
 
 Every holon belongs to exactly one _HolonSpace_. This `holon_space` relationship is represented as a SmartLink from the holon to its HolonSpace. The inverse `holons` relationship from HolonSpace to each Holon allows querying of all of the holons belonging to the HolonSpace. 
 
+HolonDescriptors can also specify 1 or more uniqueness constraints.  Each constraint specifies 1 or more property values that, together, comprise a unique key for that holon. The Holon Storage Functions ensure these keys are unique by leveraging SmartLinks for each constraint the HolonSpace to each holon. 
+
+Finally, holons can be related to each other via holon relationships that are also represented via SmartLinks.
+
 Note that a _HolonSpace_ is, itself a _Holon_, and is stored as a Holon entry (i.e., it is not a distinct EntryType).
 
 See [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces) for details.
