@@ -1,6 +1,6 @@
 ## MAP Query Engine
 
-The _MAP Query Engine_ supports rich graph database type query capabilities (e.g., [Open Cypher](https://opencypher.org))for navigating the nodes and links (holons and holon relationships) of the MAP Holons information store.
+The _MAP Query Engine_ supports rich graph database type query capabilities (e.g., [Open Cypher](https://opencypher.org)) for navigating the nodes and links (holons and holon relationships) of the MAP Holons information store.
 
 Query evaluators accept SmartCollections as inputs and produce SmartCollections as outputs. Thus, they may be composed together to provide powerful capabilities to query the MAP information graph. 
 
