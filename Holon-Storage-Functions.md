@@ -8,6 +8,11 @@ MAP _RelationshipDescriptors_ describe _uni-directional_ relationships between a
  
 Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one access_path_ for _one relationship_.
 
+## Holon Validation Functions
+Validation functions are bundled as part of an integrity zome's DNA to ensure that every cell that runs that zome is "playing by the same rules." They are used to both prevent invalid data from being created in the DHT AND as part of the DHT's replication process to ensure that other cells have not injected invalid data into the DHT (either as a result of a bug or a deliberate attempt to alter the data).
+
+The MAP 
+
 ## Creating a Holon
 
 ### Validation
