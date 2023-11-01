@@ -10,7 +10,19 @@ Each `SmartLink` represents a linkage between _one source holon_ and _one target
 
 ## Creating a Holon
 
-[MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. Before creating a holon, the ho
+### Validation
+
+#### Uniqueness Constraints:
+[MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors) may specify a set of uniqueness constraints for the instances of that holon type. Each constraint specifies 1 or more property values that, together, comprise a unique key for that holon. Before creating a holon, the Holon Storage Manager needs to ensure that doing so would not violate any uniqueness constraints.
+
+Each uniqueness constraint is associated with a SmartLink.
+
+
+
+The Holon Storage Functions ensure these keys are unique by leveraging SmartLinks for each constraint from the HolonSpace to each holon.
+### SmartLinks
+
+
 During 
 - to descriptor
 - constraint
