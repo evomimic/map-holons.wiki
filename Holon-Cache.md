@@ -46,8 +46,10 @@ The `fetch` method:
 
 The `bulk_fetch` method uses similar logic, but for a vector of HolonReferences. Note that the vector of HolonReferences supplied to this method may involve a mix of HolonSpaces. For efficiency, it may be desirable to first group the references by proxy_id so that only a single bulk_fetch need be performed against each backing store. 
 
-HolonCacheManager implements the following private methods:
-     `load(holon_record : Record)-> Result<Holon>` -- loads the specified record into the cache, if it is not already loaded.  
-     `compress_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD. One strategy would be to specify the how much space needs to be reclaimed via a parameter to the `compress_all` method. The cache is then sorted by `ttl`. The compress function that iterates through the sorted cache, removing the entries with the oldest `ttl` until the desired space savings has been achieved.
+_HolonCacheManager_ implements the following private methods:  
+     `load(holon_record : Record)-> Result<Holon>` -- loads the specified record into the cache, if it is not already loaded.    
+
+     `compress_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD. One strategy would be to specify the how much space needs to be reclaimed via a parameter to the `compress_all` method. The cache is then sorted by `ttl`. The compress function that iterates through the sorted cache, removing the entries with the oldest `ttl` until the desired space savings has been achieved.  
+
      `reset_all()` -- empties all caches
 
