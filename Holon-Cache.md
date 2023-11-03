@@ -14,7 +14,7 @@ pub struct HolonCacheManager {
 
 This component allows Holon Records to be cached and retrieved via their _HolonReference_. Because holochain records are immutable, the cache can be shared across sessions, while still remaining stateless from a client perspective. In other words, the cache can persist beyond the lifetime of a request on the MAP Holons component (though the feasibility and design for doing this in a Conductor process is TBD).
 
-A key advantage of having immutable records, is that we don't have to worry about cached records becoming inconsistent with their backing store. This means, for example, it is not necessary to maintain a 'dirty bit'. The primary motivation for dropping cached records is to stay within memory constraints. We probably don't need to worry about this in the prototype, but a _Least Recently Used_ (LRU) cache replacement policy can be implemented. Each cache entry includes a `used_at` property that is updated on each access and can be leveraged by the LRU clean up process.
+A key advantage of having immutable records, is that we don't have to worry about cached records becoming inconsistent with their backing store. This means, for example, it is not necessary to maintain a 'dirty bit'. The primary motivation for dropping cached records is to stay within memory constraints. We probably don't need to worry about this in the prototype, but a _Time to Live_ (TTL) cache replacement policy can be implemented. Each cache entry includes a `ttl` property that represents the time during which the holon is intended to remain in the cache. It is set when the holon is fetched (and could be different for different holon types if we added a `ttl_policy` to HolonDescriptors).
 
 ```
 pub struct HolonCache {  
@@ -24,7 +24,7 @@ pub struct HolonCache {
 
 pub struct CachedHolon {  
      id: HolonId,
-     last_used_at: Timestamp,
+     til: Timestamp,
      holon: Option<Record>,
 }
 
@@ -42,13 +42,12 @@ The `fetch` method:
 * If not found,  
   * using the `fetcher` for that cache to fetch the record from its local HolonSpace or external HolonSpace 
   * adds the fetched record as a `CachedHolon` element to the appropriate cache.  
-* Once desired record in the cache, its `used_at` property is set to the current time
 * A clone of the Record is returned.
 
-The `bulk_fetch` method uses similar logic, but for a vector of HolonReferences. Not that the vector of HolonReferences supplied to this method may involve a mix of HolonSpaces. For efficiency, it may be desirable to first group the references by proxy_id so that only a single bulk_fetch need be performed against each backing store. 
+The `bulk_fetch` method uses similar logic, but for a vector of HolonReferences. Note that the vector of HolonReferences supplied to this method may involve a mix of HolonSpaces. For efficiency, it may be desirable to first group the references by proxy_id so that only a single bulk_fetch need be performed against each backing store. 
 
 HolonCacheManager implements the following private methods:
      `load(holon_record : Record)-> Result<Holon>` -- loads the specified record into the cache, if it is not already loaded.  
-     `compress_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD.
+     `compress_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD. One strategy would be to specify the how much space needs to be reclaimed via a parameter to the `compress_all` method. The cache is then sorted by `ttl`. The compress function that iterates through the sorted cache, removing the entries with the oldest `ttl` until the desired space savings has been achieved.
      `reset_all()` -- empties all caches
 
