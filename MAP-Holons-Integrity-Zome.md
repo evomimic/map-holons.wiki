@@ -17,7 +17,11 @@ HolonDescriptors can also specify 1 or more uniqueness constraints.  Each constr
 
 ## RelationshipMap
 
-Holons can be related to each other via holon relationships. A Holon's _outbound_ relationships (i.e., relationships for which this holon is the source) are accessed via the Holon's RelationshipMap. This is a BTreeMap that maps the relationship name to values for that relationship as represented via the RelationshipTarget enum. This variant selected for a specific outbound relationship depends upon the cardinality of the relationship.
+Holons can be related to each other via holon relationships. A Holon's _outbound_ relationships (i.e., relationships for which this holon is the source) are accessed via the Holon's RelationshipMap. This is a BTreeMap that maps the relationship name to values for that relationship as represented via the RelationshipTarget enum. The variant selected for a specific outbound relationship depends upon the cardinality of the relationship, as specified in the _RelationshipDescriptor_ for that relationship. NOTE: RelationshipDescriptors for the outbound relationships can be retrieved from the holon's HolonDescriptor. 
+
+If the relationship's `max_target_cardinality` is <= 1, the values are represented as _HolonReferences_. 
+
+the values are related via _SmartLinks_ which, in memory,
 
 
 
