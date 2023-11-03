@@ -1,7 +1,11 @@
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the **_Holon_** `EntryType` and the **_SmartLink_** `LinkType`. All multi-valued _HolonRelationships_ are represented via SmartLinks.
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the the **_SmartLink_** `LinkType` and the **_Holon_** `EntryType`. All multi-valued _HolonRelationships_ are represented via SmartLinks.
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/2e7b3fbc-e6f8-4f7b-a3b5-831e8c807e80)
+
+# SmartLink LinkType
+
+`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution for a collection of holons without (as much as possible) requiring linked holon entries to be retrieved. See [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) for details.
 
 # Holon EntryType
 
@@ -19,16 +23,24 @@ HolonDescriptors can also specify 1 or more uniqueness constraints.  Each constr
 
 Holons can be related to each other via holon relationships. A Holon's _outbound_ relationships (i.e., relationships for which this holon is the source) are accessed via the Holon's RelationshipMap. This is a BTreeMap that maps the relationship name to values for that relationship as represented via the RelationshipTarget enum. The variant selected for a specific outbound relationship depends upon the cardinality of the relationship, as specified in the _RelationshipDescriptor_ for that relationship. NOTE: RelationshipDescriptors for the outbound relationships can be retrieved from the holon's HolonDescriptor. 
 
-If the relationship's `max_target_cardinality` is <= 1, the values are represented as _HolonReferences_. 
+If the relationship's cardinality is **_exactly one_**, (i.e., `max_target_cardinality` and `min_target_cardinality` both = 1), the value is represented as a `HolonReference`. 
 
-the values are related via _SmartLinks_ which, in memory,
+If the relationship's cardinality is **_zero or one_**, (i.e., `max_target_cardinality` =1 and `min_target_cardinality` = 0), the value is represented as an `Option<HolonReference>`. 
+
+If the relationship's `max_target_cardinality` >1, values are related via `SmartLinks` (which, in memory, are represented via `SmartCollections` of `SmartReferences`).
+
+## HolonReferences
+
+Target holons that are in the same HolonSpace as the source holon can be identified by just their HolonId. Target holons in a different HolonSpace require both a `proxy_id` and an `external_holon_id`. The `HolonReference` enum encapsulates both types, with variants mapping to the different types of references. Note that both  `LocalHolonReference` and `ExternalHolonReference` include a `holon: Option<Holon>` field. When the source holon is retrieved, this field has a value of `None`. Once the holon is fetched from the HolonCache based on its id, a clone of the Holon is returned. This can be stored in the holon field to eliminate the need to repeatedly access the HolonCache. 
+
+## SmartCollections and SmartReferences
+
+Multi-valued relationships, i.e, relationships where a single source holon may be related to many target holons, are stored in the Integrity Zome as SmartLinks. This means they are not actually stored in the Holon Entry itself. When a source holon is fetched from the HolonCache, SmartCollections are created (in memory) for each of its multi-valued relationships. However, their `elements` vector is initially empty. Each SmartCollection has a query_spec it can pass to the MAP QueryEngine to retrieve the SmartReferences for that relationship. The results is populated in its `elements` field.
+
+Each SmartReference includes a HolonReference that contains the local or external identifiers for that holon. The SmartReference also contains values for some of the properties of the target holon. These values allow filtering and sorting to be performed on the SmartCollection without having to retrieve the target holons themselves. If the target holon IS retrieved it can be stored in the holon field of the `LocalHolonReference` or `ExternalHolonReference`. 
 
 
 
 
-
-# SmartLink LinkType
-
-`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution for a collection of holons without (as much as possible) requiring linked holon entries to be retrieved. See [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) for details.
 
 
