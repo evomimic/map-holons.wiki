@@ -1,5 +1,7 @@
 
-The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the the **_SmartLink_** `LinkType` and the **_Holon_** `EntryType`. All multi-valued _HolonRelationships_ are represented via SmartLinks.
+The **_MAP Holons Integrity Zome_** specifies a single Zome type (`map_holons`) that consist of the the **_SmartLink_** `LinkType` and the **_HolonNode_** `EntryType`. All _HolonRelationships_ are represented as SmartLinks, but SmartLink semantics are only defined in the  Coordinator Zome.
+
+ 
 
 # SmartLink LinkType
 
