@@ -9,7 +9,8 @@ MAP Holons capabilities described in the wiki Design Specs will be incrementally
     * Get basic Sweetest architectural pattern implemented
     * Include the ability to create TypeDescriptor Holons in test fixtures. Initially, those descriptors can only have properties, no relationships or dances
 
-2. Introduce (transient) HolonCache (does not persist across requests, but establishes read-through cache in the architectural flow
+1. Introduce `descriptors_bootstrap` crate as a place that test fixtures can generate TypeDescriptors of increasing richness. 
+2. Introduce (transient) HolonCache (does not persist across requests, but establishes read-through cache in the architectural flow).
 
 3. Introduce support for (undescribed) HolonRelationships  
      * Introduce the following hdk_extern functions for staged holons:
