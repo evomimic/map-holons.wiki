@@ -1,14 +1,17 @@
-# Introduction  
+## Introduction  
 
-`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a holon collection while greatly reducing the need to retrieve the linked holons. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the [MAP Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine) to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+`SmartLinks` provide a way to leverage holochain `Links` to facilitate associative query resolution of a holon collection while reducing the need to retrieve the linked holons. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the [MAP Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine) to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
 The _**SmartLinks Component**_ of the _**MAP Holons Data Manager**_ is responsible for:
 * Creating and deleting SmartLinks in response to requests from [Holon Storage Functions](https://github.com/evomimic/map-holons/wiki/Holon-Storage-Functions)
 * Encoding/decoding information in the tag field of a holochain `Link`, to support prefix filtering by _get_links(_) and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
-# Encoding SmartLinks in Holochain Links
+## Encoding SmartLinks in Holochain Links
 
 SmartLinks encode/decode information in the holochain `Link` structure to take advantage of the filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
+
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/47bfb835-481d-49c4-85b3-3c8b2ebce347)
 
 Creating a holochain `Link` for a SmartLink requires populating values for the following parameters:
 
@@ -75,7 +78,7 @@ Note that the grammar divides the tag content into three sections:
 * _reference_type_section_ consisting of the reference type indicator (local or external) and, for external references only, the proxy_id
 * _body_ (the property values encoded AFTER the reference_type section)
 
-The _prolog_ is used for hdk get_links() prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified base_holon, for the specified access_path of the specified relationship. 
+The _prolog_ is used for `hdk get_links()` prefix filtering to obtain a vector of SmartLinks consisting of only those links associated with the specified _base_holon_, for the specified _access_path_ of the specified _relationship_. 
 
 The _body_ provides values for properties of the target holon that can be used to perform additional filtering, sorting and paginating on the links returned by the HDK without having to retrieve the target holon itself. 
 
