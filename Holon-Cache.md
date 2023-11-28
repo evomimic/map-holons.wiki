@@ -19,13 +19,13 @@ A key advantage of having immutable records, is that we don't have to worry abou
 ```
 pub struct HolonCache {  
     fetcher: Dance, // the Dance that can be used to fetch records from the backing store for this cache    
-    map: HashMap<HolonId,Record>,
+    map: HashMap<HolonId,CachedHolon>,
 }  
 
 pub struct CachedHolon {  
      id: HolonId,
      til: Timestamp,
-     holon: Option<Record>,
+     holon: Option<Holon>, // why Option?
 }
 
 
@@ -33,18 +33,18 @@ pub struct CachedHolon {
 
 `HolonCacheManager` provides the following public methods:
 
-     `fetch(reference:HolonReference)-> Result<Holon>` -- returns a clone of the referenced holon 
-     `bulk_fetch(references:Vc<HolonReference>)-> Result<Vec<Holon>>` -- returns a vector of clones of the referenced holons,
+     `get(reference:HolonReference)-> Result<Holon>` -- returns a clone of the referenced holon 
+     `bulk_get(references:Vec<HolonReference>)-> Result<Vec<Holon>>` -- returns a vector of clones of the referenced holons,
 
-The `fetch` method:
+The `get` method:
 * matches the HolonReference to determine which cache to search (local or external)
 * searches the appropriate cache for the HolonId within the HolonReference.
 * If not found,  
   * using the `fetcher` for that cache to fetch the record from its local HolonSpace or external HolonSpace 
   * adds the fetched record as a `CachedHolon` element to the appropriate cache.  
-* A clone of the Record is returned.
+* A clone of the Holon is returned.
 
-The `bulk_fetch` method uses similar logic, but for a vector of HolonReferences. Note that the vector of HolonReferences supplied to this method may involve a mix of HolonSpaces. For efficiency, it may be desirable to first group the references by proxy_id so that only a single bulk_fetch need be performed against each backing store. 
+The `bulk_get` method uses similar logic, but for a vector of HolonReferences. Note that the vector of HolonReferences supplied to this method may involve a mix of HolonSpaces. For efficiency, it may be desirable to first group the references by proxy_id so that only a single bulk_fetch need be performed against each backing store. 
 
 _HolonCacheManager_ implements the following private methods:  
      `load(holon_record : Record)-> Result<Holon>` -- loads the specified record into the cache, if it is not already loaded.    
