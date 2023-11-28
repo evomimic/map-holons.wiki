@@ -49,7 +49,7 @@ The `bulk_get` method uses similar logic, but for a vector of HolonReferences. N
 _HolonCacheManager_ implements the following private methods:  
      `load(holon_record : Record)-> Result<Holon>` -- loads the specified record into the cache, if it is not already loaded.    
 
-     `compress_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD. One strategy would be to specify the how much space needs to be reclaimed via a parameter to the `compress_all` method. The cache is then sorted by `ttl`. The compress function that iterates through the sorted cache, removing the entries with the oldest `ttl` until the desired space savings has been achieved.  
+     `prune_all() -> Integer` (FUTURE) -- clears "older" records from the cache to reclaim memory and returns a count of how many records were removed. The exact method it uses to determine which (and how many) records to remove is TBD. One strategy would be to specify the how much space needs to be reclaimed via a parameter to the `compress_all` method. The cache is then sorted by `ttl`. The compress function that iterates through the sorted cache, removing the entries with the oldest `ttl` until the desired space savings has been achieved.  
 
      `reset_all()` -- empties all caches
 
