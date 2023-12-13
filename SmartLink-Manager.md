@@ -40,7 +40,7 @@ The following table shows how SmartLink information is encoded within the Holoch
 
 ```		
 | Field			 | Field Type	     | Length
-|			 | 		     | (bytes) | Comments
+|			 | 		     | (bytes) | Comments                                       |
 |------------------------|-------------------|---------|------------------------------------------------|
 |------------------------|-------------------|---------|------------------------------------------------|
 | header_bytes		 | Unicode character |      2  | ₷ [0xE2][0x82][0xB7] identifies this as a 
