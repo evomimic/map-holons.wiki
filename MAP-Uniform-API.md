@@ -15,13 +15,13 @@ Fetch next page of query results, given a QuerySpec
 
 
 #### HolonBuilder Workflow
-Create HolonBuilder
-Clone HolonBuilder from existing Holon
-Derive HolonBuilder from existing Holon
-AddProperty
-RemoveProperty
-AddToRelationship
-RemoveFromRelationship
-Commit -- creates a new (version of) a Holon
-Delete Holon
+* Create HolonBuilder
+* Clone HolonBuilder from existing Holon
+* Derive HolonBuilder from existing Holon
+* AddProperty
+* RemoveProperty
+* AddToRelationship
+* RemoveFromRelationship
+* Commit -- creates a new (version of) a Holon
+* Delete Holon
 
