@@ -14,9 +14,9 @@ Fetch next page of query results, given a QuerySpec
 
 
 
-#### HolonBuilder Workflow
-* Create HolonBuilder
-* Clone HolonBuilder from existing Holon
+#### HolonBuilder Workflow  
+* Create HolonBuilder  
+* Clone HolonBuilder from existing Holon  
 * Derive HolonBuilder from existing Holon
 * AddProperty
 * RemoveProperty
