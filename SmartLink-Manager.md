@@ -41,9 +41,10 @@ The following table shows how SmartLink information is encoded within the Holoch
 ```		
 | Field			 | Field Type	     | Length
 |			 | 		     | (bytes) | Comments
+|------------------------|-------------------|---------|------------------------------------------------|
 |------------------------|-------------------|---------|----------------------------------------------------------|
-|------------------------|-------------------|---------|----------------------------------------------------------|
-| header_bytes		 | Unicode character |      2  | ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
+| header_bytes		 | Unicode character |      2  | ₷ [0xE2][0x82][0xB7] identifies this as a 
+| 			 |		     |	       | SmartLink tag
 |------------------------|-------------------|---------|----------------------------------------------------------|
 | relationship_descriptor| ActionHash	     |     53  | identifier for (a specific version) of the 
 |			 | 		     |	       | RelationshipDescriptor that provides metadata about this
