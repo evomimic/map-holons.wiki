@@ -39,37 +39,38 @@ However, if the target holon is owned by an external HolonSpace, we also need to
 The following table shows how SmartLink information is encoded within the Holochain [LinkTag](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110). Note that LinkTags are limited to 1K bytes in length. 
 
 ```		
-| Field				| Field Type		| Length(bytes)	| Comments
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
-|				| 			|		| RelationshipDescriptor that provides metadata about this
-|				| 			|		| relationship. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| access_path			| String		|     90	| associates this link with an access path defined by the 
-| 				| 			|    		| target-holon's HolonDescriptor
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <End of Prolog Separator>	| NullByte + ⊣		|      2	| [0x00] [0xE2][0x8A][0xA3]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| reference_type		| 			|      2	| indicates whether the target holon is:
-|				| 			|		| Local Ⓛ [0xE2] [0x93] [0x81] or 
-|				| 			|		| External Ⓧ [0xE2] [0x93] [0x8D]
-|				| 			|		| 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| proxy_id			| ActionHash		|    53		| identifier for the OutboundSpaceProxy in the local 
-| (only used for External	| 			|    		| HolonSpace that proxies for the external HolonSpace 
-| References)			| 			|    		| containing the target holon. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| property_values		| String		|    600	| Null-separated values (serialized into a String) for each
-| 				| 			|    		| of the properties listed in the access_path for this 
-| 				| 			|    		| SmartLink. These values allow the Query Engine to 
-| 				| 			|    		| filter/sort SmartLinks without having to fetch the target
-| 				| 			|    		| holon. 
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|    134	| reserved for future use
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| Field			 | Field Type	     | Length
+|			 | 		     | (bytes) | Comments
+|------------------------|-------------------|---------|----------------------------------------------------------|
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| header_bytes		 | Unicode character |      2  | ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| relationship_descriptor| ActionHash	     |     53  | identifier for (a specific version) of the 
+|			 | 		     |	       | RelationshipDescriptor that provides metadata about this
+|			 | 		     |	       | relationship. 
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| access_path		 | String	     |     90  | associates this link with an access path defined by the 
+| 			 | 		     |         | target-holon's HolonDescriptor
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| <End Prolog Separator> | NullByte + ⊣	     |      2  | [0x00] [0xE2][0x8A][0xA3]
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| reference_type	 | 		     |      2  | indicates whether the target holon is:
+|			 | 		     |	       | Local Ⓛ [0xE2] [0x93] [0x81] or 
+|			 | 		     |	       | External Ⓧ [0xE2] [0x93] [0x8D]
+|			 | 		     |	       | 
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| proxy_id		 | ActionHash	     |    53   | identifier for the OutboundSpaceProxy in the local 
+| (only used for External| 		     |         | HolonSpace that proxies for the external HolonSpace 
+| References)		 | 		     |         | containing the target holon. 
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| property_values	 | String	     |    600  | Null-separated values (serialized into a String) for each
+| 			 | 		     |         | of the properties listed in the access_path for this 
+| 			 | 		     |         | SmartLink. These values allow the Query Engine to 
+| 			 | 		     |         | filter/sort SmartLinks without having to fetch the target
+| 			 | 		     |         | holon. 
+|------------------------|-------------------|---------|----------------------------------------------------------|
+| unused		 | n/a		     |    134  | reserved for future use
+|------------------------|-------------------|---------|----------------------------------------------------------|
 
 ```
 
