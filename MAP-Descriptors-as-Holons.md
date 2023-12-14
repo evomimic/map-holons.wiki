@@ -12,4 +12,6 @@ This gave rise to the idea of attempting to represent MAP Descriptors themselves
 * Holons are linked via HolonRelationships that are stored in holochain as links using the LinkType: SmartLink
 * The semantics of a HolonRelationship (as described in its RelationshipDescriptor) determine its in-memory (i.e., Coordinator Zome-level) representation. Specifically, relationship targets with a max_cardinality of 1 are represented as HolonReferences. Those with a max_cardinality > 1 are represented as SmartCollections.
 
-The following pages present the definition of each of the different MAP Descriptor types within the constraints of the above capabilities. 
+The following pages present the definition of each of the different MAP Descriptor types within the constraints of the above capabilities. Certain graphical conventions have been adopted to better convey semantics in these diagrams. The following legend helps explain those semantics:
+![image](https://github.com/evomimic/map-holons/assets/17620758/b1e19d0d-650e-4881-b18d-ae929c403438)
+ 
