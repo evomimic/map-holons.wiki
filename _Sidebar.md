@@ -1,6 +1,7 @@
 [MAP Holons](https://github.com/evomimic/map-holons/wiki/Home)
 
-* [MAP Holons Prototype Development Plan](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Prototype-Development-Plan)  
+* [MAP Holons Prototype Development Plan](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Prototype-Development-Plan) 
+* [MAP Holons Prototype Development Plan](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Prototype-Development-Plan)   
 * [Foo]:(https://github.com/evomimic/map-holons/wiki/MAP-Descriptors-as-Holons)  
 * [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces)
 * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
