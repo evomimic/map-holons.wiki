@@ -15,4 +15,6 @@ This gave rise to the idea of attempting to represent MAP Descriptors themselves
 The following pages present the definition of each of the different MAP Descriptor types within the constraints of the above capabilities. Certain graphical conventions have been adopted to better convey semantics in these diagrams. The following legend helps explain those semantics:  
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/b1e19d0d-650e-4881-b18d-ae929c403438)
+
+Every datatype has a single _defining diagram_ and multiple _referencing diagrams_. The _defining diagram_ is the source of truth for the definition of datatype and shows the complete specification for that type (e.g., all of the properties and relationships for a Holon Type, all of the properties and variants for an enum). Referencing diagrams depict the referenced type in a grey box that contains only the name of that type. 
  
