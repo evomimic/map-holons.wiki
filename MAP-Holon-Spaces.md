@@ -4,7 +4,7 @@ A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a Ho
 
 The primary use of HolonSpaces in the prototype is to support External HolonReferences by allowing holons to be `fetched` from external HolonSpaces. The intent is to discover the minimum viable functionality for HolonSpaces in the prototype to demonstrate cross-DHT references, without injecting unnecessary scope creep.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/07160a78-0e9c-4562-828b-150e92c3f461)
+![image](https://github.com/evomimic/map-holons/assets/17620758/c44235d0-dc84-4eed-bded-0f4a3bf25ab3)
 
 This design presumes the objects shown in the diagram are stored and retrieved as holons and not independent EntryTypes. They will be defined as Rust types in the Holons Coordinator Zome.
 
