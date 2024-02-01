@@ -1,6 +1,6 @@
 A HolonSpace is a holon that, itself, is a container for holons. It maps 1:1 with a DHT. It also proxies inbound and outbound calls to other HolonSpaces.
 
-A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. One important difference is that, in L1, each I-Space and We-Space is a separate happ (i.e., it has its own DHT) that likely will be developed in their own repositories with distinct DNA. 
+A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. One important difference is that, in L1, each I-Space and We-Space is a separate happ that likely will be developed in their own repositories with distinct DNA. 
 
 The primary use of HolonSpaces in the prototype is to support External HolonReferences by allowing holons to be `fetched` from external HolonSpaces. The intent is to discover the minimum viable functionality for HolonSpaces in the prototype to demonstrate cross-DHT references, without injecting unnecessary scope creep.
 
