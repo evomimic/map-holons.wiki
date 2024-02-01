@@ -1,5 +1,7 @@
 # MAP Holons Coordinator Zome
 
+The MAP Coordinator Zome provides the "server-side" capabilities of self-describing, active MAP Holons. 
+
 
 
 
