@@ -6,24 +6,24 @@ The primary use of HolonSpaces in the prototype is to support External HolonRefe
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/c44235d0-dc84-4eed-bded-0f4a3bf25ab3)
 
-This design presumes the objects shown in the diagram are stored and retrieved as holons and not independent EntryTypes. They will be defined as Rust types in the Holons Coordinator Zome.
+This design presumes the objects shown in the diagram are stored and retrieved as HolonNodes and not independent EntryTypes. They will be defined as Rust types in the Holons Coordinator Zome.
 
 ### HolonSpace
 A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. It can be fetched from the DHT via the `HolonSpace` anchor. The HolonSpace holon:
-* anchors the `holons` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
+* anchors the `HOLONS` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
 * maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces. Each outbound_proxy corresponds to exactly one external holon space.
 * maintains zero or more `inbound_proxies` that handle inbound dance requests from external holon spaces. Each inbound_proxy corresponds to exactly one external holon space.
 
 ### OutboundSpaceProxy
-Each OutboundSpaceProxy enables dance requests originating from within a HolonSpace to be forwarded to an external holon space. The OutboundSpaceProxy:
-* has a `proxy_for` relationship (Local HolonReference) to its owning HolonSpace
+Each OutboundSpaceProxy enables _dance requests_ originating from within a HolonSpace to be forwarded to an external holon space. The OutboundSpaceProxy:
+* has a `PROXY_FOR` relationship (Local HolonReference) to its owning HolonSpace
 * maintains a set of ExternalCells that can serve as listeners within the external holon space. Each ExternalCell contains the property values needed to invoke `call` zome functions on the external holon space. Having more than one listener increases the resilience of the integration. If a `call` on the first _listener_ times out, the second _listener_ can be tried. 
 * maintains a set of `adaptors` constituting the set of _dances_ that can be requested via this OutboundSpaceProxy. It is expected that each such Dance knows how to transform inbound dance requests into calls on the external cell.  
 
 
 ### InboundSpaceProxy
 Each InboundSpaceProxy enables requests originating from external HolonSpaces to be accepted and transformed (via an adaptor) to a dance invocation in the local holon space.The InboundSpaceProxy:
-* has a `proxy_for` relationship (Local HolonReference) to its owning HolonSpace
+* has a `PROXY_FOR` relationship (Local HolonReference) to its owning HolonSpace
 * maintains a set of ExternalCells that can serve as "authorized" requesters from the external holon space (although, we probably won't actually implement any authorization logic in the prototype). 
 * maintains a set of `adaptors` constituting the set of _dances_ the HolonSpace is willing to perform in response to requests from the external holon space associated with this InboundSpaceProxy. Each such Dance can adapt the inbound request into some call on a function within the holonspace.
 
