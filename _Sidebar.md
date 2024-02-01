@@ -6,7 +6,7 @@
   * [Type Descriptor](https://github.com/evomimic/map-holons/wiki/TypeDescriptor)  
 
 * [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces)
-* [MAP Holons Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Coordinator-Zomes)
+* [MAP Holons Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Coordinator-Zome)
 * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
 * [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)
   * [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager)
