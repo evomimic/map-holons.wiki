@@ -1,3 +1,18 @@
+As noted in [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager), a Holon plays different roles within the architecture.  
+* It serves as a _Builder_ that allows a new HolonNode to be incrementally populated with property values and related to other holons prior to committing it to the persistent store. 
+* It also serves as a _Builder_ that allows a previously saved and fetched Holon to be updated incrementally and then committed to the persistent store.
+* It serves as an in-memory data store during query processing and a _dance provider_ (i.e., it provides implementation logic for the dances (actions) offered by that HolonType. :
+
+This section describes its role as a _Builder_ during the processes of creating or updating a Holon.
+
+### Holon UML Class Diagram
+
+The following diagram will be used as a reference for this section.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/a8e44dd2-9fdf-415b-8d69-3ebd31a47a96)
+
+
+
 ### MAP Holons Lifecycle State Machine
 
 The lifecycle state of a Holon is maintained in its `state` property. The implementation of the MAP Holons Coordinator Zome functions are responsible for maintaining the state of a Holon.
@@ -33,7 +48,11 @@ The process of creating a new (persistent) HolonNode consists of creating an emp
 This flexibility in the commit-model allows a variety of use cases to be supported and offers maximum freedom to human agents to decide their own commit points.
 
 ### Updating Holon Properties
-PropertyMaps act like dictionaries that map property names to property values. The representation of a `property_map` is identical in both the HolonNode and Holon structs, but their contents are only identical while the holon is in a `Fetched` state. In the `New` state, there is no `saved_node` (so there is no HolonNode to have a `property_map`). In the `Changed` state, the HolonNode's `property_map` will reflect the latest saved state of the HolonNode, whereas the Holon's `property_map` will accumulate the updates performed since the last commit.
+PropertyMaps act like dictionaries that map property names to property values. The Rust representation of a `property_map` is identical in both the HolonNode and Holon structs, but their contents are only identical while the holon is in a `Fetched` state. In the `New` state, there is no `saved_node` (so there is no HolonNode to have a `property_map`). In the `Changed` state, the HolonNode's `property_map` will reflect the latest saved state of the HolonNode, whereas the Holon's `property_map` will accumulate the updates performed since the last commit.
+
+The `with_property_value(&mut self, property: PropertyName, value: BaseValue) -> &mut Self` method can be used to set a property value on a holon. Since it returns a mutable reference to itself, calls on the `with_property_value` method can be chained together.
+
+
 
 ### Add/Removing Related Holons
 
@@ -48,6 +67,8 @@ If the relationship's `max_target_cardinality` >1, the RelationshipTarget is a H
 For holons in a `Fetched` state, adding (or removing) a related holon to the holon's `relationship_map` (or an associated HolonCollection) will change the holon's state to `Changed`.
 
 When a holon is committed, the relationships in its `relationship_map` will be written to the persistence tier as SmartLinks via the [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) component.
+
+The `add_related_holon(&mut self, name: RelationshipName, target: RelationshipTarget,) -> &mut Self` method can be used to populate relationships.
 
 ### Obtaining References to Related Holons
 
@@ -71,4 +92,7 @@ During the construction or editing of a holon (i.e., state = `New` or `Changed`)
 When a source holon is fetched from the HolonCache, SmartCollections are created (in memory) for each of its multi-valued relationships. However, their `elements` vector is initially empty. Each SmartCollection has a query_spec it can pass to the MAP QueryEngine to retrieve the SmartReferences for that relationship. The results is populated in its `elements` field.
 
 Each SmartReference includes a HolonReference that contains the local or external identifiers for that holon. The SmartReference also contains values for some of the properties of the target holon. These values allow filtering and sorting to be performed on the SmartCollection without having to retrieve the target holons themselves. If the target holon IS retrieved it can be stored in the holon field of the `LocalHolonReference` or `ExternalHolonReference`. 
+
+## Committing Changes
+
 
