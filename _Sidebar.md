@@ -9,6 +9,7 @@
 * [MAP Holons Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Coordinator-Zome)
   * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
   * [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)
+    * [Creating and Updating Holons](https://github.com/evomimic/map-holons/wiki/Creating-and-Updating-Holons)
     * [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager)
     * [Holon Storage Functions](https://github.com/evomimic/map-holons/wiki/Holon-Storage-Functions)
     * [Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine)
