@@ -74,7 +74,7 @@ When a holon is committed, the relationships in its `relationship_map` will be w
 
 HolonReferences are used to refer to local or external holons.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/13379536-5fd6-49b6-8f95-e0b25c3c8400)
+![image](https://github.com/evomimic/map-holons/assets/17620758/9e5d38c4-eb43-4c1b-9dac-0d8b58b8b62e)
 
 Target holons that are in the same HolonSpace as the source holon can be identified by just their HolonId. Target holons in a different HolonSpace require both a `proxy_id` and an `external_holon_id`. The `HolonReference` enum encapsulates both types, with variants mapping to the different types of references. Note that both  `LocalHolonReference` and `ExternalHolonReference` include a `holon_ref: Option<&Holon>` field. The population of the HolonReference fields varies depending upon the referenced holon's state:
 * if the referenced holon `New` (i.e., not yet created), the HolonReference's `holon_id` will be `None` and `holon_ref` will point to the holon being staged for creation.
@@ -83,13 +83,13 @@ Target holons that are in the same HolonSpace as the source holon can be identif
 
 ## HolonCollections and SmartReferences
 
-Within the _MAP Holons Coordinator Zome_, multi-valued relationships are represented using **_HolonCollections_**.
+Recall that within the MAP Holons Integrity Zome, multi-valued relationships (i.e, relationships where a single source holon may be related to many target holons) are represented as SmartLinks. This means they are not actually stored in the HolonNode Entry itself. in the _MAP Holons Coordinator Zome_, the members of multi-valued relationships are represented as HolonCollections. 
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/7f376806-60f9-4035-9943-f195a5a86d65)
+![image](https://github.com/evomimic/map-holons/assets/17620758/58142d04-bb29-44f8-b632-6a62be25f578)
 
+During the construction or editing of a holon (i.e., state = `New` or `Changed`), _StagedCollection_ is used to contain references to related holons. When the source holon is committed, the outbound relationships in its StagedCollection are written to the persistent store as SmartLinks using the [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) component.
 
-
-, i.e, relationships where a single source holon may be related to many target holons, are stored in the Integrity Zome as SmartLinks. This means they are not actually stored in the Holon Entry itself. When a source holon is fetched from the HolonCache, HolonCollections are created (in memory) for each of its multi-valued relationships. However, their `elements` vector is initially empty. Each SmartCollection has a query_spec it can pass to the MAP QueryEngine to retrieve the SmartReferences for that relationship. The results is populated in its `elements` field.
+When a source holon is fetched from the HolonCache, SmartCollections are created (in memory) for each of its multi-valued relationships. However, their `elements` vector is initially empty. Each SmartCollection has a query_spec it can pass to the MAP QueryEngine to retrieve the SmartReferences for that relationship. The results is populated in its `elements` field.
 
 Each SmartReference includes a HolonReference that contains the local or external identifiers for that holon. The SmartReference also contains values for some of the properties of the target holon. These values allow filtering and sorting to be performed on the SmartCollection without having to retrieve the target holons themselves. If the target holon IS retrieved it can be stored in the holon field of the `LocalHolonReference` or `ExternalHolonReference`. 
 
