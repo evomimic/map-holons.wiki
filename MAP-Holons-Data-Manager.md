@@ -10,9 +10,9 @@ Since everything in MAP is represented as holons (nodes) or relationships (links
 
 ## MAP Holons
 
-A Holon is “in-memory” representation of a HolonNode. It wraps the HolonNode, but adds some additional fields to make it easier to work with and also to help manage the lifecycle state of the Holon. 
+A Holon is an “in-memory” representation of a HolonNode. It wraps the HolonNode, but adds some additional fields to make it easier to work with and also to help manage the lifecycle state of the Holon. 
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/76ff9eb2-8f99-4fc0-b68b-32d4796fab78)
+![image](https://github.com/evomimic/map-holons/assets/17620758/7b18d096-b374-4be2-9d95-363abfecde54)
 
 A Holon plays different roles within the architecture.
 * It serves as a _Builder_ that allows a new HolonNode to be incrementally populated with property values and related to other holons prior to committing it to the persistent store. 
@@ -21,11 +21,11 @@ A Holon plays different roles within the architecture.
 
 ### MAP Holons Lifecycle State Machine
 
-The lifecycle state of a Holon is maintained in its `state` property. The implementation of the MAP Holons Coordinator Zome functions is responsible for maintaining the state of a Holon.
+The lifecycle state of a Holon is maintained in its `state` property. The implementation of the MAP Holons Coordinator Zome functions are responsible for maintaining the state of a Holon.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/bed4d7c7-9c33-413e-b6bf-359837db816e)
+![image](https://github.com/evomimic/map-holons/assets/17620758/f77684e8-882f-42bc-a9b3-7afd27322b86)
 
-The HolonNode always reflects the latest saved state of that HolonNode. Thus, for Holons that have not yet (ever) been persisted, HolonNode will be `None` and the holon's `state` will be `New`. It retains that state until it is committed. Assuming the commit succeeds,  the holon's `saved_node` will be updated to contain the HolonNode just created. Since the state of the in-memory representation of the Holon matches that of the `saved_node`, its `state` will be set to `Fetched`. If the Holon is subsequently updated, its state will be set to `Changed` and it will remain in that state until it is again successfully committed.
+The HolonNode always reflects the latest saved state of that HolonNode. Thus, for Holons that have not yet (ever) been persisted, HolonNode will be `None` and the holon's `state` will be `New`. It retains that state until it is committed. Assuming the commit succeeds,  the holon's `saved_node` will be updated to contain the HolonNode just created. Since the state of the in-memory representation of the Holon now matches that of the `saved_node`, its `state` will be set to `Fetched`. If the Holon is subsequently updated, its state will be set to `Changed` and it will remain in that state until it is again successfully committed.
 
 ### Creating New HolonNodes
 
@@ -54,9 +54,9 @@ The process of creating a new (persistent) HolonNode consists of creating an emp
 This flexibility in the commit-model allows a variety of use cases to be supported and offers maximum freedom to human agents to decide their own commit points.
 
 ### PropertyMap  
-The representation of a `property_map` is identical in both the HolonNode and Holon structs, but their contents are only identical while the holon is in a `Fetched` state. In the New state, there is no saved_node (so there is no HolonNode to have a property_map). In the `Changed` state, the HolonNode's property_map will reflect the latest saved state of the HolonNode, whereas the Holon's property_map will accumulate the updates performed since the last commit.
+PropertyMaps act like dictionaries that map property names to property values. The representation of a `property_map` is identical in both the HolonNode and Holon structs, but their contents are only identical while the holon is in a `Fetched` state. In the `New` state, there is no `saved_node` (so there is no HolonNode to have a `property_map`). In the `Changed` state, the HolonNode's `property_map` will reflect the latest saved state of the HolonNode, whereas the Holon's `property_map` will accumulate the updates performed since the last commit.
 
-## RelationshipMap
+### RelationshipMap
 
 Holons can be related to each other via holon relationships. A Holon's _outbound_ relationships (i.e., relationships for which this holon is the source) are accessed via the Holon's RelationshipMap. This is a BTreeMap that maps the relationship name to values for that relationship as represented via the RelationshipTarget enum. The variant selected for a specific outbound relationship depends upon the cardinality of the relationship, as specified in the _RelationshipDescriptor_ for that relationship. NOTE: RelationshipDescriptors for the outbound relationships can be retrieved from the holon's HolonDescriptor. 
 
@@ -64,11 +64,20 @@ If the relationship's cardinality is **_exactly one_**, (i.e., `max_target_cardi
 
 If the relationship's cardinality is **_zero or one_**, (i.e., `max_target_cardinality` =1 and `min_target_cardinality` = 0), the value is represented as an `Option<HolonReference>`. 
 
-If the relationship's `max_target_cardinality` >1, values are related via `SmartLinks` (which, in memory, are represented via `SmartCollections` of `SmartReferences`).
+If the relationship's `max_target_cardinality` >1, the RelationshipTarget is a HolonCollection to which other holons may be added or removed.
+
+For holons in a `Fetched` state, adding (or removing) a related holon to the holon's `relationship_map` (or an associated HolonCollection) will change the holon's state to `Changed`.
+
+When a holon is committed, the relationships in its relationship_map will be written to the persistence tier as SmartLinks via the [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) component.
 
 ## HolonReferences
 
-Target holons that are in the same HolonSpace as the source holon can be identified by just their HolonId. Target holons in a different HolonSpace require both a `proxy_id` and an `external_holon_id`. The `HolonReference` enum encapsulates both types, with variants mapping to the different types of references. Note that both  `LocalHolonReference` and `ExternalHolonReference` include a `holon: Option<Holon>` field. When the source holon is retrieved, this field has a value of `None`. Once the holon is fetched from the HolonCache based on its id, a clone of the Holon is returned. This can be stored in the holon field to eliminate the need to repeatedly access the HolonCache. 
+Target holons that are in the same HolonSpace as the source holon can be identified by just their HolonId. Target holons in a different HolonSpace require both a `proxy_id` and an `external_holon_id`. The `HolonReference` enum encapsulates both types, with variants mapping to the different types of references. Note that both  `LocalHolonReference` and `ExternalHolonReference` include a `holon_ref: Option<&Holon>` field. The population of the HolonReference fields varies depending upon the referenced holon's state:
+* if the referenced holon is not yet created, the HolonReference's holon_id will be None and holon_ref will point to the holon being staged for creation.
+* if the referenced holon has been created, the HolonReference's holon_id will be Some(HolonId) and holon_ref will only be populated when the referenced holon has actually been fetched and cached. 
+
+
+ the source holon is retrieved, this field has a value of `None`. Once the holon is fetched from the HolonCache based on its id, a clone of the Holon is returned. This can be stored in the holon field to eliminate the need to repeatedly access the HolonCache. 
 
 ## SmartCollections and SmartReferences
 
