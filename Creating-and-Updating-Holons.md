@@ -50,7 +50,7 @@ This flexibility in the commit-model allows a variety of use cases to be support
 ### Updating Holon Properties
 PropertyMaps act like dictionaries that map property names to property values. The Rust representation of a `property_map` is identical in both the HolonNode and Holon structs, but their contents are only identical while the holon is in a `Fetched` state. In the `New` state, there is no `saved_node` (so there is no HolonNode to have a `property_map`). In the `Changed` state, the HolonNode's `property_map` will reflect the latest saved state of the HolonNode, whereas the Holon's `property_map` will accumulate the updates performed since the last commit.
 
-The `with_property_value(&mut self, property: PropertyName, value: BaseValue) -> &mut Self` method can be used to set a property value on a holon. Since it returns a mutable reference to itself, calls on the `with_property_value` method can be chained together.
+The `with_property_value(&mut self, property: PropertyName, value: BaseValue) -> &mut Self` method can be used to set a property value on a holon. Since it returns a mutable reference to itself, calls on the `with_property_value` method can be chained together. If a holon's state is Fetched, the `with_property_value` method will change the holon's state to `Changed`.
 
 
 
@@ -68,7 +68,7 @@ For holons in a `Fetched` state, adding (or removing) a related holon to the hol
 
 When a holon is committed, the relationships in its `relationship_map` will be written to the persistence tier as SmartLinks via the [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager) component.
 
-The `add_related_holon(&mut self, name: RelationshipName, target: RelationshipTarget,) -> &mut Self` method can be used to populate relationships.
+The `add_related_holon(&mut self, name: RelationshipName, holon_reference: HolonReference) -> &mut Self` method can be used to populate relationships. (NOTE: [Issue #35](https://github.com/evomimic/map-holons/issues/35) needs to refactor this method to support this signature).
 
 ### Obtaining References to Related Holons
 
