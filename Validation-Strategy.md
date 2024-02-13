@@ -1,0 +1,1 @@
+This is the approach to validating MAP Holons.
