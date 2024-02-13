@@ -15,3 +15,4 @@
     * [Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine)
     * [Holon Cache Manager](https://github.com/evomimic/map-holons/wiki/Holon-Cache)
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
+    * [Validation Strategy](https://github.com/evomimic/map-holons/wiki/Validation-Strategy)
