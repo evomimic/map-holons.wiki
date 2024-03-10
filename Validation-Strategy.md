@@ -26,22 +26,22 @@
 
 ### Adding a `validation_state` Property to Coordinator Zome Holons
 
-Because every Holon requires a Descriptor, we need a method to bootstrap the first Descriptor holons. Our strategy involves adding a `validation_state` property to coordinator zome holons, initially set to `no_descriptor`. Holon validation checks will be skipped until a `DESCRIBED_BY` relationship is added, at which point `validation_state` will change to `validation_required`, and validation checks will no longer be skipped.
+Because every Holon requires a Descriptor, we need a method to bootstrap the first Descriptor holons. Our strategy involves adding a `validation_state` property to coordinator zome holons, initially set to `NoDescriptor`. Holon validation checks will be skipped until a `DESCRIBED_BY` relationship is added, at which point `validation_state` will change to `ValidationRequired`, and validation checks will no longer be skipped.
 
 Note: The `validation_state` property isn't part of the integrity zome and cannot be accessed from within the validation logic itself.
 
-`validation_state` Enum:
+`ValidationState` Enum:
 
-- `no_descriptor`
-- `validation_required`
-- `valid`
-- `invalid`
+- `NoDescriptor`
+- `ValidationRequired`
+- `Validated`
+- `Invalid`
 
 ### `add_related_holon()` Example
 
 - When the `add_related_holon()` Holon method is called:
-    - If the relationship being added is a `DESCRIBED_BY` relationship, change the `validation_state` to `validation_required`.
-    - Call a shared validation function to validate the holon (unless `validation_state` = `no_descriptor`).
-    - If the checks pass and the Vec of HolonErrors is empty, change `validation_state` to `valid`.
-    - Otherwise, an error is returned, the HolonError Vec is updated, and `validation_state` is set to `invalid`.
-        - Any additional changes will set `validation_state` back to `validation_required`.
+    - If the relationship being added is a `DESCRIBED_BY` relationship, change the `validation_state` to `ValidationRequired`.
+    - Call a shared validation function to validate the holon (unless `validation_state` = `NoDescriptor`).
+    - If the checks pass and the Vec of HolonErrors is empty, change `validation_state` to `Validated`.
+    - Otherwise, an error is returned, the HolonError Vec is updated, and `validation_state` is set to `Invalid`.
+        - Any additional changes will set `validation_state` back to `ValidationRequired`.
