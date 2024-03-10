@@ -37,6 +37,14 @@ Note: The `validation_state` property isn't part of the integrity zome and canno
 - `Validated`
 - `Invalid`
 
+### ValidationError Details
+
+The `ValidationError` type is a struct that encapsulates information about a validation failure. It is a key component in reporting and handling validation issues during the create or update operations of a Holon.
+
+`ValidationError` contains a message string that provides a human-readable explanation of the validation issue. This makes it easier to understand what went wrong and how to resolve it. The `ValidationError` can be used by validation functions to construct error reports when property values or relationships do not comply with the specifications outlined in their descriptors.
+
+When a validation function encounters a violation of the descriptor's rules, it creates a `ValidationError` with an appropriate message. This error is then used to populate a `HolonError::ValidationError`, which is added to the `errors` vector in the Holon. This vector serves as a collection of issues that must be addressed before the Holon can be committed to the DHT.
+
 ### `add_related_holon()` Example
 
 - When the `add_related_holon()` Holon method is called:
