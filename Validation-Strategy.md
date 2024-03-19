@@ -11,20 +11,22 @@
 
 ### On Create or Update Operations for a Holon
 
-- Ensure a related `HolonDescriptor` exists.
-- Iterate through the Holon `PropertyMap` (`PropertyName` => `PropertyValue`), checking if it is in the related HolonDescriptor.
+- Ensure a related `HolonDescriptor` exists. 
+- If not, set `ValidationState` to "NoDescriptor".
+- Otherwise, iterate through the Holon `PropertyMap` (`PropertyName` => `PropertyValue`), checking if it is in the related HolonDescriptor.
     - If found, validate each property value against the `ValueDescriptor` defined value types and value constraints.
         - `ValueDescriptor` is a `TypeDescriptor` where `is_value_type = true`.
 - For relationships (SmartLinks):
-    - First, check that a RelationshipDescriptor exists. Then, validate `property_values` in the SmartReference PropertyMap.
-    - Check minimum and maximum cardinality properties.
+    - First, check that a RelationshipDescriptor exists. If not, set validation_state on the RelationshipTarget to `NoDescriptor`.
+    - Otherwise, validate `property_values` in the SmartReference PropertyMap.
+    - Check minimum and maximum cardinality properties. 
     - If `MaxCardinality` > 1, the relationship is represented as a HolonCollection.
         - Check each `UniquenessConstraint` for uniqueness within the collection (the key combination should be unique).
     - Ensure that the Holon Type of the target matches the `TARGET_HOLON_TYPE` of the RelationshipDescriptor.
 
 ## Implementation Notes
 
-### Adding a `validation_state` Property to Coordinator Zome Holons
+### Adding a `validation_state` Property to Coordinator Zome Holon and RelationshipTarget
 
 Because every Holon requires a Descriptor, we need a method to bootstrap the first Descriptor holons. Our strategy involves adding a `validation_state` property to coordinator zome holons, initially set to `NoDescriptor`. Holon validation checks will be skipped until a `DESCRIBED_BY` relationship is added, at which point `validation_state` will change to `ValidationRequired`, and validation checks will no longer be skipped.
 
