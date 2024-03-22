@@ -4,7 +4,8 @@ This document specifies the design for the _**MAP Holons**_ component of the MAP
 
 ### MAP Prototype Architecture
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/3b4212cb-7dfb-4b9d-b06a-a6f96074083f)
+![image](https://github.com/evomimic/map-holons/assets/17620758/7015741c-d01b-4992-8393-b79630dd8f1d)
+
 
 At its core, all MAP information can be represented as _self-describing_, _active_ _Holons_ or _HolonRelationships_. Holons have a reference to their HolonDescriptor, have an extensible set of **_properties_**, participate in **_relationships_**, and offer a set of behavioral capabilities referred to as **_dances_** (short for _Affordances_). As holons are encountered _in the wild_, you can ask their descriptor what _properties_ they have, what _relationships_ they participate in, and what _dances_ they know how to do. Similarly, each instance of a HolonRelationship includes a reference to its `RelationshipDescriptor` that specifies the _source_ and _target_ holon types for that relationship and what _constraints_ apply to each direction of that relationship. 
 
