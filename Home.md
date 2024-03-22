@@ -14,7 +14,7 @@ _MAP Visualizers_, orchestrated by the _Dynamic, Adaptive Holon Navigator_ (DAHN
 The prototype is being incrementally bootstrapped -- starting with simple, undescribed holons and working up through three major stages towards a complete (if minimally functional) implementation of all elements of the MAP architecture. The architecture diagram above illustrates the three major stages of the prototype.
 * P0 - establishes the basic architecture and provides in initial implementations for the L0 elements of the MAP ontology, the uniform API, a primitive version of the DAHN selector function and a small set of visualizers. Stated another way, this stage provides self-describing, active, holons and a functional (if crude) capacity to visualize and interact with those holons.
 * P1 - extends P0 with initial implementations of the L1 ontology: _Agents_, _Memes_, _Resources_ and _Services_ and the Notification Center.
-* P2 - leverages the Uniform API to support interoperability between
+* P2 - leverages the Uniform API to support interoperability between the MAP and external applications and services.
 
 See [MAP Holons Prototype Development Plan](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Prototype-Development-Plan) for more details on the development sequence.
 
