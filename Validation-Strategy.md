@@ -11,11 +11,11 @@
 
 ## Validation Strategy
 
-### On Create or Update Operations for a `Holon`
+### On Create or Update Operations for a Coordinator Zome `Holon`
 
 - Ensure a related `HolonDescriptor` exists.
-- Check that all `HolonDescriptor`values that are required are found in the Holon's `PropertyMap`
-- Iterate through the Holon `PropertyMap` (`PropertyName` => `PropertyValue`), checking if it is in the related HolonDescriptor.
+- Iterate through that `HolonDescriptor`'s related `PropertyDescriptor`'s, noting the values and if they are required properties of a related `Holon`.
+- Iterate through the `Holon` `PropertyMap` (`PropertyName` => `PropertyValue`), checking that each property was in the related `HolonDescriptor` and that each required value is accounted for.
     - If found, validate each property value against the `ValueDescriptor` defined value types and value constraints.
         - `ValueDescriptor` is a `TypeDescriptor` where `is_value_type = true`.
 - For relationships (SmartLinks):
@@ -25,7 +25,7 @@
         - Check each `UniquenessConstraint` for uniqueness within the collection (the key combination should be unique).
     - Ensure that the Holon Type of the target matches the `TARGET_HOLON_TYPE` of the RelationshipDescriptor.
 
-### Integrity zome `HolonNode` Validation (under construction)
+### Integrity Zome `HolonNode` Validation (under construction)
 
 - Note that with Holochain integrity validation there is always the possibility of `UnresolvedDependencies` being returned which results in inconclusive validation.
 - To validate `HolonNode`'s, first we must try to retrieve its descriptor.
