@@ -27,7 +27,7 @@
 ### Integrity zome `HolonNode` Validation (under construction)
 - Note that with Holochain integrity validation there is always the possibility of `UnresolvedDependencies` being returned which results in inconclusive validation.
 - To validate `HolonNode`'s, first we must try to retrieve its descriptor.
-- Are required values populated?
+- Are `PropertyDescriptor` required values populated?
 - Are values valid?
 ## Implementation Notes
 
