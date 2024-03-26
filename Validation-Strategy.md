@@ -24,11 +24,14 @@
     - If `MaxCardinality` > 1, the relationship is represented as a HolonCollection.
         - Check each `UniquenessConstraint` for uniqueness within the collection (the key combination should be unique).
     - Ensure that the Holon Type of the target matches the `TARGET_HOLON_TYPE` of the RelationshipDescriptor.
+
 ### Integrity zome `HolonNode` Validation (under construction)
+
 - Note that with Holochain integrity validation there is always the possibility of `UnresolvedDependencies` being returned which results in inconclusive validation.
 - To validate `HolonNode`'s, first we must try to retrieve its descriptor.
 - Are `PropertyDescriptor` required values populated?
-- Are values valid?
+- Check the `ValueDescriptor` to make sure values are valid.
+
 ## Implementation Notes
 
 ### Bootstrapping Coordinator Zome Holons via a `validation_state` Property
