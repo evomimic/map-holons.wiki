@@ -1,4 +1,4 @@
-The foundation of the MAP ontology is self-describing, active holons and holon relationships. Dances (short for Affordances) embody the active _aspect_ of holons. The set of dances a holon offers constitutes the behavioral aspect of that Holon Type.
+The foundation of the MAP ontology is self-describing, active holons and holon relationships. _Dances_ (short for _Affordances_) embody the _active_ aspect of holons. The set of dances a holon offers constitutes the behavioral capabilities of that Holon Type.
 
 MAP Dances Class Diagram
 
