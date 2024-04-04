@@ -8,6 +8,16 @@
 * (Eventually) asynchronous requests and callbacks will be supported.
 * Modeled after RESTful patterns.
 
+## Dance API
+
+The MAP Uniform API offers a single function:
+
+`dance(request:DanceRequest)->ExternResult<DanceResponse>`
+
+The DanceRequest parameter specifies which dance is being requested and provides parameters for that request.
+
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/161e679f-d564-4b8b-957f-e26d5b7e6970)
 
 ### Queries
 Fetch next page of query results, given a QuerySpec
