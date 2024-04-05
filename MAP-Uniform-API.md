@@ -16,7 +16,7 @@ The MAP Uniform API offers a single function:
 
 The DanceRequest parameter specifies which dance is being requested and provides parameters for that request.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/55431a6b-25d3-44e1-95cb-125909bad9bf)
+![image](https://github.com/evomimic/map-holons/assets/17620758/6680f4d3-7ab7-488f-b060-5317c080db43)
 
 ### Dispatcher
 The Dispatcher handles `dance()` requests on the uniform API and dispatches the Rust function associated with that Dance. For the initial implementation, this association will be statically defined at compile time via DispatchTable(s) that map DanceDescriptor id's to functions. 
