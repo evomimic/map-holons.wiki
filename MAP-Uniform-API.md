@@ -16,8 +16,26 @@ The MAP Uniform API offers a single function:
 
 The DanceRequest parameter specifies which dance is being requested and provides parameters for that request.
 
+![image](https://github.com/evomimic/map-holons/assets/17620758/55431a6b-25d3-44e1-95cb-125909bad9bf)
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/161e679f-d564-4b8b-957f-e26d5b7e6970)
+### Dispatcher
+The Dispatcher handles `dance()` requests on the uniform API and dispatches the Rust function associated with that Dance. For the initial implementation, this association will be statically defined at compile time via DispatchTable(s) that map DanceDescriptor id's to functions. 
+
+_Question: Dances can be classified as Query (read-only) or Command (affects system state). The intention is for Commands to be Undoable. Some design investigation about maintaining the Undo/Redo Commands log was done, but I'm not currently able to locate documentation of that investigation... it may need to be redone. If we attempt to support undo/redo, the log will need to be part of the state shipped back and forth (like the staging_area) until we can use the ephemeral store for that purpose._ 
+
+_Question: Should the DispatchTables be partitioned by HolonType (i.e., each HolonDescriptor maintains a mapping table for the dances it offers)? Or, should there just be one DispatchTable per HolonSpace that maps DanceDescriptor Id's to functions?_
+
+
+Specifically, the Dispatcher:  
+* Constructs a CommitManager and initializes it from the StagingArea
+* TODO: Consider CommandLogging here
+* Looks up the DanceRequest's descriptor in its dispatch_table and invokes that function, passing the request's `body` to the function
+* Handles the response from the dispatched function
+    * dispatched functions are expected to return a ResponseObject that includes adjacent_possible dances for the offered_by holon.
+    * marshal the staging_area from the the current state of the CommitManager
+    * map errors to status codes (if not done by the dispatched function)
+    * return from the zome call.
+
 
 ### Queries
 Fetch next page of query results, given a QuerySpec
