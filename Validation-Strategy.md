@@ -1,57 +1,63 @@
-## General MAP Validation Notes
+## MAP Validation Overview
 
-- Integrity zome `HolonNode` validation and coordinator zome `Holon` validation require significantly different processes so we can't use the same validation logic for each.
-- We will start by writing separate validation logic for the integrity and coordinator zomes and factoring out common functions as they become apparent.
-- We will utilize a `shared_validation` crate for some shared validation functions and for defining `ValidationError`, which will be imported by the integrity zome. Note: This will be considered integrity code, and changes here will affect the integrity hash signature.
-- Holochain automatically validates when committing a record before writing to the DHT and during gossip/data replication.
-    - A level of on-demand validation will be built into the frontend and invoked from the coordinator zome to enhance the user interface.
-    - This validation will be reinforced by Holochain on the backend.
-- Holon validation requires access to descriptors, with Descriptor Holons stored in a different DHT than instance Holons.
-- Validation is not needed on reads from the MAP DHT because properties of Holons in the DHT have already been validated.
+This document outlines the validation framework for the Memetic Activation Platform (MAP). The framework differentiates between `HolonNode` validation in the integrity zome and `Holon` validation in the coordinator zome, utilizing the `shared_validation` crate for common logic and `ValidationError` definitions.
 
-## Validation Strategy
+## Validation Distinctions
 
-### On Create or Update Operations for a Coordinator Zome `Holon`
+### Integrity Zome (`HolonNode`)
 
-- Ensure a related `HolonDescriptor` exists.
-- Iterate through that `HolonDescriptor`'s related `PropertyDescriptor`'s, noting the values and if they are required properties of a related `Holon`.
-- Iterate through the `Holon` `PropertyMap` (`PropertyName` => `PropertyValue`), checking that each property was in the related `HolonDescriptor` and that each required value is accounted for.
-    - If found, validate each property value against the `ValueDescriptor` defined value types and value constraints.
-        - `ValueDescriptor` is a `TypeDescriptor` where `is_value_type = true`.
-- For relationships (SmartLinks):
-    - First, check that a RelationshipDescriptor exists. Then, validate `property_values` in the SmartReference PropertyMap.
-    - Check minimum and maximum cardinality properties.
-    - If `MaxCardinality` > 1, the relationship is represented as a HolonCollection.
-        - Check each `UniquenessConstraint` for uniqueness within the collection (the key combination should be unique).
-    - Ensure that the Holon Type of the target matches the `TARGET_HOLON_TYPE` of the RelationshipDescriptor.
+- Focuses on ensuring data consistency within the Holochain DHT layer.
+- Invoked automatically during DHT writes and peer data replication.
+- Encompasses property checks against descriptors, relationship validations, and cardinality adherence.
+- Handles `UnresolvedDependencies`, which may require re-validation
+- Note that the `validate()` function in lib.rs is the core integrity crate validation function.  Branching logic in this function calls secondary validation functions based on the type of DHT operation passed in.
 
-### Integrity Zome `HolonNode` Validation (under construction)
+### Coordinator Zome (`Holon`)
 
-- Note that with Holochain integrity validation there is always the possibility of `UnresolvedDependencies` being returned which results in inconclusive validation.
-- To validate `HolonNode`'s, first we must try to retrieve its descriptor.
-- Are `PropertyDescriptor` required values populated?
-- Check the `ValueDescriptor` to make sure values are valid.
+- Validates `Holon`, the in-memory representation of MAP holons, ensuring alignment with data models and user inputs.
+- Manages dynamic, user-driven validation scenarios, supplemented by on-demand frontend validation.
+- Employs `validation_state` to manage each `Holon`'s validation lifecycle, influenced by state transitions and user interactions.
+- Validation hooks should be present in specific functions (`add_related_holon()`, `with_property_value()`, `remove_related_holon()`) to trigger validation when `validation_state` is `ValidationRequired`.
 
-## Implementation Notes
+### Shared Validation Logic
 
-### Bootstrapping Coordinator Zome Holons via a `validation_state` Property
+- The `shared_validation` crate can be utilized to hold foundational routines for property and relationship checks applicable to both zomes.
 
-Because every Holon requires a Descriptor, we need a method to bootstrap the first Descriptor holons. Our strategy involves adding a `validation_state` property to coordinator zome holons, initially set to `no_descriptor`. Holon validation checks will be skipped until a `DESCRIBED_BY` relationship is added, at which point `validation_state` will change to `validation_required`, and validation checks will no longer be skipped.
+## Detailed Validation Process
+To-Do:  Add details as the structure is finalized.
 
-Note: The `validation_state` property isn't part of the integrity zome and cannot be accessed from within shared validation logic.
+### Property Validation
 
-`validation_state` Enum:
+- Verifies the presence and correctness of required properties based on the `HolonDescriptor`.
+- Each property value is validated against its corresponding `ValueDescriptor`.
 
-- `no_descriptor`
-- `validation_required`
-- `valid`
-- `invalid`
+### Relationship Validation
 
-#### `add_related_holon()` Example
+- Validates the existence, correctness, and cardinality of relationships, ensuring target holon type alignment and uniqueness within collections.  
+- Relationships are stored in the integrity zome as `SmartLink`s.
+- Fetched `SmartLink`s are stored in the coordinator zome as `SmartReference`s while new, uncommitted relationships are stored as `StagedReference`s.
 
-- When the `add_related_holon()` Holon method is called:
-    - If the relationship being added is a `DESCRIBED_BY` relationship, change the `validation_state` to `validation_required`.
-    - Call a shared validation function to validate the holon (unless `validation_state` = `no_descriptor`).
-    - If the checks pass and the Vec of HolonErrors is empty, change `validation_state` to `valid`.
-    - Otherwise, an error is returned, the HolonError Vec is updated, and `validation_state` is set to `invalid`.
-        - Any additional changes will set `validation_state` back to `validation_required`.
+### Descriptor Retrieval and Validation
+
+- Essential for `HolonNode` validation, which involves fetching and utilizing descriptors to validate data integrity.  Descriptors will be managed as a separate hApp and will therefore be stored in their own DHT.
+
+## Validation State Management in Coordinator Zome
+
+- `validation_state` in `Holon` tracks the validation lifecycle, transitioning through values of the `ValidationState` enum: `NoDescriptor`, `ValidationRequired`, `Valid`, and `Invalid`.
+
+## Practical Example: `add_related_holon()`
+
+- Adding a `DESCRIBED_BY` relationship triggers a transition of `validation_state` to `ValidationRequired`, prompting validation checks. Successful validation transitions the state to `Validated`, while failure results in an `Invalid` state, necessitating error review and correction.
+
+## `ValidationError` Details
+
+- The `ValidationError` type is a struct that encapsulates information about a validation failure. It is a key component in reporting and handling validation issues during the create or update operations of a holon.
+
+- `ValidationError` contains a message string that provides a human-readable explanation of the validation issue. This makes it easier to understand what went wrong and how to resolve it. The `ValidationError` can be used by validation functions to construct error reports when property values or relationships do not comply with the specifications outlined in their descriptors.
+
+- When a validation function encounters a violation of the descriptor's rules, it creates a `ValidationError` with an appropriate message. In the coordinator zome, this error is then used to populate a `HolonError::ValidationError`, which is added to the `errors` vector in the `Holon`. This vector serves as a collection of issues that must be addressed before the `Holon` can be committed to the DHT.
+
+### Integration with Holon Lifecycle
+
+- Property and relationship validation failures generate `ValidationError` instances, influencing the `Holon`'s commit eligibility and providing clear feedback for debugging or user interface display.
+- `ValidationError` instances are wrapped in `HolonError` within the coordinator zome, populating the `errors` vector in `Holon` to indicate issues needing resolution.
