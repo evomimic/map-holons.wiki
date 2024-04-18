@@ -1,6 +1,6 @@
 The foundation of the MAP ontology is self-describing, active holons and holon relationships. _Dances_ (short for _Affordances_) embody the _active_ aspect of holons. The set of dances a holon offers constitutes the behavioral capabilities of that Holon Type.
 
-MAP Dances Class Diagram
+### MAP Dances Class Diagram
 
 The interface to a Dance is defined by a _DanceDescriptor_. _DanceDescriptors_ are patterned after the OpenAPI standard for describing REST services. A comparison of MAP Dances with OpenAPI is provided in [Analysis of Open API Spec and MAP Ontology](https://docs.google.com/document/d/1tztieyyo-NCMGOO00QDigUzYEAvX2YVOHPaJpnqCC6w/edit?usp=sharing).
 
