@@ -1,6 +1,7 @@
-The foundation of the MAP ontology is self-describing, active holons and holon relationships. _Dances_ (short for _Affordances_) embody the _active_ aspect of holons. The set of dances a holon offers constitutes the behavioral capabilities of that Holon Type.
+The foundation of the MAP ontology is self-describing, active holons and holon relationships. _Dances_ (short for _Affordances_) embody the _active_ aspect of holons. The set of _dances_ a holon offers constitutes the behavioral capabilities of that Holon Type.
 
 ### Uniform API
+The Dances Zome offers the Uniform API that 
 Dance objects lie at the core of the MAP's _**Uniform API**_. The _Uniform API_ derives some inspiration from [RESTful design constraints](https://en.wikipedia.org/wiki/Representational_state_transfer). A key difference from REST is invocations on the _Uniform API_ are mediated by the Holchain Conductor. Thus, instead of communicating to a REST server via the http(s) protocol, client invocations on the _Uniform API_ are local typescript/javascript calls made to the Conductor which they conveys these requests to the guest via the `call` function that coordinator zomes are required to provide an implementation for. Despite these differences, the REST constraints of _Statelessness_, _Cacheability_, _Layered System_, _Code on Demand_, and _Uniform Interface_ are well-suited (with some adaptations) to the MAP's open-ended extensibility and DAHN's dynamic visualization goals. And something similar to REST's HATEOS (<u>H</u>ypermedia <u>A</u>s <u>t</u>he <u>E</u>ngine <u>o</u>f <u>s</u>tate) principle supports the open-ended nature of the MAP and DAHN's decoupling of presentation from the underlying information graph.
 
 ## Dance Requests
