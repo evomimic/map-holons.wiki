@@ -1,10 +1,19 @@
 **_THIS SECTION IS UNDER CONSTRUCTION_**
 
 ## Design Sketch
-* The Uniform API offers a single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>`
+* Modules:
+    * **_dance_** -- defines the structures, enums and status codes associated with dance requests and responses
+    * **_dancer_** 
+        * defines the single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>` that can be invoked via the Conductor's call zome function. 
+        * defines a canonical DanceFunction: fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>; for functions that can be dispatched
+        * defines a Dancer struct that contains a `dispatch_table` with entries for each of the dances a given type offers. 
+        * offers a single dispatch() method
+
+### Dance Invocations
+* The Uniform API exposes a 
 
 
-
+* type DanceFunction = fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>;
 
 * Dances are offered by Holons via their HolonDescriptors. In this sense, they are like methods within an object-oriented paradigm.
 * The run-time representation of a HolonDescriptor includes a Dancer that contains a `dispatch_table` with entries for each of the dances that type offers. 
