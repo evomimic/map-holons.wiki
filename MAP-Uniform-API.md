@@ -1,7 +1,15 @@
 **_THIS SECTION IS UNDER CONSTRUCTION_**
 
 ## Design Sketch
-* Dances are offered by Holons. Each HolonDescriptor's DanceDescriptorMap describes the _dances_ it offers.
+* The Uniform API offers a single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>`
+
+
+
+
+* Dances are offered by Holons via their HolonDescriptors. In this sense, they are like methods within an object-oriented paradigm.
+* The run-time representation of a HolonDescriptor includes a Dancer that contains a `dispatch_table` with entries for each of the dances that type offers. 
+* The Dancer struct offers a single dispatch() method
+* Each HolonDescriptor's DanceDescriptorMap describes the _dances_ it offers.
 * A DanceDescriptor describes the Request that can be submitted and the possible Responses to each such request.
 * Each response includes a list of Dances (i.e., a set of Request objects) that are currently available given the current state of the system.
 * The API layer allows Requests to be _submitted_ (synchronously) and Results returned. 
