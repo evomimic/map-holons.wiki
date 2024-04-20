@@ -5,7 +5,7 @@
     * **_dance_** -- defines the structures, enums and status codes associated with dance requests and responses
     * **_dancer_** 
         * defines the single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>` that can be invoked via the Conductor's call zome function. 
-        * defines a canonical DanceFunction: fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>; for functions that can be dispatched
+        * defines a canonical DanceFunction: `fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>;` for functions that can be dispatched
         * defines a Dancer struct that contains a `dispatch_table` with entries for each of the dances a given type offers. 
         * offers a single dispatch() method
 
