@@ -60,4 +60,30 @@ To-Do:  Add details as the structure is finalized.
 ### Integration with Holon Lifecycle
 
 - Property and relationship validation failures generate `ValidationError` instances, influencing the `Holon`'s commit eligibility and providing clear feedback for debugging or user interface display.
-- `ValidationError` instances are wrapped in `HolonError` within the coordinator zome, populating the `errors` vector in `Holon` to indicate issues needing resolution.
+- `ValidationError` instances are wrapped in `HolonError` within the coordinator zome, populating the `errors` vector in `Holon` to indicate issues needing resolution.  Example code follows.
+
+```rust
+// Assuming `holon` is a mutable reference to an existing Holon object
+
+// Placeholder for a function that validates something and potentially returns a ValidationError
+fn perform_validation() -> Result<(), ValidationError> {
+    // Example validation logic that fails
+    Err(ValidationError::PropertyError("Required property missing".to_string()))
+}
+
+// Using the validation function within some context
+match perform_validation() {
+    Ok(_) => {
+        // Validation succeeded, proceed as normal
+    }
+    Err(validation_error) => {
+        // Wrap the ValidationError in a HolonError
+        let holon_error = HolonError::ValidationError(validation_error);
+
+        // Add the HolonError to the errors vector of the Holon
+        holon.errors.push(holon_error);
+
+        // Handle the error (log, return error response, etc.)
+    }
+}
+```
