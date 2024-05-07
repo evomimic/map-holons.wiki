@@ -5,7 +5,7 @@ The MAP Uniform API is the means by which all MAP behavior may be invoked. The f
 
 * The _**Dances Coordinator Zome**_ -- provides the uniform data definitions and behavior for the Uniform API. This includes a `Dancer` that accepts calls from the Conductor on the dance interface function and dispatches them to adapter functions that implement the `DanceFunction` interface. The Dances Zome also provides definitions for `DanceRequest` and `DanceResponse` objects, standard `ResponseStatusCodes`, a canonical `DanceFunction` interface and a `StagingArea` used to pass staged holons back and forth between the guest and the client pending `commit` of the staged changes.
 * _**Native Coordinator Zomes**_ -- are any holochain zomes that provide their own functionality. There can be an arbitrarily large number of native coordinator zomes offered by a variety of development groups.  
-* _**Adaptor Coordinator Zomes**_ -- these zomes make the functionality provided by Native Coordinator Zomes available within the MAP ecosystem. They provide adapter functions that map dispatch requests on the canonical DanceFunction interface into native function calls and maps their results to `Result<ResponseBody, HolonError>`. They also provide helper functions that can be used to build standard `DanceRequest` objects that bundle the native parameters into standard `RequestBody` structs.
+* _**Adaptor Coordinator Zomes**_ -- these zomes make the functionality provided by Native Coordinator Zomes available within the MAP ecosystem. They provide adapter functions that map dispatch requests on the canonical DanceFunction interface into native function calls and maps their results to `Result<ResponseBody, HolonError>`. They also provide helper functions that can be used to build standard `DanceRequest` objects that bundle the native parameters into standard `RequestBody` structs. This is primarily intended for use by sweetest fixtures to build DanceRequest objects.
 
 *NOTE: The _HolonsAdapter_ is currently bundled into the Dances Zome. This will be re-factored into its own zome in the future.
 
@@ -34,14 +34,17 @@ The Uniform API exposes a single function: `dance(request:DanceRequest)->ExternR
 
 
 When the Conductor calls this function:
-1. the dancer initializes the Context for this call. This includes:
+1. the dance function initializes the Context for this call. This includes:
     * constructing a CommitManager from the staging_area passed in the DanceRequest.
     * constructing an (empty) HolonsCacheManager
-    * constructing the dispatch_table. Currently this is done statically within the `new` function. This means that adding dispatchable functions requires a rebuild of the Dances zome.
+    * constructing the dispatch_table. Currently this is done statically within the `Dancer::new()` function. This means that adding dispatchable functions requires a rebuild of the Dances zome.
 2. Uses the dispatch table to dispatch the DanceFunction corresponding to the dance_name in the API request.
-3. Evaluates the response and builds the DanceResponse. 
-4. Determines and builds the adjacent_possible requests to include in the response.
-5. Returns the ExternResult.
+3. The Adapter offering the dispatched function extracts parameters from the DanceRequest and passes them to its corresponding native function. It then turns the result of that function, into a Result containing a ResponseBody or HolonError. 
+3. The dancer:
+ * evaluates the response and builds the DanceResponse. 
+ * TODO: Asks a WorkflowManager to build the adjacent_possible requests to include in the response.
+ * rebuilds the staging_area from the current state of the CommitManager
+ * Returns the ExternResult.
 
 
 
