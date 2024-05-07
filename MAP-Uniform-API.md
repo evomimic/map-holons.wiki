@@ -74,6 +74,11 @@ The DanceRequest parameter specifies which dance is being requested and provides
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/6680f4d3-7ab7-488f-b060-5317c080db43)
 
+The results of `dance` call are returned via a `DanceResponse` object.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/923b2915-e869-4af1-bad1-7c7d75826825)
+
+
 ### Dispatcher
 The Dispatcher handles `dance()` requests on the uniform API and dispatches the Rust function associated with that Dance. For the initial implementation, this association will be statically defined at compile time via DispatchTable(s) that map DanceDescriptor id's to functions. 
 
