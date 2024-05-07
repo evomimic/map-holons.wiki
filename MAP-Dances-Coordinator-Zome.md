@@ -18,6 +18,11 @@ Dances come in two types: `Query` and `Command`. The former are read-only operat
 
 ## Commands
 
+## Uniform API Interaction Diagram
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/02512a67-cb73-444c-bcca-0c9ac0032528)
+
+
 ### MAP Dances Class Diagram
 
 The interface to a Dance is defined by a _DanceDescriptor_. _DanceDescriptors_ are patterned after the OpenAPI standard for describing REST services. A comparison of MAP Dances with OpenAPI is provided in [Analysis of Open API Spec and MAP Ontology](https://docs.google.com/document/d/1tztieyyo-NCMGOO00QDigUzYEAvX2YVOHPaJpnqCC6w/edit?usp=sharing).
