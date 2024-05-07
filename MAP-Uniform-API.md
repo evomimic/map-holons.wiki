@@ -1,41 +1,23 @@
-**_THIS SECTION IS UNDER CONSTRUCTION_**
+## Uniform API  
+The MAP Uniform API is the means by which all MAP behavior may be invoked. 
 
-## Design Options
-
-This page explores two design options:
-* Option 1: Internal Dispatch
-* Option 2: Conductor Dispatch
-
-### Option 1: Internal Dispatch
-
-Under this option the Uniform API consists of a single externalized function: `dance(request:DanceRequest)->ExternResult<DanceResponse>` that can be invoked via the Conductor's call zome function. All differences between dances are encapsulated within the DanceRequest and DanceResponse objects.
-* The code that implements the Dance is written in Rust within a holochain zome.
-* A dispatch_table is used to map a dance name to the Rust function that implements that dance
-* the population of this dispatch_table is the tricky part -- if statically defined -- how will we support dynamic addition of apps to AgentSpaces?
-
-### Option 2: Conductor Dispatch
-
-Under this option the Uniform API is defined by a function pattern, rather than a single function:
-
-    `xxx_dance(request:DanceRequest)->ExternResult<DanceResponse>`
-
-Each such function is independently callable via the Conductor call zome API. Implementations of these functions will perform some standard initialization functions (e.g., creating the HolonsContext) via helper functions before executing their implemented behavior. 
+## Dances Coordinator Zome
+The _Uniform API_ is offered via the _Dances Coordinator Zome_.
 
 
-## Design Sketch (Option 1)
-Option 1 is the current target for the initial implementation. 
+### Modules
+The _Dances Coordinator Zome_ consists of the following modules:
 
+* **_dancer_**-- responsible for implementing shared dance behavior.  
+   * defines and implements the single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>` that can be invoked via the Conductor's call zome function.  The Dancer transforms calls on this function into `dispatch` calls on _Adapter functions_ that implement the canonical DanceFunction interface.
+   * defines a canonical DanceFunction: `fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>;` that specifies the standard interface for all dispatchable functions. Adaptors expose dispatchable functions that wrap native functions.  
+   * internally, the Dancer contains a `dispatch_table` with entries for each of the dances a given type offers. The _dispatch_table_ maps function names onto pointers to functions that implement the DanceFunction interface. In the current design, this table is statically populated during Dancer construction. In the future, this design will be enhanced to support dynamic dispatch.  
+   * the Dancer implements a single dispatch() method that looks up a provided function name in the dispatch table and then dispatches that function:  
+        `fn dispatch(&self, context: HolonsContext, name: &String, request:DanceRequest) -> Result<DanceResponse,HolonError>`  
 
+* _**dance_request**_ -- defines the structures, enums and status codes associated with dance requests  
+* **_dance_response_** -- defines the structures, enums and status codes associated with dance responses
 
-* Modules:
-    * **_dance_** -- defines the structures, enums and status codes associated with dance requests and responses
-    * **_dancer_**-- responsible for implementing shared dance behavior.
-        * defines and implements the single extern function: `dance(request:DanceRequest)->ExternResult<DanceResponse>` that can be invoked via the Conductor's call zome function. 
-        * defines a canonical DanceFunction: `fn(context: HolonsContext, request:DanceRequest) -> Result<DanceResponse, HolonError>;` for functions that can be dispatched
-        * defines a Dancer struct that contains a `dispatch_table` with entries for each of the dances a given type offers. 
-        * offers a register_function method that allows new functions to be added to the dancer's dispatch_table.
-        * offers a single dispatch() method:  
-        `fn dispatch(&self, context: HolonsContext, name: &String, request:DanceRequest) -> Result<DanceResponse,HolonError>`
 
 ### Dance Invocations
 The Uniform API exposes a single function: `dance(request:DanceRequest)->ExternResult<DanceResponse>`. When the Conductor calls this function:
