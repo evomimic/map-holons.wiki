@@ -1,5 +1,5 @@
 ## Uniform API  
-The MAP Uniform API is the means by which all MAP behavior may be invoked. The following diagram provides a high-level view of the major components making the Uniform API.
+The MAP Uniform API is the means by which all MAP behavior may be invoked. The following diagram provides a high-level view of the major components making up the Uniform API.
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/b16e9d43-d449-48e2-9633-113923999042)
 
