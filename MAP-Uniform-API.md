@@ -1,5 +1,18 @@
 ## Uniform API  
-The MAP Uniform API is the means by which all MAP behavior may be invoked. 
+The MAP Uniform API is the means by which all MAP behavior may be invoked. The following diagram provides a high-level view of the major components making the Uniform API.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/50a49d8a-9e92-4501-8e2c-d7097791aa75)
+
+* The _**Dances Coordinator Zome**_ -- provides the uniform data definitions and behavior for the Uniform API. This includes definitions for `DanceRequest` and `DanceResponse` objects, standard `ResponseStatusCodes`, a canonical `DanceFunction` interface and a `Dancer` that accepts calls from the Conductor on the dance interface function and dispatches them to adapter functions that implement the `DanceFunction` interface.
+* _**Native Coordinator Zomes**_ -- are any holochain zomes that provide their own functionality. There can be an arbitrarily large number of native coordinator zomes offered by a variety of development groups.  
+* _**Adaptor Coordinator Zomes**_ -- these zomes make the functionality provided by Native Coordinator Zomes available within the MAP ecosystem. They provide adapter functions that map dispatch requests on the canonical DanceFunction interface into native function calls and maps their results to `Result<ResponseBody, HolonError>`. They also provide helper functions that can be used to build standard `DanceRequest` objects that bundle the native parameters into standard `RequestBody` structs.
+
+
+
+
+
+
+* NOTE: Currently, the Holons API Adaptor is bundled into the Dances Zome. In the future, this will be moved into its own zome.
 
 ## Dances Coordinator Zome
 The _Uniform API_ is offered via the _Dances Coordinator Zome_.
