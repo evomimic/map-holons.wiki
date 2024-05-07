@@ -16,7 +16,8 @@
     * [Holon Cache Manager](https://github.com/evomimic/map-holons/wiki/Holon-Cache)  
 
 * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
-  * [MAP Dances Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Dances-Coordinator-Zome)  
+  * [MAP Dances Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Dances-Coordinator-Zome) 
+  * [Uniform API Dispatch Design Options](https://github.com/evomimic/map-holons/wiki/Uniform-API-Dispatch-Design-Options)
 
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
     * [Validation Strategy](Validation-Strategy)
