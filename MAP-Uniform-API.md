@@ -37,8 +37,8 @@ When the Conductor calls this function:
 1. the dancer initializes the Context for this call. This includes:
     * constructing a CommitManager from the staging_area passed in the DanceRequest.
     * constructing an (empty) HolonsCacheManager
-    * constructing the dispatch_table (how?)
-2. Invokes its dispatch method to delete the call to the appropriate handler for the specified request
+    * constructing the dispatch_table. Currently this is done statically within the `new` function. This means that adding dispatchable functions requires a rebuild of the Dances zome.
+2. Uses the dispatch table to dispatch the DanceFunction corresponding to the dance_name in the API request.
 3. Evaluates the response and builds the DanceResponse. 
 4. Determines and builds the adjacent_possible requests to include in the response.
 5. Returns the ExternResult.
