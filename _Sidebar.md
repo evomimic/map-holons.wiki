@@ -5,9 +5,9 @@
 * [MAP Descriptors as Holons](https://github.com/evomimic/map-holons/wiki/MAP-Descriptors-as-Holons)
   * [Type Descriptor](https://github.com/evomimic/map-holons/wiki/TypeDescriptor)  
 
-* [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces)
+* [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces)  
 * [MAP Holons Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Coordinator-Zome)
-  * [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
+ 
   * [MAP Holons Data Manager](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Data-Manager)
     * [Creating and Updating Holons](https://github.com/evomimic/map-holons/wiki/Creating-and-Updating-Holons)
     * [SmartLink Manager](https://github.com/evomimic/map-holons/wiki/SmartLink-Manager)
@@ -15,7 +15,8 @@
     * [Query Engine](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine)
     * [Holon Cache Manager](https://github.com/evomimic/map-holons/wiki/Holon-Cache)  
 
-* [MAP Dances Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Dances-Coordinator-Zome)  
+* [MAP Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API)
+  * [MAP Dances Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Dances-Coordinator-Zome)  
 
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
     * [Validation Strategy](Validation-Strategy)
