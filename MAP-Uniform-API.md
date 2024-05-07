@@ -33,7 +33,13 @@ The _Dances Coordinator Zome_ consists of the following modules:
 
 
 ### Dance Invocations
-The Uniform API exposes a single function: `dance(request:DanceRequest)->ExternResult<DanceResponse>`. When the Conductor calls this function:
+The Uniform API exposes a single function: `dance(request:DanceRequest)->ExternResult<DanceResponse>`. 
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/9f6dd4f1-2619-4fd7-b08f-a2ea9e7fa022)
+
+
+
+When the Conductor calls this function:
 1. the dancer initializes the Context for this call. This includes:
     * constructing a CommitManager from the staging_area passed in the DanceRequest.
     * constructing an (empty) HolonsCacheManager
