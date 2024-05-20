@@ -1,0 +1,1 @@
+This model defines the set of use cases that are targeted to be delivered as part of the MAP L0 Prototype.
