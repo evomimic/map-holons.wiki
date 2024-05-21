@@ -28,45 +28,24 @@ This is the home page for initial MAP prototype's Use Case Model. The intent is 
 * to persistently store them in holochain zomes
 * to interact with property types, holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, and DAHN Property Visualizers.
 
-# High-Level Milestones
-## Initial Milestones and Roles
-### Capabilities
-1. Ability to View all Holons (without relationships) to establish basic graph visualization
-1. Ability to display a label on a node (e.g., the holon's key)
-1. Ability to display a table on a link (e.g., the relationship name)
-1. Ability to interact with a holon (e.g., right-click on a holon will display a menu of the actions available for that holon)
-   * Edit Holon (to add property values)
-   * Add Related Holons, 
-* View All Holons
-   * Roles: Zeek on query engine, Thomas on the front end development
-* Implementation Path for Cypher Support
 
+### Basic Capabilities
 
-* Holon-Level Actions
+* Standalone (i.e., Canvas-level) Actions
   * Create (an empty) Holon
-  * View all Holons without relationships to establish basic graph visualization
+  * View holon graphs (with MAP holons as _nodes_ and MAP holon relationships as _links_)
+    * ability to display a label on a node (e.g., the holon's key)
+    * Ability to display a label on a link (e.g., the relationship name)
+* Holon-Level Actions:
   * View and Select Actions for a Holon
-  * Add Relationships between Holons
- Interactive Features
-●	Implement interactive behavior for nodes and links
-●	Allow actions like cloning, adding relations, and smart collections
-●	Support interactive menu on nodes for invoking actions
-
+  * View Details (i.e., view the properties of a holon)
+  * View Relationships (see the relationship_names of all outbound relationships from this holon)
+  * View / select dances offered by a holon
+* Relationship-Level Actions:
+  * Show related holons (extend the graph to include all holons related to the source holon via this relationship) 
+  * Filter related holons -- interactively define a filter for a relationship's collection and apply the filter to the graph
+  * Add (target) holons to a relationship
   
-### Descriptor-Driven Behavior
-Create Holon use case depends on Holon descriptor and property descriptors
-Support interactive property editing states for effective visualization
-
-### Query and Relationship Management
-  * Implement filtering based on node type using Cypher queries
-  * Consider the need for Holon spaces for query anchoring and relationship management
-This model defines the set of use cases that are targeted to be delivered as part of the MAP L0 Prototype. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. The initial slice will include the ability:
-* to define, select and view property types
-* to define, select and view holon types
-* to create, select and view holons
-* to persistently store them in holochain zomes
-* to interact with property types, holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, and DAHN Property Visualizers.
-
 ## Use Case Model Diagram
 
 The following diagram describes the use cases offered by MAP Prototype 1. Each use case is described on its own wiki page.
