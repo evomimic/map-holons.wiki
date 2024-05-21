@@ -21,3 +21,5 @@
 
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
     * [Validation Strategy](Validation-Strategy)
+
+* [MAP Prototype Use Case Model](https://github.com/evomimic/map-holons/wiki/MAP-Prototype-Use-Case-Model)
