@@ -1,7 +1,29 @@
-This is the home page for initial MAP prototype's Use Case Model. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. The initial slice will include:
-* A Graph Visualizer interface for the MAP that allows human agents to visualize MAP holons as nodes and holon relationships as links with dynamic layout generation.
-  
-* to view holon graphs (with MAP holons as _nodes_ and MAP holon relationships as _links_)
+This is the home page for initial MAP prototype's Use Case Model. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. 
+
+## Basic Idea
+* A Graph Visualizer interface for the MAP that allows human agents to visualize MAP holons as _nodes_ and holon relationships as _links_ with dynamic layout generation.
+* Incrementally bootstrap presentation/interaction capabilities in parallel with the development of more zome functionality
+
+## Capabilities
+* View all Holons Use Case
+  * Retrieve all holons and display them as nodes (with no links)
+* Select / View Holon 
+  * Select a node from the graph and be able to view its properties
+* Create Holon Use Case
+  * Stage a new holon for creation, give it some properties, commit it
+* Interact with a Holon -- given a selected holon, display a list of the actions (dances) you can do with that holon (e.g., via right-click)
+    * Edit Holon
+    * View properties
+    * View relationships as nodes
+    * Add related holons
+    * Query/View related holons (for selected or all relationship names)
+* Add Related Holons Use Case
+    * Extend Select / View Holon Use Case initiate 'Add Related Holons Use Case'
+    * Select a Relationship Name
+
+* Query MAP Holon Graph
+  * view holon graphs (with MAP holons as _nodes_ and MAP holon relationships as _links_)
+  * interactively select 
 * to create, select and view holons
 * to persistently store them in holochain zomes
 * to interact with property types, holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, and DAHN Property Visualizers.
