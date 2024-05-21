@@ -1,3 +1,43 @@
+This is the home page for initial MAP prototype's Use Case Model. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. The initial slice will include:
+* A Graph Visualizer interface for the MAP that allows human agents to visualize MAP holons as nodes and holon relationships as links with dynamic layout generation.
+  
+* to view holon graphs (with MAP holons as _nodes_ and MAP holon relationships as _links_)
+* to create, select and view holons
+* to persistently store them in holochain zomes
+* to interact with property types, holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, and DAHN Property Visualizers.
+
+# High-Level Milestones
+## Initial Milestones and Roles
+### Capabilities
+1. Ability to View all Holons (without relationships) to establish basic graph visualization
+1. Ability to display a label on a node (e.g., the holon's key)
+1. Ability to display a table on a link (e.g., the relationship name)
+1. Ability to interact with a holon (e.g., right-click on a holon will display a menu of the actions available for that holon)
+   * Edit Holon (to add property values)
+   * Add Related Holons, 
+* View All Holons
+   * Roles: Zeek on query engine, Thomas on the front end development
+* Implementation Path for Cypher Support
+
+
+* Holon-Level Actions
+  * Create (an empty) Holon
+  * View all Holons without relationships to establish basic graph visualization
+  * View and Select Actions for a Holon
+  * Add Relationships between Holons
+ Interactive Features
+●	Implement interactive behavior for nodes and links
+●	Allow actions like cloning, adding relations, and smart collections
+●	Support interactive menu on nodes for invoking actions
+
+  
+### Descriptor-Driven Behavior
+Create Holon use case depends on Holon descriptor and property descriptors
+Support interactive property editing states for effective visualization
+
+### Query and Relationship Management
+  * Implement filtering based on node type using Cypher queries
+  * Consider the need for Holon spaces for query anchoring and relationship management
 This model defines the set of use cases that are targeted to be delivered as part of the MAP L0 Prototype. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. The initial slice will include the ability:
 * to define, select and view property types
 * to define, select and view holon types
