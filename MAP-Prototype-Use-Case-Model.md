@@ -23,5 +23,14 @@ This is the home page for initial MAP prototype's Use Case Model. The intent is 
   * Add (target) holons to a relationship
   
 
+## Use Case Model Diagram
+
+The use cases in scope for the P0 prototype are shown in the following diagram.
+
+![image](https://github.com/evomimic/map-holons/assets/17620758/b2185e25-8876-4071-bcf9-983fdd03e271)
+
+The blue circles convey the implementation sequence.
+
+
 
 
