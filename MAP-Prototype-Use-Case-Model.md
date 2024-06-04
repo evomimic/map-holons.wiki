@@ -31,6 +31,14 @@ The use cases in scope for the P0 prototype are shown in the following diagram.
 
 The blue circles convey the implementation sequence.
 
+[View MAP Home Page](https://github.com/evomimic/map-holons/wiki/UC:-View-MAP-Home-Page)
+[Create Holon](https://github.com/evomimic/map-holons/wiki/UC:-Create-Holon)
+[Edit Holon Properties](https://github.com/evomimic/map-holons/wiki/UC:-Edit-Holon-Properties)
+[View Holons Graph](https://github.com/evomimic/map-holons/wiki/UC:-View-Holons-Graph)
+[View / Update Holon](https://github.com/evomimic/map-holons/wiki/UC:-View---Update-Holon)
+[Query Holon Relationships](https://github.com/evomimic/map-holons/wiki/UC:-Query-Holon-Relationships)
+
+
 
 
 
