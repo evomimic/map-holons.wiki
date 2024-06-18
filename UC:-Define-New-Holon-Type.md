@@ -1,0 +1,42 @@
+**Description:** This use case enables a _Metaspace Steward_ to define and persistently store a new Property Type. 
+
+**Actor:** _Metaspace Steward_
+
+**Preconditions:**
+
+* a _Metaspace Steward_ has navigated to the MAP Home Page
+
+**Post-conditions:**
+
+The Property Type will either have been discarded or committed to persistent storage. 
+
+**Assumptions:**
+
+![image](https://github.com/evomimic/map-proto1/assets/17620758/7ddadbc0-fde0-434c-8e9d-47b85385fbaa)
+
+
+## Main Flow
+1. This use case starts when a _Metaspace Steward_ selects _Define a New Property Type_ from the _MAP Home Page_.
+1. The system responds by presenting a _Define New Property Type Dialog_ that prompts the Steward to provide values for _type_name_ and _description_, and to select a _base type_ from the list of available Base Types. The dialog offers `Continue` and `Cancel` actions.
+1. The _Steward_ supplies the requested values and selects an action. 
+1. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and this use case ends. If the _Steward_ selected `Continue` and a base type of _Composite_, include [UC: Edit Composite Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Composite-Property-Type). Otherwise, include [UC: Edit Scalar Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Scalar-Property-Type)
+1. This flow resumes when the _Steward_ has selected _Submit_ from the Property Type editor. The system persists the initial version of the Property Type and presents a Confirmation Dialog.
+1. The _Steward_ acknowledges the Confirmation Dialog.
+1. The dialog is dismissed and this use case ends.
+
+## Alternate Flows
+
+None.
+
+## Wireframes
+
+### New Property Type Dialog
+![image](https://github.com/evomimic/map-proto1/assets/17620758/9c5318db-7694-4c9f-91c7-c7e20b7cba9b)
+
+### Confirmation Dialog
+![image](https://github.com/evomimic/map-proto1/assets/17620758/b101c3ed-ee8a-4d7b-815a-899356696c7a)
+
+## Issues
+
+
+# Implementation Notes
