@@ -23,7 +23,8 @@ MAP Home Page:
 
 ![image](https://github.com/evomimic/map-proto1/assets/17620758/f3b2b88a-f8ca-45b3-aeb8-aeed8278f1e8)
 
-## Issues
+## Implemented Via
+[Issue #97](https://github.com/evomimic/map-holons/issues/97)https://github.com/evomimic/map-holons/issues/97
 
 
 
