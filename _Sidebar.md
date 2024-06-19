@@ -4,6 +4,7 @@
   
 * [MAP Prototype Use Case Model](https://github.com/evomimic/map-holons/wiki/MAP-Prototype-Use-Case-Model)
   * [UC: View MAP Home Page](https://github.com/evomimic/map-holons/wiki/UC:-View-MAP-Home-Page)
+  * [UC: Define New Type](https://github.com/evomimic/map-holons/wiki/UC:-Define-New-Type)
   * [UC: Create Holon](https://github.com/evomimic/map-holons/wiki/UC:-Create-Holon)
   * [UC: View / Update Holon](https://github.com/evomimic/map-holons/wiki/UC:-View---Update-Holon)
 
