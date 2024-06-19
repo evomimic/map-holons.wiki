@@ -40,3 +40,10 @@ None.
 
 
 # Implementation Notes
+
+Holon,
+Collection,
+Property,
+Relationship,
+Value->ValueType(Boolean, Integer, String)
+ValueArray->(Boolean, Integer, String)
