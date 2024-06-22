@@ -50,9 +50,6 @@ The following table shows how SmartLink information is encoded within the Holoch
 |			 | 		     |	       | RelationshipDescriptor that provides metadata 
 |			 | 		     |	       | about this relationship. 
 |------------------------|-------------------|---------|------------------------------------------------|
-| access_path		 | String	     |     90  | associates this link with an access path  
-| 			 | 		     |         | defined by the target-holon's HolonDescriptor
-|------------------------|-------------------|---------|------------------------------------------------|
 | <End Prolog Separator> | NullByte + ⊣	     |      2  | [0x00] [0xE2][0x8A][0xA3]
 |------------------------|-------------------|---------|------------------------------------------------|
 | reference_type	 | 		     |      2  | indicates whether the target holon is:
@@ -64,13 +61,18 @@ The following table shows how SmartLink information is encoded within the Holoch
 | (only used for External| 		     |         | local HolonSpace that proxies for the external  
 | References)		 | 		     |         | HolonSpace containing the target holon. 
 |------------------------|-------------------|---------|------------------------------------------------|
-| property_values	 | String	     |    600  | Null-separated values (serialized into a String)
-| 			 | 		     |         | for each of the properties listed in the  
-| 			 | 		     |         | access_path for this SmartLink. These values  
-| 			 | 		     |         | allow the Query Engine tofilter/sort SmartLinks 
-| 			 | 		     |         | without having to fetch the target holon. 
+| property_values	 | String	     |    700  | Name/Value pairs (serialized into a String)
+| 			 | 		     |         | for each of the smart_property_values provided  
+| 			 | 		     |         | for this SmartLink. 
+| 			 | 		     |         | Each `PropertyName` string is preceded by 
+| 			 | 		     |         | a Ⓝ [0xE2][0x93][0x83] and is terminated by
+| 			 | 		     |         | a Null [0x00]. 
+| 			 | 		     |         | Each PropertyValue is preceded by a 
+| 			 | 		     |         | a Ⓥ [0xE2][0x93][0x8B] and is terminated by
+| 			 | 		     |         | a Null [0x00]. 
+| 			 | 		     |         | 
 |------------------------|-------------------|---------|------------------------------------------------|
-| unused		 | n/a		     |    134  | reserved for future use
+| unused		 | n/a		     |    212  | reserved for future use
 |------------------------|-------------------|---------|------------------------------------------------|
 
 ```
