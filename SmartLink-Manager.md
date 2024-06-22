@@ -10,8 +10,7 @@ The _**SmartLinks Component**_ of the _**MAP Holons Data Manager**_ is responsib
 
 SmartLinks encode/decode information in the holochain `Link` structure to take advantage of the filtering capability provided by holochain's [get_links()](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function. 
 
-
-![image](https://github.com/evomimic/map-holons/assets/17620758/fb671f63-af2a-4597-9b04-c0b5b957808f)
+![image](https://github.com/evomimic/map-holons/assets/17620758/016c471f-e6bf-41f6-aa91-78489ac15dda)
 
 Creating a holochain `Link` for a SmartLink requires populating values for the following parameters:
 
