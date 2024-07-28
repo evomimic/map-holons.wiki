@@ -1,4 +1,4 @@
-**Description:** This use case enables a Human Agent to create a new Holon of a specified holon type, supplying values for its various properties and adding related holons via one or more holon relationships. In the future, the Human Agent will also be able to invoke _dances_ offered by this Holon Type offers.
+**Description:** This use case enables a Human Agent to create a new Holon of a specified holon type, supplying values for its various properties and (via [Issue #132]((https://github.com/evomimic/map-holons/issues/132))) adding related holons via one or more holon relationships. In the future, the Human Agent will also be able to invoke _dances_ offered by this Holon Type.
 
 **Actor:** Human Agent
 
@@ -8,7 +8,10 @@
 
 **Post-conditions:**
 
-* A new holon and its relationships to other holons have been persisted in the system OR the request to create a new holon has been canceled and there are no changes to the persistent state.
+* The request to create a new holon has been canceled and there are no changes to the persistent state.
+* OR...
+    * A new holon has been persisted in the system 
+    * Holons have been added to relationships that the newly created holon is the SOURCE_FOR
 
 **Assumptions:**
 
