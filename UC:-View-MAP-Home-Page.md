@@ -11,7 +11,7 @@
 1. This use case starts when the Human Agent initiates the MAP application. NOTE: In the future, this home page may be protected by an authentication flow.
 2. The system responds by presenting the MAP Home Page from which other use cases can be launched. This page offers the following possible actions (dances):
 * View Existing Holon Types
-* Create New Holon Type
+* Create New Holon Type 
 * Create New Holon
 * View Holons Graph
 3. This use case ends.
