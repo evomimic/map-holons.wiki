@@ -51,7 +51,7 @@ This flow is followed when the Human Agent selects `Cancel` from the `Select Rel
 
 <TBD>
 
-## Issues
+## Github Issues
 
 * The initial implementation of this use case is via [Issue #131: Implement Basic UC: Create Holon](https://github.com/evomimic/map-holons/issues/131). It focuses only on **_properties_** and NOT _relationships_.
 * Behaviors related to adding relationships are addressed in [Issue #132: Extend Implementation UC: Create Holon to Support Adding Relationships](https://github.com/evomimic/map-holons/issues/132)
