@@ -27,18 +27,15 @@
 
 ## Alternate Flows
 
-### Alternate Flow: Add Related Holon
+### Alternate Flow: Add Related Holon (Issue #TBD)
 This flow is followed when the Human Agent selects `Add Related Holons` for a specific relationship.
 1. The system responds by presenting a `Select Related Holons Form` for the specified relationship. This form presents a multi-select list of the available holons that are of a type eligible to be the target of the specified relationship. This form also offers `Cancel` and `Submit` buttons. 
 2. The Human Agent selects one or more holons and hits `Submit`. If instead they hit `Cancel`, follow _**Alternate Flow: Abandon Adding Related Holons**_. 
 3. The system validates that at least one holon was selected. If not, the system presents the "Select At Least One Related Holon Error Message" and returns to Step 1. Otherwise, the system stages (but does not commit) the specified target holonsrelationship change and resumes the Main Flow.
 
-### Alternate Flow: No Related Holons Selected_
-This flow is followed when the Human Agent has submitted the Add Related Holons form without having selected any holons to add.
-
-1. The system presents a "Select At Least One Related Holon Error Message". Resume _Alternate Flow: Add Related Holon Main Flow_ at step 1.
-
 ### Alternate Flow: Abandon Adding Related Holons
+This flow is followed when the Human Agent selects `Cancel` from the `Select Related Holons Form`.
+1. The system responds by dismissing the `Select Related Holons Form` and resume the Main Flow at Step 4.
 
 
 
@@ -52,3 +49,6 @@ This flow is followed when the Human Agent has submitted the Add Related Holons 
 <TBD>
 
 ## Issues
+
+* The initial implementation of this use case is via [Issue #131](https://github.com/evomimic/map-holons/issues/131). It focuses only on properties and not relationships.
+* Behaviors related to adding relationships are address in Issue # TBD.
