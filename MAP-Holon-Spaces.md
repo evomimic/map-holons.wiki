@@ -1,21 +1,29 @@
 A HolonSpace is a holon that, itself, is a container for holons. It maps 1:1 with a DHT. It also proxies inbound and outbound calls to other HolonSpaces.
 
+![image](https://github.com/evomimic/map-holons/assets/17620758/c44235d0-dc84-4eed-bded-0f4a3bf25ab3)
+
 A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. 
 
-Every Holon is OWNED_BY exactly one HolonSpace. All _create_, _update_, and _delete_ operations for a holon ONLY happen in its local HolonSpace. The OWNS/OWNED_BY relationship is owned by the Holon type (NOT HolonSpace). In other words, Holon is the SOURCE_FOR the OWNED_BY relationship and the SmartLink from the Holon to the HolonSpace is persisted when that holon and its relationships are committed. Since OWNS is the inverse of OWNED_BY, the inverse SmartLink should automatically be created when the forward relationship is committed (per [Issue #135](https://github.com/evomimic/map-holons/issues/135)).
 
+A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. It can be fetched from the DHT via the `HolonSpace` anchor. The HolonSpace holon:
+* anchors the `OWNS` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
+* maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces. Each outbound_proxy corresponds to exactly one external holon space.
+* maintains zero or more `inbound_proxies` that handle inbound dance requests from external holon spaces. Each inbound_proxy corresponds to exactly one external holon space.
+
+
+### HolonSpace As Container  
+Every Holon is OWNED_BY exactly one HolonSpace. The inverse relationship (OWNS) can be queried to get all of the holons within a HolonSpace.
+
+### Local Holon Space
+All _create_, _update_, and _delete_ operations for a holon ONLY happen in its local HolonSpace. Since each holochain cell is bound to a single DHT, the The OWNS/OWNED_BY relationship is owned by the Holon type (NOT HolonSpace). In other words, Holon is the SOURCE_FOR the OWNED_BY relationship and the SmartLink from the Holon to the HolonSpace is persisted when that holon and its relationships are committed. Since OWNS is the inverse of OWNED_BY, the inverse SmartLink should automatically be created when the forward relationship is committed (per [Issue #135](https://github.com/evomimic/map-holons/issues/135)).
+
+### Holon Id
+Within its local HolonSpace, a holon is identified by its HolonId, i.e., the ActionHash of the entry for that Holon. 
 
 The primary use of HolonSpaces in the prototype is to support External HolonReferences by allowing holons to be `fetched` from external HolonSpaces. The intent is to discover the minimum viable functionality for HolonSpaces in the prototype to demonstrate cross-DHT references, without injecting unnecessary scope creep.
 
-![image](https://github.com/evomimic/map-holons/assets/17620758/c44235d0-dc84-4eed-bded-0f4a3bf25ab3)
 
-This design presumes the objects shown in the diagram are stored and retrieved as HolonNodes and not independent EntryTypes. They will be defined as Rust types in the Holons Coordinator Zome.
 
-### HolonSpace
-A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. It can be fetched from the DHT via the `HolonSpace` anchor. The HolonSpace holon:
-* anchors the `HOLONS` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
-* maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces. Each outbound_proxy corresponds to exactly one external holon space.
-* maintains zero or more `inbound_proxies` that handle inbound dance requests from external holon spaces. Each inbound_proxy corresponds to exactly one external holon space.
 
 ### OutboundSpaceProxy
 Each OutboundSpaceProxy enables _dance requests_ originating from within a HolonSpace to be forwarded to an external holon space. The OutboundSpaceProxy:
