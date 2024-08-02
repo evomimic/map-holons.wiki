@@ -1,6 +1,9 @@
 A HolonSpace is a holon that, itself, is a container for holons. It maps 1:1 with a DHT. It also proxies inbound and outbound calls to other HolonSpaces.
 
-A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. One important difference is that, in L1, each I-Space and We-Space is a separate happ that likely will be developed in their own repositories with distinct DNA. 
+A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. 
+
+Every Holon is OWNED_BY exactly one HolonSpace. All _create_, _update_, and _delete_ operations for a holon ONLY happen in its local HolonSpace. The OWNS/OWNED_BY relationship is owned by the Holon type (NOT HolonSpace). In other words, Holon is the SOURCE_FOR the OWNED_BY relationship and the SmartLink from the Holon to the HolonSpace is persisted when that holon and its relationships are committed. Since OWNS is the inverse of OWNED_BY, the inverse SmartLink should automatically be created when the forward relationship is committed (per [Issue #135](https://github.com/evomimic/map-holons/issues/135)).
+
 
 The primary use of HolonSpaces in the prototype is to support External HolonReferences by allowing holons to be `fetched` from external HolonSpaces. The intent is to discover the minimum viable functionality for HolonSpaces in the prototype to demonstrate cross-DHT references, without injecting unnecessary scope creep.
 
