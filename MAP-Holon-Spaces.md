@@ -3,10 +3,10 @@ A HolonSpace is a holon that, itself, is a container for holons. It maps 1:1 wit
 ![image](https://github.com/user-attachments/assets/2248be88-fcf4-43d3-a90f-fb1c058f7f2b)
 
 
-A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of I-Spaces and the outbound and inbound proxies play roles similar to We-Spaces. 
+A HolonSpace provides an L0 foundation for AgentSpaces in L1. Specifically, a HolonSpace serves some of the functions of _I-Spaces_ and the outbound and inbound proxies play roles similar to _We-Spaces_. 
 
 
-A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. It can be fetched from the DHT via the `HolonSpace` anchor. The HolonSpace holon:
+A HolonSpace is a singleton. There is exactly one HolonSpace per Holons DHT. It can be fetched from the DHT via the `LocalHolonSpace` anchor. The HolonSpace holon:
 * anchors the `OWNS` relationship, allowing SmartLinks to be retrieved for all Holons in the HolonSpace. 
 * maintains zero or more `outbound_proxies` that handle outbound interactions to external holon spaces. Each outbound_proxy corresponds to exactly one external holon space.
 * maintains zero or more `inbound_proxies` that handle inbound dance requests from external holon spaces. Each inbound_proxy corresponds to exactly one external holon space.
@@ -22,6 +22,24 @@ All _create_, _update_, and _delete_ operations for a holon ONLY happen in its l
 Within its local HolonSpace, a holon is identified by its HolonId, i.e., the ActionHash of the entry for that Holon. 
 
 To reference a holon in a different HolonSpace requires a the combination of an id for the owning HolonSpace AND the HolonId that identifies the Holon within that HolonSpace.
+
+## Creating the Local Holon Space
+
+We need to ensure that exactly one local HolonSpace is created per DHT. The approach to ensure this leverages the [Holonchain Progenitor design pattern](https://forum.holochain.org/t/progenitor/1063) and the [Holochain HDK init()](https://docs.rs/hdk/latest/hdk/#) callback function.
+
+* The logic for creating the local HolonSpace for a DHT will be placed in the holons zome's `init()` function (see lib.rs). If the public key of the cell whose `init` function is executing matches the progenitor's public key stored in the DNA properties of the DHT, 
+* * Create the HolonSpace holon (in memory), 
+* * populate its name and description from DNA properties,
+* * Create a HolonNode for the HolonSpace
+* * Link that holon node to the `local_holon_space` LinkType as an anchor
+
+* A HolonReference to the HolonSpace will be stored in SessionState that is ping-ponged via DanceRequests and DanceResponses between client and guest. 
+* When a new dance request is received, the Dancer checks if SessionState holds a reference to local_holon_space. If so, it populates the context with a HolonReference to the LocalHolonSpace. If not, it gets the `local_holon_space` from by querying the `local_holon_space` path and then populates the context with a HolonReference to the LocalHolonSpace.
+
+
+
+
+
 
 ## Connecting HolonSpaces
 
