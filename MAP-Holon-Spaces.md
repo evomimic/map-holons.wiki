@@ -28,13 +28,13 @@ To reference a holon in a different HolonSpace requires a the combination of an 
 We need to ensure that exactly one local HolonSpace is created per DHT. The approach to ensure this leverages the [Holonchain Progenitor design pattern](https://forum.holochain.org/t/progenitor/1063) and the [Holochain HDK init()](https://docs.rs/hdk/latest/hdk/#) callback function.
 
 * The logic for creating the local HolonSpace for a DHT will be placed in the holons zome's `init()` function (see lib.rs). If the public key of the cell whose `init` function is executing matches the progenitor's public key stored in the DNA properties of the DHT, 
-* * Create the HolonSpace holon (in memory), 
-* * populate its name and description from DNA properties,
-* * Create a HolonNode for the HolonSpace
-* * Link that holon node to the `local_holon_space` LinkType as an anchor
+  * Create the HolonSpace holon (in memory), 
+  * populate its name and description from DNA properties,
+  * Create a HolonNode for the HolonSpace
+  * Link that holon node to the `local_holon_space` LinkType as an anchor
 
 * A HolonReference to the HolonSpace will be stored in SessionState that is ping-ponged via DanceRequests and DanceResponses between client and guest. 
-* When a new dance request is received, the Dancer checks if SessionState holds a reference to local_holon_space. If so, it populates the context with a HolonReference to the LocalHolonSpace. If not, it gets the `local_holon_space` from by querying the `local_holon_space` path and then populates the context with a HolonReference to the LocalHolonSpace.
+* When a new dance request is received, the Dancer checks if SessionState holds a reference to local_holon_space. If so, it populates the context with a HolonReference to the LocalHolonSpace. If not, it first gets the `local_holon_space` by querying the `local_holon_space` path and then populates the context with a HolonReference to the LocalHolonSpace.
 
 
 
