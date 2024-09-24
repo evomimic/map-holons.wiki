@@ -31,7 +31,7 @@ We need to ensure that exactly one local HolonSpace is created per DHT. The appr
   * Create the HolonSpace holon (in memory), 
   * populate its name and description from DNA properties,
   * Create a HolonNode for the HolonSpace
-  * Link that holon node to the `local_holon_space` LinkType as an anchor
+  * Create a `local_holon_space` `path` and then link the _HolonSpace_ from that path using the HolonSpace LinkType
 
 * A HolonReference to the HolonSpace will be stored in SessionState that is ping-ponged via DanceRequests and DanceResponses between client and guest. 
 * When a new dance request is received, the Dancer checks if SessionState holds a reference to local_holon_space. If so, it populates the context with a HolonReference to the LocalHolonSpace. If not, it first gets the `local_holon_space` by querying the `local_holon_space` path and then populates the context with a HolonReference to the LocalHolonSpace.
