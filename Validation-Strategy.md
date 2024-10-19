@@ -2,6 +2,8 @@
 
 This document outlines the validation framework for the Memetic Activation Platform (MAP). The framework differentiates between `HolonNode` validation in the integrity zome and `Holon` validation in the coordinator zome, utilizing the `shared_validation` crate for common logic and `ValidationError` definitions.
 
+## Related Issues
+* [Issue #39](https://github.com/evomimic/map-holons/issues/39)
 ## Validation Distinctions
 
 ### Integrity Zome (`HolonNode`)
