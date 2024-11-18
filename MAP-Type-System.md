@@ -1,21 +1,21 @@
-# MAP Type System Layers
+## MAP Type System Layers
 
 The MAP platform is built around a structured and layered type system that supports self-describing, active holons. Each layer defines a specific purpose and role in the system, from foundational storage types to dynamic, agent-defined extensions.
 
 ---
 
-## **Layer 1: BaseTypes (a.k.a. Storage Type)**
+### **Layer 1: BaseTypes (a.k.a. Storage Type)**
 **BaseTypes** are the foundational, portable types in the MAP system. They define how values are represented across different programming environments (e.g., Rust, JSON, TypeScript). These types are fixed, versioned, and critical to the system’s stability and compatibility.
 
 ---
 
-## Key Characteristics
+#### Key Characteristics
 1. **Scalar Types**: Simple, atomic values such as integers, strings, and booleans.
 2. **Non-Scalar Fundamental Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
 
 ---
 
-## BaseTypes Enum
+#### BaseTypes Enum
 
 ```rust
 #[derive(Clone, PartialEq, Eq, new)]
@@ -30,47 +30,47 @@ pub enum BaseType {
 
 ---
 
-## **Layer 2: CoreTypes**
+### **Layer 2: CoreTypes**
 
-### Definition
+#### Definition
 - **CoreTypes** build upon BaseTypes to introduce semantically meaningful types required by the MAP core code.
 
-### Characteristics
+#### Characteristics
 - CoreTypes are defined in terms of BaseTypes to ensure portability and consistency.
 - Examples include identifiers, names, and other semantically enriched types.
 
-### Examples
+#### Examples
 - `PropertyName`: Wraps `MapString`, representing a property name.
 - `HolonId`: Represents a unique identifier for a Holon.
 - `RelationshipName`: Wraps `MapString`, representing the name of a relationship.
 
 ---
 
-## **Layer 3: DescriptorTypes**
+### **Layer 3: DescriptorTypes**
 
 ### Definition
 - **DescriptorTypes** define metadata and constraints for BaseTypes, providing additional structure and validation rules.
 
-### Characteristics
+#### Characteristics
 - Each BaseType has a corresponding DescriptorType.
 - DescriptorTypes can specify constraints like minimum/maximum values, length restrictions, or other rules.
 
-### Examples
+#### Examples
 - `IntegerDescriptorType`: Specifies min/max constraints for `MapInteger`.
 - `StringDescriptorType`: Specifies length constraints for `MapString`.
 
 ---
 
-## **Layer 4: CoreDescriptorTypes**
+### **Layer 4: CoreDescriptorTypes**
 
-### Definition
+#### Definition
 - **CoreDescriptorTypes** are the reserved DescriptorTypes that the MAP core code depends on.
 
-### Characteristics
+#### Characteristics
 - Each BaseType can be associated with one or more CoreDescriptorTypes.
 - CoreDescriptorTypes are critical to the functioning of the MAP and are not customizable by agents.
 
-### Example
+#### Example
 ```rust
 pub enum CoreStringDescriptorType {
     #[default]
@@ -82,15 +82,15 @@ pub enum CoreStringDescriptorType {
 
 ---
 
-# Layer 5: ExtensionDescriptorTypes
+## Layer 5: ExtensionDescriptorTypes
 
-## Overview
+### Overview
 
 **ExtensionDescriptorTypes** allow agents (developers) to define custom types dynamically without requiring recompilation of the MAP core. These types provide a flexible way for agents to extend the MAP Type System for their own applications, tailoring it to specific use cases.
 
 ---
 
-## Key Characteristics
+### Key Characteristics
 
 1. **Agent-Defined**:
    - ExtensionDescriptorTypes are created and managed by agents to support application-specific needs.
