@@ -11,6 +11,8 @@
 * [MAP Descriptors as Holons](https://github.com/evomimic/map-holons/wiki/MAP-Descriptors-as-Holons)
   * [Type Descriptor](https://github.com/evomimic/map-holons/wiki/TypeDescriptor)  
 
+* [MAP Type System]()
+
 * [MAP Holon Spaces](https://github.com/evomimic/map-holons/wiki/Map-Holon-Spaces)  
 * [MAP Holons Coordinator Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Coordinator-Zome)
  
