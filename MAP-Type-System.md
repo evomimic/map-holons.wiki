@@ -2,18 +2,15 @@
 
 The MAP platform is built around a structured and layered type system that supports self-describing, active holons. Each layer defines a specific purpose and role in the system, from foundational storage types to dynamic, agent-defined extensions.
 
----
 
 ### **Layer 1: BaseTypes (a.k.a. Storage Type)**
 **BaseTypes** are the foundational, portable types in the MAP system. They define how values are represented across different programming environments (e.g., Rust, JSON, TypeScript). These types are fixed, versioned, and critical to the system’s stability and compatibility.
 
----
 
 #### Key Characteristics
 1. **Scalar Types**: Simple, atomic values such as integers, strings, and booleans.
 2. **Non-Scalar Fundamental Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
 
----
 
 #### BaseTypes Enum
 
