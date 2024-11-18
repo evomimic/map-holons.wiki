@@ -76,7 +76,7 @@ pub enum CoreStringDescriptorType {
     RelationshipNameType,
     SemanticVersionType,
 }
-
+```
 ---
 
 ## Layer 5: ExtensionDescriptorTypes
