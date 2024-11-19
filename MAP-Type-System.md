@@ -1,15 +1,15 @@
 ## MAP Type System Layers
 
-The MAP platform is built around a structured and layered type system that supports self-describing, active holons. Each layer defines a specific purpose and role in the system, from foundational storage types to dynamic, agent-defined extensions.
+The MAP platform is built around a structured and layered type system that supports self-describing, active holons. Each layer serves a specific purpose and role in the system, from foundational storage types to dynamic, agent-defined extensions.
 
 
 ### **Layer 1: BaseTypes (a.k.a. Storage Type)**
-**BaseTypes** are the foundational, portable types in the MAP system. They define how values are represented across different programming environments (e.g., Rust, JSON, TypeScript). These types are fixed, versioned, and critical to the system’s stability and compatibility.
+**BaseTypes** are the foundational, portable types in the MAP system.  The BaseType determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). The BaseTypes layer includes both scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). It also includes types defined by the Holochain hdk (e.g., ActionHash, Record). The set of BaseTypes is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
 
 
 #### Key Characteristics
 1. **Scalar Types**: Simple, atomic values such as integers, strings, and booleans.
-2. **Non-Scalar Fundamental Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
+2. **Non-Scalar Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
 
 
 #### BaseTypes Enum
@@ -30,7 +30,7 @@ pub enum BaseType {
 ### **Layer 2: CoreTypes**
 
 #### Definition
-- **CoreTypes** build upon BaseTypes to introduce semantically meaningful types required by the MAP core code.
+- **CoreTypes** build upon BaseTypes to introduce semantically meaningful types required by the MAP core code. Examples, include PropertyName, RelationshipName, HolonId. 
 
 #### Characteristics
 - CoreTypes are defined in terms of BaseTypes to ensure portability and consistency.
@@ -41,12 +41,21 @@ pub enum BaseType {
 - `HolonId`: Represents a unique identifier for a Holon.
 - `RelationshipName`: Wraps `MapString`, representing the name of a relationship.
 
+CoreTypes are organized into the following groups via the CoreType enum. Numbers in parentheses indicate the current number of core types within that group:
+* DanceType (TBD)  
+* EnumVariantType (16)  
+* HolonType (24)  
+* IndexedType (2)    
+* PropertyType (24)    
+* RelationshipType (27)    
+* ValueType (8)  
+
 ---
 
 ### **Layer 3: DescriptorTypes**
 
 ### Definition
-- **DescriptorTypes** define metadata and constraints for BaseTypes, providing additional structure and validation rules.
+- **DescriptorTypes** define metadata and constraints for the values of a given type. Each BaseType has a corresponding DescriptorType. For example, IntegerDescriptorType defines the metadata about MapIntegers. This could include min and max allowable values for instances of that type, a human-readable name and description of the type and more.
 
 #### Characteristics
 - Each BaseType has a corresponding DescriptorType.
@@ -61,7 +70,7 @@ pub enum BaseType {
 ### **Layer 4: CoreDescriptorTypes**
 
 #### Definition
-- **CoreDescriptorTypes** are the reserved DescriptorTypes that the MAP core code depends on.
+- **CoreDescriptorTypes** describe the types that the MAP core code depends on. are the reserved DescriptorTypes that the MAP core code depends on.
 
 #### Characteristics
 - Each BaseType can be associated with one or more CoreDescriptorTypes.
