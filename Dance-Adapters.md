@@ -1,4 +1,20 @@
-The [Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API) provides a way to invoke an open-ended set of actions (dances) via a single `dance` function. The `dance` function takes a `DanceRequest` object and returns a `DanceResponse` object. Dance adapters decode DanceRequest objects and dispatch their corresponding native function. Each dance has an _adapter_ function (e.g., `add_related_holons_adapter`) and a _build_ function that can be used to build DanceRequest objects for a given dance (e.g., `build_add_related_holons_request`). Each pair of adapter/build functions will be defined in its own module (i.e., Rust file). All of the dances associated with a specific type (e.g., holon dances, descriptor dances) will be packaged together in a crate.
+The [Uniform API](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API) provides a way to invoke an open-ended set of actions (dances) via a single `dance` function. The `dance` function takes a `DanceRequest` object and returns a `DanceResponse` object. Each dance has an _adapter_ function (e.g., `add_related_holons_adapter`) and a _build_ function that can be used to build DanceRequest objects for a given dance (e.g., `build_add_related_holons_request`). Dance adapter functions decode `DanceRequest` objects and dispatch their corresponding native function. For example, the follower function:
+
+```
+pub fn add_related_holons_adapter(
+    context: &HolonsContext,
+    request: DanceRequest,
+) -> Result<ResponseBody, HolonError>
+```
+
+* validates that the request is of the proper dance type, dance name, and has the proper parameters.
+* dispatches the native `add_related_holons` method offered by the holons crate.
+
+Each pair of adapter/build functions should be defined in its own module (i.e., Rust file). All of the adapter files associated with a specific type (e.g., holon dances, descriptor dances) will be packaged together in a crate.
+
+### Dependencies
+
+The dance adapter crates depend on the dances crate and the crate(s) that expose the native functions they invoke. For example, the `holon_dance_adapters` crate depends on the `dances` crate and the `holons` crate.
 
 ### Dance Adapter Naming Conventions
 
