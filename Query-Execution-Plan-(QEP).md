@@ -19,10 +19,20 @@ A Query Execution Plan (QEP) is represented as a tree of _operators_. Each opera
 
 The follow data structures comprise the _operands_ used specifically for query execution:
 
-* **Graph** -- Represents the entire database or a derived or filtered subset of it.
+* **Graph** -- Represents the entire database or a derived or filtered subset of it. Represents unordered collections of nodes and relationships.
 * **Path** -- Represents a sequence of connected Holons and relationships for traversal queries.
 
-Separating the operand types simplifies the conceptual model while enabling flexibility in operator behavior. To handle both Graph and Path operands seamlessly, operators can rely on a unified Operand trait that abstracts the underlying type.
+Separating the operand types simplifies the conceptual model while enabling flexibility in operator behavior. Operators handle either Graph or Path:
+- Most operators work with one type of operand but not both simultaneously.
+- Some operators transform between operand types (e.g., Graph-to-Path or Path-to-Graph).
+
+To handle both Graph and Path operands seamlessly, operators can rely on a unified `Operand` trait that abstracts the underlying type.
+	2.	Unified Abstraction Is Useful:
+	•	Operators can leverage a shared trait or interface (Operand) to handle Graph and Path seamlessly.
+	3.	Clear Use Cases for Both Operands:
+	•	Graph: Represents unordered collections of nodes and relationships.
+	•	Path: Represents ordered sequences of nodes and relationships.
+
 
 The following data structures are also leveraged as operands:  
 * **Holon**	-- Represents a node (entity) in the graph.
