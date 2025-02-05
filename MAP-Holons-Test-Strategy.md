@@ -4,9 +4,94 @@
 
 ## Sweetest Integration Tests 
 
-Sweetest (which really should be "sweettests", but spell checkers invariably want to take out the extra "t" so we've given up fighting it and just call them "sweetests") supports unit and integration testing of holochain applications from a purely Rust environment (no JavaScript coding required). These tests leverage the rstest testing framework.  
+### Test Contexts
+
+The `HolonsContextBehavior` trait provides access to a space manager.
+
+```
+pub trait HolonsContextBehavior {
+    /// Provides access to the holon space manager for interacting with holons and their relationships.
+    fn get_space_manager(&self) -> Rc<&dyn HolonSpaceBehavior>;
+}
+```
+
+Concrete implementations of that trait are provided for that provide access to either _client-side_ or _guest-side_ space managers.
+
+
+The `HolonSpaceBehavior` trait provides access to a set of services. 
+
+```
+pub trait HolonSpaceBehavior {
+    /// Provides access to the cache via a reference to an implementer of `HolonCacheAccess`.
+    ///
+    /// The `HolonSpaceManager` mediates access to holons by coordinating between
+    /// the `local_cache_manager` for local requests and routing external requests.
+    fn get_cache_access(&self) -> Arc<dyn HolonCacheAccess>;
+
+    /// Provides access to the Holon service API.
+    fn get_holon_service(&self) -> Arc<dyn HolonServiceApi>;
+
+    /// Provides access to the nursery, creating it lazily if necessary.
+    fn get_nursery_access(&self) -> Arc<RefCell<dyn NurseryAccess>>;
+
+    /// Retrieves a reference to the space holon if it exists.
+    fn get_space_holon(&self) -> Option<HolonReference>;
+
+    /// Provides access to a component that supports the HolonStagingBehavior API
+    fn get_staging_behavior_access(&self) -> Arc<RefCell<dyn HolonStagingBehavior>>;
+
+    /// Provides shared access to the transient state, initializing it lazily if necessary.
+    ///
+    /// The transient state is represented by a `TransientCollection`, which implements the `HolonCollectionApi` trait.
+    /// This method ensures that the transient state is lazily initialized the first time it is accessed,
+    /// and returns a shared reference to it as a `dyn HolonCollectionApi` trait object.
+    ///
+    /// # Behavior
+    /// - If the `transient_state` is `None` (not yet initialized), this method will create a new
+    ///   `TransientCollection` and store it in the `transient_state` field.
+    /// - If the `transient_state` is already initialized, it will simply return a reference to the existing instance.
+    ///
+    ///
+    /// # Returns
+    /// - An `Rc<RefCell<dyn HolonCollectionApi>>` that provides shared access to the transient state.
+    ///
+    ///
+    /// # Errors
+    /// - This method is not expected to fail under normal circumstances, as it guarantees the initialization
+    ///   of the `transient_state` on-demand.
+    fn get_transient_state(&self) -> Rc<RefCell<dyn HolonCollectionApi>>;
+}
+```
+
+There are three different contexts relevant to sweetests.
+
+#### fixture_context (client-side)
+
+Test fixtures are responsible for setting up the test steps for a given test case along with the test data (holons and relationships) those steps require. Notice that relationships are expressed via `HolonReferences`. The `fixture_context` allows access to the actually holon they being references by providing access to the services that resolve them: `CacheAccess` (for `SmartReferences`) or `NurseryAccess` (for `StagedReferences`).  
+
+An empty context is initialized by each fixture and goes out of scope when the fixture ends. _Fixture contexts_ are never shipped between client and guest and their `Nursery's` are never _committed_.
+
+#### test_context (client-side)
+
+Each test case executes within its own client-side context. Test step executors (i.e., the rust functions that implement test steps), use the test_context to stage holons and their relationships (via the NurseryAccess service) and to get persisted holons and their relationships (via the CacheAccess service). 
+
+_**Context Lifecycle**_: 
+* an **empty context** is initialized by the `rstest_dance_test` function at the beginning of each test case execution and a reference to it (as a `&dyn HolonsContextBehavior` trait object) is passed as a parameter to each test step executor.
+* if a test step invokes a _dance_, its `Nursery` is shipped to the guest-side via the `session_state` field on `DanceRequest`.
+* when the dance result is returned the `test_context` is restored from `session_state` so that any changes to the `Nursery` that were made by the guest are now reflected back in the client's `Nursery`.
+* the `commit_dance` persists any staged holons in the `Nursery`. Once completed successfully, it clears the staged holons and keyed_index from the Nursery, making it available to stage additional holons and relationships.
+
+
+#### guest_context (guest-side)
+
+The guest_context is used by dance implementation functions that rely on the space manager and the services it provides.
+
+* When Dancer's dance function is invoked for a new DanceRequest, it initializes the guest_context from the session_state passed via the DanceRequest.
+* The dancer passes a reference to the context (as a `&dyn HolonsContextBehavior` trait object) to the DanceFunction it dispatches to handle the dance request.
+* DanceFunctions may perform operations that add, remove, update or clear the Nursery.
+* The dancer is responsible for including the updated Nursery via the session_state field in the DanceResponse. 
  
-### [rstest](https://app.capacities.io/5b8fa8cb-93e4-49ef-a28d-a7b25cd445b4/2ac07cf0-6bba-4698-987a-b289fe408e2b)rstest_dance_tests Function
+### rstest_dance_tests Function
 
 Sweetests are organized around a set of test cases. Since the external API to the MAP guest is organized around dances, all integration testing is driven from the dances crate -- specifically, the `rstest_dance_tests` function defined in the `dances_tests.rs` module.
 
