@@ -15,10 +15,10 @@ pub trait HolonsContextBehavior {
 }
 ```
 
-Concrete implementations of that trait are provided for that provide access to either _client-side_ or _guest-side_ space managers.
+Concrete implementations of that trait provide access to either _client-side_ or _guest-side_ space managers.
 
 
-The `HolonSpaceBehavior` trait provides access to a set of services. 
+The `HolonSpaceBehavior` trait implemented by HolonSpaceManager provides access to a set of services. 
 
 ```
 pub trait HolonSpaceBehavior {
@@ -75,7 +75,6 @@ An empty context is initialized by each fixture and goes out of scope when the f
 
 Each test case executes within its own client-side context. Test step executors (i.e., the rust functions that implement test steps), use the test_context to stage holons and their relationships (via the NurseryAccess service) and to get persisted holons and their relationships (via the CacheAccess service). 
 
-_**Context Lifecycle**_: 
 * an **empty context** is initialized by the `rstest_dance_test` function at the beginning of each test case execution and a reference to it (as a `&dyn HolonsContextBehavior` trait object) is passed as a parameter to each test step executor.
 * if a test step invokes a _dance_, its `Nursery` is shipped to the guest-side via the `session_state` field on `DanceRequest`.
 * when the dance result is returned the `test_context` is restored from `session_state` so that any changes to the `Nursery` that were made by the guest are now reflected back in the client's `Nursery`.
