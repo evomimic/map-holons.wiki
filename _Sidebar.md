@@ -31,4 +31,6 @@
 * [MAP Holons Integrity Zome](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Integrity-Zome)
     * [Validation Strategy](Validation-Strategy)
 
+* [MAP Holons Test Strategy](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Test-Strategy)
+
 
