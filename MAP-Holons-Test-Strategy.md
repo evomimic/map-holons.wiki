@@ -67,24 +67,23 @@ There are three different contexts relevant to sweetests.
 
 #### fixture_context (client-side)
 
-Test fixtures are responsible for setting up the test steps for a given test case along with the test data (holons and relationships) those steps require. Notice that relationships are expressed via `HolonReferences`. The `fixture_context` allows access to the actually holon they being references by providing access to the services that resolve them: `CacheAccess` (for `SmartReferences`) or `NurseryAccess` (for `StagedReferences`).  
+* Test fixtures are responsible for setting up the test steps for a given test case along with the test data (holons and relationships) those steps require. Notice that relationships are expressed via `HolonReferences`. The `fixture_context` allows access to the actually holon they being references by providing access to the services that resolve them: `CacheAccess` (for `SmartReferences`) or `NurseryAccess` (for `StagedReferences`).  
 
-An empty context is initialized by each fixture and goes out of scope when the fixture ends. _Fixture contexts_ are never shipped between client and guest and their `Nursery's` are never _committed_.
+* An empty context is initialized by each fixture and goes out of scope when the fixture ends. _Fixture contexts_ are never shipped between client and guest and their `Nursery's` are never _committed_.
 
 #### test_context (client-side)
 
-Each test case executes within its own client-side context. Test step executors (i.e., the rust functions that implement test steps), use the test_context to stage holons and their relationships (via the NurseryAccess service) and to get persisted holons and their relationships (via the CacheAccess service). 
+* Each test case executes within its own client-side context. Test step executors (i.e., the rust functions that implement test steps), use the test_context to stage holons and their relationships (via the NurseryAccess service) and to get persisted holons and their relationships (via the CacheAccess service). 
 
 * an **empty context** is initialized by the `rstest_dance_test` function at the beginning of each test case execution and a reference to it (as a `&dyn HolonsContextBehavior` trait object) is passed as a parameter to each test step executor.
-* if a test step invokes a _dance_, its `Nursery` is shipped to the guest-side via the `session_state` field on `DanceRequest`.
+if a test step invokes a _dance_, its `Nursery` is shipped to the guest-side via the `session_state` field on `DanceRequest`.
 * when the dance result is returned the `test_context` is restored from `session_state` so that any changes to the `Nursery` that were made by the guest are now reflected back in the client's `Nursery`.
 * the `commit_dance` persists any staged holons in the `Nursery`. Once completed successfully, it clears the staged holons and keyed_index from the Nursery, making it available to stage additional holons and relationships.
 
 
 #### guest_context (guest-side)
 
-The guest_context is used by dance implementation functions that rely on the space manager and the services it provides.
-
+* The guest_context is used by dance implementation functions that rely on the space manager and the services it provides.
 * When Dancer's dance function is invoked for a new DanceRequest, it initializes the guest_context from the session_state passed via the DanceRequest.
 * The dancer passes a reference to the context (as a `&dyn HolonsContextBehavior` trait object) to the DanceFunction it dispatches to handle the dance request.
 * DanceFunctions may perform operations that add, remove, update or clear the Nursery.
@@ -94,8 +93,6 @@ The guest_context is used by dance implementation functions that rely on the spa
 
 Sweetests are organized around a set of test cases. Since the external API to the MAP guest is organized around dances, all integration testing is driven from the dances crate -- specifically, the `rstest_dance_tests` function defined in the `dances_tests.rs` module.
 
-async fn rstest_dance_tests(#[case] input: Result<DancesTestCase, HolonError>)
-Notice this function is parameterized by #[case]. Preceding the function declaration with one or more #[case] statements allows selective control over which test cases are invoked in any given test run. For example, the following code will result in rstest_dance_tests being invoked twice -- once for the simple_undescribed_create_holon_test case and once for the simple_add_related_holon_test case. Each test case is invoked asynchronously and independently from other test cases.
 
 ```
 #[rstest]
@@ -106,13 +103,16 @@ Notice this function is parameterized by #[case]. Preceding the function declara
 async fn rstest_dance_tests(#[case] input: Result<DancesTestCase, HolonError>)
 ```
 
-Each case has an associated fixture function that sets up the test steps and associated data for that test case and returns a `DancesTestCase` object that is passed as an input parameter to the rstest_dance_tests function. Every test case follows the same basic flow:
-1. _**Initialization**_ -- sets up tracing, a mock conductor, an empty `HolonsContext`, and an empty `test_state`. Note that `test_context` is different from the `fixture_context` used by the fixture and the `guest_context` used by the back-end (guest-side) during dance execution.
+Notice this function is parameterized by `#[case]`. Preceding the function declaration with one or more `#[case]` statements allows selective control over which test cases are invoked in any given test run. For example, the following code will result in the `rstest_dance_tests` function being invoked twice -- once for the `simple_undescribed_create_holon_test` case and once for the `simple_add_related_holon_test` case. Each test case is invoked asynchronously and independently from other test cases.
+
+Each case has an associated _fixture function_ that sets up the test steps and associated data for that test case and returns a `DancesTestCase` object that is passed as an input parameter to the `rstest_dance_tests` function. Every test case follows the same basic flow:
+1. _**Initialization**_ -- sets up tracing, a mock conductor, an empty `HolonsContext`, and an empty `test_state`. Note that `test_context` is different from the `fixture_context` used by the fixture and the `guest_context` used by the back-end (guest-side) during dance execution (as described above).
 2. _**Test Step Execution**_. Unpack the test case and iterate through the steps for that test case. Matching on the test step allows different `execute_xxx` functions to be dispatched for each kind of test step. 
 
 The `test_state` accumulates state as the test case progresses and a mutable reference to it is passed into every test step executor. 
 
 ```
+// from dances/tests/shared_test/test_data_types.rs
 pub struct DanceTestState {
     pub session_state: SessionState,
     pub created_holons: BTreeMap<MapString, Holon>,
