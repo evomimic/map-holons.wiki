@@ -117,8 +117,12 @@ Each case has an associated fixture function that sets up the test steps and ass
 ## Test Data Types
 
 We have defined a set of data structures and protocols designed to make it easier to quickly define test cases.  
-DanceTestStep
-Each test case is composed of a set of test steps. Test steps are defined independently so that may be reused in different test cases. The DanceTestStep enum defines the set of available test steps and the data associated with each test step. Here is an excerpt:
+
+### DanceTestStep
+
+Each test case is composed of a set of test steps. Test steps are defined independently so that may be reused in different test cases. The `DanceTestStep` enum defines the set of available test steps and the data associated with each test step. Here is an excerpt:
+
+```
 pub enum DanceTestStep {
   AbandonStagedChanges(StagedReference, ResponseStatusCode), // Marks a staged Holon as 'abandoned'
     AddRelatedHolons(
@@ -131,7 +135,10 @@ pub enum DanceTestStep {
     Commit,      
   
 }
+```
+
 Each test step generally invokes one or more dances. 
+
 DancesTestCase
 Each test case is defined by an instance of DancesTestCase:
 pub struct DancesTestCase {
