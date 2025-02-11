@@ -15,7 +15,7 @@ pub trait HolonsContextBehavior {
 }
 ```
 
-Concrete implementations of that trait provide access to either _client-side_ or _guest-side_ space managers.
+Concrete implementations of that trait provide access to a HolonSpaceManager that has been configured for either _client-side_ or _guest-side_ use. Note that HolonSpaceManager is a holons_core component, so the source code is the same for both client and guest space managers. They differ in the HolonService they have been injected with upon initialization of their context.
 
 
 The `HolonSpaceBehavior` trait implemented by HolonSpaceManager provides access to a set of services. 
@@ -39,6 +39,23 @@ pub trait HolonSpaceBehavior {
 
     /// Provides access to a component that supports the HolonStagingBehavior API
     fn get_staging_behavior_access(&self) -> Arc<RefCell<dyn HolonStagingBehavior>>;
+
+    /// **Mediates access to nursery exports, avoiding direct exposure in `NurseryAccess`.**
+    ///
+    /// This method is used when **sending the staged state** to another process (e.g., guest → client sync).
+    ///
+    /// # Returns
+    /// - A `SerializableHolonPool` containing all staged holons and their keyed index.
+    fn export_staged_holons(&self) -> SerializableHolonPool;
+
+    /// **Mediates import of staged holons to prevent direct modification via `NurseryAccess`.**
+    ///
+    /// This method **replaces** the existing staged holons in the nursery with the provided data.
+    ///
+    /// # Arguments
+    /// - `staged_holons` - A `SerializableHolonPool` containing holons and their keyed index.
+    fn import_staged_holons(&self, staged_holons: SerializableHolonPool);
+
 
     /// Provides shared access to the transient state, initializing it lazily if necessary.
     ///
