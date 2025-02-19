@@ -1,6 +1,6 @@
 ## Holochain Sweetest Architecture
 
 
-![image](https://github.com/user-attachments/assets/290785a5-0615-4b32-a76f-cc5c3c713397)
+![image](https://github.com/user-attachments/assets/b52a2507-9344-44cd-bb46-e97460449b7d)
 
 
