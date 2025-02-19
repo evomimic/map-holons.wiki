@@ -31,50 +31,32 @@ graph TD
 
 ```mermaid
 graph TD
-  subgraph TestOrchestrator["Test Orchestrator"]
-    subgraph ConductorCluster["Holochain Conductor Cluster"]
-      subgraph Conductor1["Conductor Instance 1"]
-        DNA1_A["DNA 1 - Agent A"]
-        DNA2_A["DNA 2 - Agent A"]
-        Network1["Networking Layer"]
-        State1["State Store (LMDB)"]
-        API1["Admin & App Interfaces"]
-      end
-      subgraph Conductor2["Conductor Instance 2"]
-        DNA1_B["DNA 1 - Agent B"]
-        DNA2_B["DNA 2 - Agent B"]
-        Network2["Networking Layer"]
-        State2["State Store (LMDB)"]
-        API2["Admin & App Interfaces"]
-      end
-      subgraph ConductorN["Conductor Instance N"]
-        DNAN_X["DNA X - Agent N"]
-        NetworkN["Networking Layer"]
-        StateN["State Store (LMDB)"]
-        APIN["Admin & App Interfaces"]
-      end
+  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
+    Scenario["🎬 Run Test Scenarios"]
+    SendCalls["📡 Send Zome Calls"]
+    Assertions["✅ Verify Assertions"]
+  end
+
+  subgraph Conductors["🟧 Conductors (Separate Binaries)"]
+    subgraph Conductor1["🔶 Conductor 1 (Binary)"]
+      ProcessCall1["⚡ Process Zome Calls"]
+      UpdateState1["🔄 Update State"]
+      P2PComm1["🔗 Send/Receive P2P Messages"]
     end
-    subgraph TestFramework["Test Suite Controller"]
-      TestCases["Test Cases"]
-      Assertions["Assertions & Expectations"]
-      ScenarioRunner["Scenario Execution"]
+    subgraph Conductor2["🔶 Conductor 2 (Binary)"]
+      ProcessCall2["⚡ Process Zome Calls"]
+      UpdateState2["🔄 Update State"]
+      P2PComm2["🔗 Send/Receive P2P Messages"]
     end
   end
 
-  %% Relationships
-  TestCases --> ScenarioRunner
-  ScenarioRunner --> API1
-  ScenarioRunner --> API2
-  ScenarioRunner --> APIN
-  Assertions --> ScenarioRunner
-
-  %% Networking Links
-  Network1 --- Network2
-  Network2 --- NetworkN
-  NetworkN --- Network1
-
-  %% State & DNA Dependencies
-  DNA1_A & DNA2_A --> State1
-  DNA1_B & DNA2_B --> State2
-  DNAN_X --> StateN
+  Scenario -->|Triggers| SendCalls
+  SendCalls -->|Sends WebSocket Requests| ProcessCall1
+  SendCalls -->|Sends WebSocket Requests| ProcessCall2
+  ProcessCall1 -->|State Changes| UpdateState1
+  ProcessCall2 -->|State Changes| UpdateState2
+  UpdateState1 -->|Propagates via P2P| P2PComm1
+  UpdateState2 -->|Propagates via P2P| P2PComm2
+  Assertions -->|Verifies Data| UpdateState1
+  Assertions -->|Verifies Data| UpdateState2
 ```
