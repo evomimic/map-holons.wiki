@@ -25,7 +25,7 @@ graph TD
   API --> ConductorProcess
   Keystore --> ConductorProcess
   Proxy --> ConductorProcess
-
+```
 
 
 
@@ -79,3 +79,4 @@ graph TD
   DNA1_A & DNA2_A --> State1
   DNA1_B & DNA2_B --> State2
   DNAN_X --> StateN
+```
