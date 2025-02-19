@@ -1,31 +1,4 @@
 ## Holochain Sweetest Architecture: Setup Phase
-```mermaid
-graph TD
-  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
-    Config["📄 Load Config"]
-    Fixtures["🧩 Load Test Fixtures"]
-    Spawn["🚀 Spawn Conductors"]
-    Setup["🔧 Install & Enable DNAs"]
-  end
-
-  subgraph Conductors["🟧 Conductors (Separate Binaries)"]
-    subgraph Conductor1["🔶 Conductor 1 (Binary)"]
-      LoadDNA1["🧬 Loading DNA 1"]
-      LoadDNA2["🧬 Loading DNA 2"]
-      InitState1["💾 Initializing State (from Fixtures)"]
-    end
-    subgraph Conductor2["🔶 Conductor 2 (Binary)"]
-      LoadDNA1_B["🧬 Loading DNA 1"]
-      LoadDNA2_B["🧬 Loading DNA 2"]
-      InitState2["💾 Initializing State (from Fixtures)"]
-    end
-  end
-
-  Config -->|Reads Config| Spawn
-  Fixtures -->|Injects Mock Data| Conductors
-  Spawn -->|Starts Conductors| Conductors
-  Setup -->|Installs DNA| Conductors
-```
 
 ```mermaid
 graph TD
@@ -56,10 +29,10 @@ graph TD
 
 ```mermaid
 graph TD
-  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
-    Scenario["🎬 Run Test Scenarios"]
-    SendCalls["📡 Send Zome Calls"]
-    Assertions["✅ Verify Assertions"]
+   subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
+    Fixtures["🧩 Test Fixtures (Predefined Data)"]
+    Setup["🚀 Test Setup Function"]
+    Scenario["🎬 Test Execution"]
   end
 
   subgraph Conductors["🟧 Conductors (Separate Binaries)"]
