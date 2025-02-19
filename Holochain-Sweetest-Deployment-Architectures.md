@@ -12,15 +12,15 @@ graph TD
     end
   end
 
-  %% Connection from Test Orchestrator to Conductors
-  Setup -->|Spawns Conductors| AdminAPI1
-  Setup -->|Spawns Conductors| AdminAPI2
+  %% Communication exclusively through WebSockets
+  Fixtures -->|Provides Static Data| Setup
+  Setup -->|Sends Conductor Spawn Commands| WebsocketsLib
+  Scenario -->|Sends Test Commands| WebsocketsLib
 
-  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI1
-  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI2
-
-  Scenario -->|Runs Assertions| AppAPI1
-  Scenario -->|Runs Assertions| AppAPI2
+  WebsocketsLib -->|Admin RPC (Spawns & Configures Conductors)| AdminAPI1
+  WebsocketsLib -->|Admin RPC (Spawns & Configures Conductors)| AdminAPI2
+  WebsocketsLib -->|App RPC (Executes Test Calls)| AppAPI1
+  WebsocketsLib -->|App RPC (Executes Test Calls)| AppAPI2
 
   %% Conductors below
   subgraph Conductors["🟧 Conductors (Separate Binaries)"]
@@ -30,10 +30,11 @@ graph TD
       Process1["⚡ Process Zome Calls"]
       State1["💾 State Store (DHT)"]
 
-      subgraph DNA1["🧬 DNA Runtime"]
-        subgraph ZomeCrates1["📦 Zome Crates"]
-          holons_zome1["🛠️ holons_zome (Rust crate)"]
-          Zome2_1["🛠️ Zome 2 (Rust crate)"]
+      %% WASM Execution Container for DNA 1
+      subgraph DNA1["🧬 DNA Runtime (WASM Container)"]
+        subgraph ZomeWASM1["📦 WASM Execution"]
+          holons_zome1["🛠️ holons_zome.wasm"]
+          Zome2_1["🛠️ Zome 2.wasm"]
         end
       end
     end
@@ -44,10 +45,11 @@ graph TD
       Process2["⚡ Process Zome Calls"]
       State2["💾 State Store (DHT)"]
 
-      subgraph DNA2["🧬 DNA Runtime"]
-        subgraph ZomeCrates2["📦 Zome Crates"]
-          holons_zome2["🛠️ holons_zome (Rust crate)"]
-          Zome2_2["🛠️ Zome 2 (Rust crate)"]
+      %% WASM Execution Container for DNA 2
+      subgraph DNA2["🧬 DNA Runtime (WASM Container)"]
+        subgraph ZomeWASM2["📦 WASM Execution"]
+          holons_zome2["🛠️ holons_zome.wasm"]
+          Zome2_2["🛠️ Zome 2.wasm"]
         end
       end
     end
@@ -57,10 +59,8 @@ graph TD
   AppAPI1 -->|Routes Calls| Process1
   AppAPI2 -->|Routes Calls| Process2
 
-  Process1 -->|Executes Logic| holons_zome1
-  Process1 -->|Executes Logic| Zome2_1
-  Process2 -->|Executes Logic| holons_zome2
-  Process2 -->|Executes Logic| Zome2_2
+  Process1 -->|Executes WASM| ZomeWASM1
+  Process2 -->|Executes WASM| ZomeWASM2
 
   holons_zome1 & Zome2_1 -->|Reads/Writes| State1
   holons_zome2 & Zome2_2 -->|Reads/Writes| State2
