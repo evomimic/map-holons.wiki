@@ -1,30 +1,28 @@
 ## Holochain Sweetest Architecture: Setup Phase
 ```mermaid
 graph TD
-  subgraph TestOrchestrator["Test Orchestrator"]
-    subgraph ConductorProcess["Holochain Conductor"]
-      DNA1["DNA Instance 1"]
-      DNA2["DNA Instance 2"]
-      Proxy["Networking Proxy"]
-      State["State Store (LMDB)"]
-      Keystore["Keystore"]
-      API["Admin & App Interfaces"]
+  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
+    Config["📄 Load Config"]
+    Spawn["🚀 Spawn Conductors"]
+    Setup["🔧 Install & Enable DNAs"]
+  end
+
+  subgraph Conductors["🟧 Conductors (Separate Binaries)"]
+    subgraph Conductor1["🔶 Conductor 1 (Binary)"]
+      LoadDNA1["🧬 Loading DNA 1"]
+      LoadDNA2["🧬 Loading DNA 2"]
+      InitState1["💾 Initializing State"]
     end
-    subgraph TestFramework["Test Suite Fixtures"]
-      Config["Conductor Config"]
-      Fixtures["Mocked Dependencies"]
-      Scenario["Scenario Setup"]
+    subgraph Conductor2["🔶 Conductor 2 (Binary)"]
+      LoadDNA1_B["🧬 Loading DNA 1"]
+      LoadDNA2_B["🧬 Loading DNA 2"]
+      InitState2["💾 Initializing State"]
     end
   end
 
-  %% Relationships
-  Config --> ConductorProcess
-  Fixtures --> ConductorProcess
-  Scenario --> API
-  DNA1 & DNA2 --> State
-  API --> ConductorProcess
-  Keystore --> ConductorProcess
-  Proxy --> ConductorProcess
+  Config -->|Reads Config| Spawn
+  Spawn -->|Starts Conductors| Conductors
+  Setup -->|Installs DNA| Conductors
 ```
 
 
