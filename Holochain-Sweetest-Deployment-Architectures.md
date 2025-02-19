@@ -52,6 +52,7 @@ graph TD
     end
   end
 
+  Fixtures -->|Injects Test Inputs| SendCalls
   Scenario -->|Triggers| SendCalls
   SendCalls -->|Sends WebSocket Requests| ProcessCall1
   SendCalls -->|Sends WebSocket Requests| ProcessCall2
