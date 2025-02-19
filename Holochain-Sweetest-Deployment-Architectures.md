@@ -5,7 +5,7 @@ graph TD
   %% Test Orchestrator at the top
   subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
     subgraph OrchestratorInternals["🔹 Orchestrator Internals"]
-      WebsocketsLib["🔌 WebSockets Library (e.g., tokio-tungstenite)"]
+      WebsocketsLib["🔌 WebSockets Library (tokio-tungstenite)"]
       Fixtures["🧩 Test Fixtures (Predefined Data)"]
       Setup["🚀 Test Setup Function"]
       Scenario["🎬 Test Execution"]
@@ -13,14 +13,14 @@ graph TD
   end
 
   %% Communication exclusively through WebSockets
-  Fixtures -->|Provides Static Data| Setup
-  Setup -->|Sends Conductor Spawn Commands| WebsocketsLib
-  Scenario -->|Sends Test Commands| WebsocketsLib
+  Fixtures --> Setup
+  Setup --> WebsocketsLib
+  Scenario --> WebsocketsLib
 
-  WebsocketsLib -->|Admin RPC (Spawns & Configures Conductors)| AdminAPI1
-  WebsocketsLib -->|Admin RPC (Spawns & Configures Conductors)| AdminAPI2
-  WebsocketsLib -->|App RPC (Executes Test Calls)| AppAPI1
-  WebsocketsLib -->|App RPC (Executes Test Calls)| AppAPI2
+  WebsocketsLib --> AdminAPI1
+  WebsocketsLib --> AdminAPI2
+  WebsocketsLib --> AppAPI1
+  WebsocketsLib --> AppAPI2
 
   %% Conductors below
   subgraph Conductors["🟧 Conductors (Separate Binaries)"]
@@ -56,17 +56,19 @@ graph TD
   end
 
   %% Execution Flow
-  AppAPI1 -->|Routes Calls| Process1
-  AppAPI2 -->|Routes Calls| Process2
+  AppAPI1 --> Process1
+  AppAPI2 --> Process2
 
-  Process1 -->|Executes WASM| ZomeWASM1
-  Process2 -->|Executes WASM| ZomeWASM2
+  Process1 --> ZomeWASM1
+  Process2 --> ZomeWASM2
 
-  holons_zome1 & Zome2_1 -->|Reads/Writes| State1
-  holons_zome2 & Zome2_2 -->|Reads/Writes| State2
+  holons_zome1 --> State1
+  Zome2_1 --> State1
+  holons_zome2 --> State2
+  Zome2_2 --> State2
 
   %% Simulated DHT Communication
-  State1 ---|P2P Sync| State2
+  State1 --- State2
 ```
 
 ## Holochain Sweetest Architecture: Setup Phase
