@@ -64,33 +64,22 @@ graph TD
 
 ```mermaid
 graph TD
-  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
-    Fixtures["🧩 Test Fixtures (Predefined Data)"]
-    Setup["🚀 Test Setup Function"]
-    Scenario["🎬 Test Execution"]
-  end
-
-  subgraph Conductors["🟧 Conductors (Separate Binaries)"]
-    subgraph Conductor1["🔶 Conductor 1"]
-      API1["🌐 WebSocket API"]
-      Process1["⚡ Process Zome Calls"]
-      State1["💾 State Store (DHT)"]
-
-      subgraph DNAs["🧬 DNA Runtime"]
-        subgraph ZomeCrates["📦 Zome Crates"]
-          holons_zome["🛠️ holons_zome (Rust crate)"]
-          Zome2["🛠️ Zome 2 (Rust crate)"]
-        end
+  subgraph Conductor["🔶 Holochain Conductor (Rust Binary)"]
+    API["🌐 WebSocket API"]
+    State["💾 State Store (DHT)"]
+    Networking["🔗 P2P Networking"]
+    
+    subgraph DNARuntime["🧬 DNA Execution Environment"]
+      subgraph ZomeWASM["📦 Zome Execution (WASM)"]
+        holons_zome["🛠️ holons_zome.wasm"]
+        Zome2["🛠️ Zome 2.wasm"]
       end
     end
   end
 
-  %% Relationships
-  Fixtures -->|Provides Static Data| Setup
-  Setup -->|Spawns Conductor, Calls Zomes| API1
-  Scenario -->|Runs Assertions| API1
-  API1 -->|Routes Call to Zomes| Process1
-  Process1 -->|Executes Logic| holons_zome
-  Process1 -->|Executes Logic| Zome2
-  holons_zome & Zome2 -->|Reads/Writes| State1
+  API -->|Calls Zomes| DNARuntime
+  DNARuntime -->|Executes| holons_zome
+  DNARuntime -->|Executes| Zome2
+  holons_zome & Zome2 -->|Reads/Writes| State
+  Networking -->|Syncs Data| State
 ```
