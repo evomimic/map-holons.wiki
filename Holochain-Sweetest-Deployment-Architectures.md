@@ -1,5 +1,10 @@
 ## Holochain Sweetest Architecture
 
+
+![image](https://github.com/user-attachments/assets/7673431b-efc6-460f-9cc4-8c88e56632fd)
+
+
+
 ```mermaid
 graph TD
   %% Test Orchestrator at the top
