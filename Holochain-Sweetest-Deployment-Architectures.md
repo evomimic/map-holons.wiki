@@ -3,6 +3,7 @@
 graph TD
   subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
     Config["📄 Load Config"]
+    Fixtures["🧩 Load Test Fixtures"]
     Spawn["🚀 Spawn Conductors"]
     Setup["🔧 Install & Enable DNAs"]
   end
@@ -11,16 +12,17 @@ graph TD
     subgraph Conductor1["🔶 Conductor 1 (Binary)"]
       LoadDNA1["🧬 Loading DNA 1"]
       LoadDNA2["🧬 Loading DNA 2"]
-      InitState1["💾 Initializing State"]
+      InitState1["💾 Initializing State (from Fixtures)"]
     end
     subgraph Conductor2["🔶 Conductor 2 (Binary)"]
       LoadDNA1_B["🧬 Loading DNA 1"]
       LoadDNA2_B["🧬 Loading DNA 2"]
-      InitState2["💾 Initializing State"]
+      InitState2["💾 Initializing State (from Fixtures)"]
     end
   end
 
   Config -->|Reads Config| Spawn
+  Fixtures -->|Injects Mock Data| Conductors
   Spawn -->|Starts Conductors| Conductors
   Setup -->|Installs DNA| Conductors
 ```
