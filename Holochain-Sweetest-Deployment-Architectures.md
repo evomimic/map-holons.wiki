@@ -2,6 +2,7 @@
 
 ```mermaid
 graph TD
+  %% Test Orchestrator at the top
   subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
     subgraph OrchestratorInternals["🔹 Orchestrator Internals"]
       WebsocketsLib["🔌 WebSockets Library (e.g., tokio-tungstenite)"]
@@ -11,6 +12,17 @@ graph TD
     end
   end
 
+  %% Connection from Test Orchestrator to Conductors
+  Setup -->|Spawns Conductors| AdminAPI1
+  Setup -->|Spawns Conductors| AdminAPI2
+
+  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI1
+  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI2
+
+  Scenario -->|Runs Assertions| AppAPI1
+  Scenario -->|Runs Assertions| AppAPI2
+
+  %% Conductors below
   subgraph Conductors["🟧 Conductors (Separate Binaries)"]
     subgraph Conductor1["🔶 Conductor 1 (Binary)"]
       AdminAPI1["🔹 Admin API (WebSocket)"]
@@ -41,17 +53,7 @@ graph TD
     end
   end
 
-  %% Relationships
-  Fixtures -->|Provides Static Data| Setup
-  Setup -->|Spawns Conductors| AdminAPI1
-  Setup -->|Spawns Conductors| AdminAPI2
-
-  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI1
-  WebsocketsLib -->|Manages WebSocket Connections| AdminAPI2
-
-  Scenario -->|Runs Assertions| AppAPI1
-  Scenario -->|Runs Assertions| AppAPI2
-
+  %% Execution Flow
   AppAPI1 -->|Routes Calls| Process1
   AppAPI2 -->|Routes Calls| Process2
 
