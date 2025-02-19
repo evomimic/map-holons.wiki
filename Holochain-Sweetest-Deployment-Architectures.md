@@ -31,7 +31,8 @@ graph TD
     subgraph Conductor1["🔶 Conductor 1 (Binary)"]
       AdminAPI1["🔹 Admin API (WebSocket)"]
       AppAPI1["🔹 App API (WebSocket)"]
-      Process1["⚡ Process Zome Calls"]
+      Cell1["🧩 Cell (Agent + DNA)"]
+      Ribosome1["🛠️ Ribosome (WASM Executor)"]
       State1["💾 State Store (DHT)"]
 
       %% WASM Execution Container for DNA 1
@@ -45,7 +46,8 @@ graph TD
     subgraph Conductor2["🔶 Conductor 2 (Binary)"]
       AdminAPI2["🔹 Admin API (WebSocket)"]
       AppAPI2["🔹 App API (WebSocket)"]
-      Process2["⚡ Process Zome Calls"]
+      Cell2["🧩 Cell (Agent + DNA)"]
+      Ribosome2["🛠️ Ribosome (WASM Executor)"]
       State2["💾 State Store (DHT)"]
 
       %% WASM Execution Container for DNA 2
@@ -58,20 +60,24 @@ graph TD
   end
 
   %% Execution Flow (Intra-Conductor)
-  AppAPI1 --> Process1
-  AppAPI2 --> Process2
-  Process1 --> ZomeWASM1
-  Process2 --> ZomeWASM2
+  AppAPI1 --> Cell1
+  AppAPI2 --> Cell2
+  Cell1 --> Ribosome1
+  Cell2 --> Ribosome2
+  Ribosome1 --> ZomeWASM1
+  Ribosome2 --> ZomeWASM2
   holons_zome1 --> State1
   holons_zome2 --> State2
 
   %% Explicit Inter-Conductor Zome Calls (call_remote)
   holons_zome1 -- Calls `call_remote` --> AppAPI1
   AppAPI1 -- Routes Remote Call --> AppAPI2
-  AppAPI2 -- Invokes Remote Zome --> Process2
-  Process2 -- Executes Function --> holons_zome2
-  holons_zome2 -- Returns Response --> Process2
-  Process2 -- Sends Response --> AppAPI2
+  AppAPI2 -- Forwards to Cell2 --> Cell2
+  Cell2 -- Invokes Zome Function --> Ribosome2
+  Ribosome2 -- Executes WASM --> holons_zome2
+  holons_zome2 -- Returns Response --> Ribosome2
+  Ribosome2 -- Returns to Cell2 --> Cell2
+  Cell2 -- Sends Response --> AppAPI2
   AppAPI2 -- Routes Response --> AppAPI1
   AppAPI1 -- Returns Result --> holons_zome1
 ```
