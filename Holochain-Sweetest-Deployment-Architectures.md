@@ -29,33 +29,33 @@ graph TD
 
 ```mermaid
 graph TD
-   subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
+  subgraph TestOrchestrator["🟦 Test Orchestrator (Binary)"]
     Fixtures["🧩 Test Fixtures (Predefined Data)"]
     Setup["🚀 Test Setup Function"]
     Scenario["🎬 Test Execution"]
   end
 
   subgraph Conductors["🟧 Conductors (Separate Binaries)"]
-    subgraph Conductor1["🔶 Conductor 1 (Binary)"]
-      ProcessCall1["⚡ Process Zome Calls"]
-      UpdateState1["🔄 Update State"]
-      P2PComm1["🔗 Send/Receive P2P Messages"]
-    end
-    subgraph Conductor2["🔶 Conductor 2 (Binary)"]
-      ProcessCall2["⚡ Process Zome Calls"]
-      UpdateState2["🔄 Update State"]
-      P2PComm2["🔗 Send/Receive P2P Messages"]
+    subgraph Conductor1["🔶 Conductor 1"]
+      API1["🌐 WebSocket API"]
+      Process1["⚡ Process Zome Calls"]
+      State1["💾 State Store (DHT)"]
+
+      subgraph DNAs["🧬 DNA Runtime"]
+        subgraph ZomeCrates["📦 Zome Crates"]
+          holons_zome["🛠️ holons_zome (Rust crate)"]
+          Zome2["🛠️ Zome 2 (Rust crate)"]
+        end
+      end
     end
   end
 
-  Fixtures -->|Injects Test Inputs| SendCalls
-  Scenario -->|Triggers| SendCalls
-  SendCalls -->|Sends WebSocket Requests| ProcessCall1
-  SendCalls -->|Sends WebSocket Requests| ProcessCall2
-  ProcessCall1 -->|State Changes| UpdateState1
-  ProcessCall2 -->|State Changes| UpdateState2
-  UpdateState1 -->|Propagates via P2P| P2PComm1
-  UpdateState2 -->|Propagates via P2P| P2PComm2
-  Assertions -->|Verifies Data| UpdateState1
-  Assertions -->|Verifies Data| UpdateState2
+  %% Relationships
+  Fixtures -->|Provides Static Data| Setup
+  Setup -->|Spawns Conductor, Calls Zomes| API1
+  Scenario -->|Runs Assertions| API1
+  API1 -->|Routes Call to Zomes| Process1
+  Process1 -->|Executes Logic| holons_zome
+  Process1 -->|Executes Logic| Zome2
+  holons_zome & Zome2 -->|Reads/Writes| State1
 ```
