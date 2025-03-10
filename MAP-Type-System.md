@@ -88,15 +88,15 @@ pub enum CoreStringDescriptorType {
 ```
 ---
 
-## Layer 5: ExtensionDescriptorTypes
+### Layer 5: ExtensionDescriptorTypes
 
-### Overview
+#### Overview
 
 **ExtensionDescriptorTypes** allow agents (developers) to define custom types dynamically without requiring recompilation of the MAP core. These types provide a flexible way for agents to extend the MAP Type System for their own applications, tailoring it to specific use cases.
 
 ---
 
-### Key Characteristics
+#### Key Characteristics
 
 1. **Agent-Defined**:
    - ExtensionDescriptorTypes are created and managed by agents to support application-specific needs.
