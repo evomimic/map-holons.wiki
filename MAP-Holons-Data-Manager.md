@@ -1,5 +1,7 @@
 # MAP Holons Data Manager  
 
+# (OBSOLETE -- THIS PAGE IS OUT OF Date)
+
 The following diagram depicts the internal architecture of the **MAP Holons Data Manager** 
 
 ![image](https://github.com/evomimic/map-holons/assets/17620758/ac9f6352-7a64-4a38-9d2c-f278abf0fb0d)
