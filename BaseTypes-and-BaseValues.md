@@ -14,7 +14,6 @@ The MAP Type System is structured in **five layers**, each building upon the one
 
 This multi-layered design enables strong typing, semantic expressiveness, and schema extensibility — from core infrastructure to custom applications.
 
----
 
 ## 🔹 Layer 1: Base Types
 
