@@ -1,117 +1,193 @@
-## BaseType, ValueType, and BaseValue: Purpose and Relationships
+# The MAP Type System: Layered Architecture
 
-The MAP system defines a foundational type system to describe and work with all stored and computed values in a portable and strongly-typed way. This system is captured in three core enums:
+The MAP Type System is structured in **five layers**, each building upon the one below it. This layered approach allows the system to evolve from simple, portable primitives into semantically rich, application-specific types — while preserving portability, extensibility, and validation guarantees.
 
-- **`BaseType`**: Defines the **complete range of types** the MAP is capable of storing and manipulating.
-- **`ValueType`**: Describes the kinds of **scalar value types** that are used within `BaseType::Value` or `BaseType::ValueArray`.
-- **`BaseValue`**: Holds **actual runtime values** of scalar types defined by `ValueType`.
+## Type System Summary
 
----
+| **Layer** | **Role**                                          | **Examples**                           |
+|-----------|----------------------------------------------------|----------------------------------------|
+| Layer 1   | Portable, low-level types & runtime values          | `BaseType::Value(String)`, `MapInteger` |
+| Layer 2   | Semantically meaningful core primitives             | `HolonId`, `PropertyName`, `ValueType` |
+| Layer 3   | Metadata & constraints for validating Layer 1/2     | `IntegerDescriptorType`, `StringDescriptorType` |
+| Layer 4   | Reserved descriptors required by the MAP core       | `PropertyNameType`, `SemanticVersionType` |
+| Layer 5   | Agent-defined extension descriptors                 | Custom enum types, string formats, etc |
 
-### 🔹 `BaseType`
-
-The `BaseType` enum defines the full set of **core type categories** that the MAP recognizes. These include not only value types (e.g. strings, integers), but also structural types such as holons and relationships. A `BaseType` indicates what kind of **thing** is being represented — whether it's a holon, a relationship, a property, or a value — and is used in **type descriptors** to specify what kinds of values or structures a given type definition supports.
-
-#### Variants
-
-- `Holon`: A generic MAP holon (the foundational container for properties and relationships).
-- `Collection`: A `HolonCollection`, representing many holons of a given type.
-- `Property`: A descriptor that defines a named, typed field on a holon.
-- `Relationship`: A descriptor defining a directed, typed connection between holons.
-- `EnumVariant`: A named variant of a defined enum.
-- `Value(ValueType)`: A scalar value of a specific primitive type (e.g., string, integer).
-- `ValueArray(ValueType)`: An array of scalar values of a given `ValueType`.
-
-#### Purpose
-
-- Describes **every type** that the MAP can represent.
-- Used in **type descriptors** to declare what kind of structure or value is expected.
-- Supports **schema evolution**, **validation**, and **cross-platform compatibility**.
-
-> Example: The `BaseType` of a `title` property might be `Value(String)`.  
-> The `BaseType` of an `authors` relationship might be `Collection`.
+This multi-layered design enables strong typing, semantic expressiveness, and schema extensibility — from core infrastructure to custom applications.
 
 ---
 
-### 🔹 `ValueType`
+## 🔹 Layer 1: Base Types
 
-The `ValueType` enum refines the `BaseType::Value` and `BaseType::ValueArray` cases by specifying the exact kind of scalar data involved. These correspond directly to the primitive types supported by MAP at runtime.
+### **Definition**
 
-#### Variants
+`BaseType` and `BaseValue` represent the **most primitive and portable types** in the MAP system. These types form the foundation of all other types.
 
-- `String`
-- `Integer`
-- `Boolean`
-- `Enum`
+### **BaseType**
+The `BaseType` enum specifies the **full range of types** the MAP is capable of storing and manipulating. This includes both structural and scalar types.
 
-#### Purpose
+#### Variants include:
+- `Holon`  
+- `Collection`  
+- `Property`  
+- `Relationship`  
+- `EnumVariant`  
+- `Value(ValueType)`  
+- `ValueArray(ValueType)`
 
-- Used as a **parameter** in `BaseType::Value` and `BaseType::ValueArray`.
-- Indicates **what kind of value** a scalar field expects.
-- Provides a compact, portable definition for schema-based validation.
+> These are used in the description of type to declare the intended storage representation for instances of the described type.
 
----
-
-### 🔹 `BaseValue`
-
-The `BaseValue` enum represents the **concrete values** stored for scalar fields at runtime. It is the in-memory or on-wire representation of actual data associated with `ValueType`s.
-
-Each variant wraps a strongly-typed struct (e.g., `MapString`, `MapBoolean`) that provides validation, display formatting, and serialization support.
-
-#### Variants
-
+### **BaseValue**
+The `BaseValue` enum holds **actual values** of scalar `ValueType`s:
 - `StringValue(MapString)`
 - `IntegerValue(MapInteger)`
 - `BooleanValue(MapBoolean)`
 - `EnumValue(MapEnumValue)`
 
-#### Purpose
-
-- Encapsulates **actual data values** at runtime.
-- Mirrors the structure of `ValueType`.
-- Supports conversion to and from bytes, strings, and other wire formats.
+Each variant wraps a strongly-typed struct, ensuring consistent formatting, serialization, and conversion.
 
 ---
 
-### 🔁 Relationship Between BaseType, ValueType, and BaseValue
+## 🔹 Layer 2: Core Types
 
-| **Layer**      | **Role**                                 | **Example**                                           |
-|----------------|--------------------------------------------|--------------------------------------------------------|
-| `BaseType`     | What kind of entity or value is this?     | `BaseType::Value(ValueType::String)`                  |
-| `ValueType`    | What scalar type is expected (if any)?    | `ValueType::String`                                   |
-| `BaseValue`    | What is the actual value?                 | `BaseValue::StringValue(MapString("Hello"))`          |
+### **Definition**
 
-- `BaseType` determines the **kind of thing** being defined or stored (holon, property, value...).
-- `ValueType` only applies inside `BaseType::Value` and `BaseType::ValueArray`.
-- `BaseValue` is the **runtime representation** of values corresponding to `ValueType`.
+`CoreTypes` build upon `BaseTypes` to define semantically meaningful types used within the **MAP core code**.
+
+### **Characteristics**
+- Always built using a `BaseType` to ensure portability.
+- Represent common, **semantically enriched primitives**, such as names and identifiers.
+- Used to parameterize descriptors, holon types, or system APIs.
+
+### **Examples**
+
+#### 🔍 Example: `PropertyName`
+
+`PropertyName` is a **CoreType** used throughout the MAP to name properties in a holon schema.
+
+- **BaseType**: `Value(ValueType::String)`
+- **ValueType**: `String`
+- **Stored as**: `BaseValue::StringValue(MapString)`
+
+This means:
+- It is a scalar value, validated and constrained as a string.
+- Its underlying value is stored using the `MapString` wrapper.
+- It can have additional constraints (like format or length) defined via a corresponding `DescriptorType`.
+
+> In short: `PropertyName` is a `ValueType::String` type whose values are stored as `BaseValue::StringValue(MapString)`.
+
+### 🔍 Example: `MaxLength`
+
+`MaxLength` is a **CorePropertyType** used to define the maximum allowed length of a string-based value type (e.g., `StringValueType`).
+
+- **BaseType**: `Property`
+- **ValueType**: `Integer`
+- **Stored as**: `BaseValue::IntegerValue(MapInteger)`
+
+This means:
+- It defines a property **on a DescriptorType holon**, not on a user-facing data holon.
+- The value stored is an integer wrapped in `MapInteger`.
+- It is typically used within a `StringDescriptorType` to constrain `MapString` values.
+
+> In short: `MaxLength` is a property whose values are stored as `BaseValue::IntegerValue(MapInteger)` and apply to types that are `ValueType::String`.
 
 ---
 
-### 🔒 Versioning and Compatibility
+### 🔍 Example: `SourceHolonType`
 
-The set of supported `BaseType`, `ValueType`, and `BaseValue` variants is **fixed for any given version** of the MAP.  
+`SourceHolonType` is a **CoreRelationshipType** used in a relationship descriptor to define which holon type is allowed to appear on the **source side** of a relationship.
 
-- Changes to these enums require a **recompile** of the MAP codebase.  
-- Schema evolution involving new value kinds or type variants requires a **migration strategy** for previously stored data.
+- **BaseType**: `Relationship`
+- **Target Type**: `HolonType`
+- **Cardinality**: Typically `exactly one` (but defined per descriptor)
+
+This means:
+- The relationship originates **from** a relationship descriptor and points **to** a specific holon type (i.e., the type of the source holon in an actual relationship instance).
+- It enables the MAP to validate whether a given relationship is well-formed based on its direction and endpoint types.
+- It supports schema introspection: "What types of holons can originate this relationship?"
+
+> In short: `SourceHolonType` is a relationship from a `RelationshipDescriptor` to a `HolonType`, used to define valid sources for that relationship.
+
+### **CoreType Enum**
+CoreTypes are grouped by their function using the `CoreType` enum. Numbers in parentheses indicate the current number of types per group:
+
+- `DanceType` (TBD)  
+- `EnumVariantType` (16)  
+- `HolonType` (24)  
+- `IndexedType` (2)  
+- `PropertyType` (24)  
+- `RelationshipType` (27)  
+- `ValueType` (8)  
 
 ---
 
-### 🔧 Conversion and Display
+## 🔹 Layer 3: Descriptor Types
 
-Each `MapXxx` wrapper type (e.g. `MapString`, `MapInteger`) implements:
+### **Definition**
 
-- `Display` for human-readable formatting.
-- Conversions to/from `BaseValue`.
-- Serialization support for Holochain entries via `#[hdk_entry_helper]`.
+`DescriptorTypes` specify **metadata and constraints** for types defined in Layers 1 and 2. Every `BaseType` has a corresponding `DescriptorType`.
 
-The `BaseValue` enum also provides conversion utilities (e.g., `into_bytes`) to support hashing, transport, and comparison logic.
+### **Characteristics**
+- Describe how to **validate and render** values of a given type.
+- Support properties like:
+  - Minimum/maximum length or value
+  - Formatting or pattern constraints
+  - Human-readable names, descriptions, and labels
+
+### **Examples**
+- `IntegerDescriptorType`: defines `min_value`, `max_value` for integers.
+- `StringDescriptorType`: defines `min_length`, `max_length`, `string_format`.
 
 ---
 
-### Summary
+## 🔹 Layer 4: Core Descriptor Types
 
-- **`BaseType`** describes *what kind of thing* is being defined (e.g., Holon, Property, Value).
-- **`ValueType`** describes *what kind of scalar value* is expected.
-- **`BaseValue`** holds *the actual value* at runtime.
+### **Definition**
 
-This foundational type system provides a uniform basis for schema representation, validation, and transport across the full lifecycle of MAP data structures.
+`CoreDescriptorTypes` are reserved descriptor types that are **required by the MAP core**. They define constraints and metadata for types like `HolonId`, `PropertyName`, and `SemanticVersion`.
+
+### **Characteristics**
+- Not user-extensible.
+- Used internally to ensure system-wide consistency and compatibility.
+- Often reused across multiple CoreTypes.
+
+### **Example**
+```rust
+pub enum CoreStringDescriptorType {
+    #[default]
+    MapStringType,
+    PropertyNameType,
+    RelationshipNameType,
+    SemanticVersionType,
+}
+```
+
+---
+
+## 🔹 Layer 5: Extension Descriptor Types
+
+### **Definition**
+
+`ExtensionDescriptorTypes` allow developers to define **custom, agent-specific types** dynamically — without modifying or recompiling the MAP core.
+
+### **Key Characteristics**
+
+#### ✅ **Agent-Defined**
+- Created and managed by agents to support their own data and application logic.
+- Not part of the MAP core and do not require core approval or versioning.
+
+#### ✅ **Dynamic**
+- Can be added or updated **without recompilation** of MAP code or schema migrations.
+- Live as holons in the MAP just like core descriptors.
+
+#### ✅ **Flexible**
+- Support user-defined:
+  - Metadata
+  - Validation rules
+  - Semantic annotations
+  - Relationships to other types or schemas
+
+#### ❗ **Reserved Name Protection**
+- Agents **cannot reuse** names of any CoreDescriptorType (e.g., `PropertyNameType`) to avoid namespace collisions.
+
+---
+
