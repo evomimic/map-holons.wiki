@@ -1,105 +1,117 @@
-## BaseType, BaseValue, and ValueType: Purpose and Relationships
+## BaseType, ValueType, and BaseValue: Purpose and Relationships
 
-The MAP system defines a core set of foundational, portable types for representing data across client and host environments. These are captured in three key enums:
+The MAP system defines a foundational type system to describe and work with all stored and computed values in a portable and strongly-typed way. This system is captured in three core enums:
 
-- `BaseType`: Describes the abstract type of a property or relationship in a type descriptor.
-- `ValueType`: Describes which kind of scalar value (string, integer, etc.) is expected.
-- `BaseValue`: Represents the actual, concrete value of a field of one of those value types.
+- **`BaseType`**: Defines the **complete range of types** the MAP is capable of storing and manipulating.
+- **`ValueType`**: Describes the kinds of **scalar value types** that are used within `BaseType::Value` or `BaseType::ValueArray`.
+- **`BaseValue`**: Holds **actual runtime values** of scalar types defined by `ValueType`.
 
 ---
 
 ### 🔹 `BaseType`
 
-The `BaseType` enum defines the complete set of type categories supported by the MAP at the structural level. These are used primarily in **type descriptors** to indicate how a property's values or a relationship's targets are represented.
-
-#### Purpose
-- To **standardize type definitions** across Rust, TypeScript, JSON, etc.
-- To **enforce schema constraints** by declaring the expected kind of data.
-- To enable **cross-environment interoperability** for value types and structural elements.
+The `BaseType` enum defines the full set of **core type categories** that the MAP recognizes. These include not only value types (e.g. strings, integers), but also structural types such as holons and relationships. A `BaseType` indicates what kind of **thing** is being represented — whether it's a holon, a relationship, a property, or a value — and is used in **type descriptors** to specify what kinds of values or structures a given type definition supports.
 
 #### Variants
-- `Holon`, `Collection`, `Property`, `Relationship`, `EnumVariant`: Represent structural building blocks of the MAP.
-- `Value(ValueType)`: A scalar value of a known primitive type.
-- `ValueArray(ValueType)`: An array of scalar values of the same `ValueType`.
 
-> Example: A title property might have `BaseType::Value(ValueType::String)`.
+- `Holon`: A generic MAP holon (the foundational container for properties and relationships).
+- `Collection`: A `HolonCollection`, representing many holons of a given type.
+- `Property`: A descriptor that defines a named, typed field on a holon.
+- `Relationship`: A descriptor defining a directed, typed connection between holons.
+- `EnumVariant`: A named variant of a defined enum.
+- `Value(ValueType)`: A scalar value of a specific primitive type (e.g., string, integer).
+- `ValueArray(ValueType)`: An array of scalar values of a given `ValueType`.
+
+#### Purpose
+
+- Describes **every type** that the MAP can represent.
+- Used in **type descriptors** to declare what kind of structure or value is expected.
+- Supports **schema evolution**, **validation**, and **cross-platform compatibility**.
+
+> Example: The `BaseType` of a `title` property might be `Value(String)`.  
+> The `BaseType` of an `authors` relationship might be `Collection`.
 
 ---
 
 ### 🔹 `ValueType`
 
-The `ValueType` enum captures the **specific scalar type** expected for value-bearing fields.
-
-#### Purpose
-- Acts as the **parameter** to `BaseType::Value` and `BaseType::ValueArray`.
-- Maps 1:1 to the **variant constructors of `BaseValue`**.
-- Serves as a compact way to indicate allowed formats in validation or rendering logic.
+The `ValueType` enum refines the `BaseType::Value` and `BaseType::ValueArray` cases by specifying the exact kind of scalar data involved. These correspond directly to the primitive types supported by MAP at runtime.
 
 #### Variants
-- `String`, `Integer`, `Boolean`, `Enum`
 
-> Example: `BaseType::Value(ValueType::Boolean)` means the property is a boolean value.
+- `String`
+- `Integer`
+- `Boolean`
+- `Enum`
+
+#### Purpose
+
+- Used as a **parameter** in `BaseType::Value` and `BaseType::ValueArray`.
+- Indicates **what kind of value** a scalar field expects.
+- Provides a compact, portable definition for schema-based validation.
 
 ---
 
 ### 🔹 `BaseValue`
 
-The `BaseValue` enum stores the **actual, runtime values** for properties with scalar `BaseType`s.
+The `BaseValue` enum represents the **concrete values** stored for scalar fields at runtime. It is the in-memory or on-wire representation of actual data associated with `ValueType`s.
 
-#### Purpose
-- Acts as the **carrier of concrete data** for scalar fields.
-- Mirrors the structure of `ValueType`, with one variant per supported primitive type.
-- Supports conversion, serialization, and formatting across environments.
+Each variant wraps a strongly-typed struct (e.g., `MapString`, `MapBoolean`) that provides validation, display formatting, and serialization support.
 
 #### Variants
+
 - `StringValue(MapString)`
 - `IntegerValue(MapInteger)`
 - `BooleanValue(MapBoolean)`
 - `EnumValue(MapEnumValue)`
 
-Each variant wraps a strongly-typed struct (e.g., `MapString`, `MapInteger`) to support validation and formatting in Rust.
+#### Purpose
+
+- Encapsulates **actual data values** at runtime.
+- Mirrors the structure of `ValueType`.
+- Supports conversion to and from bytes, strings, and other wire formats.
 
 ---
 
 ### 🔁 Relationship Between BaseType, ValueType, and BaseValue
 
-The relationship can be understood as:
+| **Layer**      | **Role**                                 | **Example**                                           |
+|----------------|--------------------------------------------|--------------------------------------------------------|
+| `BaseType`     | What kind of entity or value is this?     | `BaseType::Value(ValueType::String)`                  |
+| `ValueType`    | What scalar type is expected (if any)?    | `ValueType::String`                                   |
+| `BaseValue`    | What is the actual value?                 | `BaseValue::StringValue(MapString("Hello"))`          |
 
-| Layer        | Role                               | Example                                 |
-|--------------|------------------------------------|-----------------------------------------|
-| `BaseType`   | Declares the type in a schema      | `BaseType::Value(ValueType::String)`    |
-| `ValueType`  | Identifies the scalar type         | `ValueType::String`                     |
-| `BaseValue`  | Holds the actual runtime value      | `BaseValue::StringValue(MapString("Hello"))` |
-
-Each `ValueType` has exactly one corresponding `BaseValue` variant and vice versa.
+- `BaseType` determines the **kind of thing** being defined or stored (holon, property, value...).
+- `ValueType` only applies inside `BaseType::Value` and `BaseType::ValueArray`.
+- `BaseValue` is the **runtime representation** of values corresponding to `ValueType`.
 
 ---
 
 ### 🔒 Versioning and Compatibility
 
-The set of `BaseType`, `ValueType`, and `BaseValue` variants is **fixed for any given version** of the MAP.  
+The set of supported `BaseType`, `ValueType`, and `BaseValue` variants is **fixed for any given version** of the MAP.  
 
-- Changes or additions to these types require a **recompilation** of the MAP code.  
-- Modifying these types also necessitates a **migration plan** for evolving persistent data previously stored under earlier versions of the MAP.  
+- Changes to these enums require a **recompile** of the MAP codebase.  
+- Schema evolution involving new value kinds or type variants requires a **migration strategy** for previously stored data.
 
 ---
 
-### 🔧 Conversion Helpers
+### 🔧 Conversion and Display
 
-Each wrapped value type (`MapString`, `MapInteger`, etc.) implements:
+Each `MapXxx` wrapper type (e.g. `MapString`, `MapInteger`) implements:
 
-- `Display` for formatting
-- `into_base_value()` for conversion to `BaseValue`
-- Serialization and deserialization as Holochain entries (via `#[hdk_entry_helper]`)
+- `Display` for human-readable formatting.
+- Conversions to/from `BaseValue`.
+- Serialization support for Holochain entries via `#[hdk_entry_helper]`.
 
-These traits and helpers ensure seamless integration between data definition, storage, and usage.
+The `BaseValue` enum also provides conversion utilities (e.g., `into_bytes`) to support hashing, transport, and comparison logic.
 
 ---
 
 ### Summary
 
-- `BaseType` = *What kind of thing is this?*
-- `ValueType` = *What kind of scalar value does it hold (if any)?*
-- `BaseValue` = *What is the actual value right now?*
+- **`BaseType`** describes *what kind of thing* is being defined (e.g., Holon, Property, Value).
+- **`ValueType`** describes *what kind of scalar value* is expected.
+- **`BaseValue`** holds *the actual value* at runtime.
 
-This separation of concerns supports robust, versioned type descriptors and portable representations of typed data throughout the MAP ecosystem.
+This foundational type system provides a uniform basis for schema representation, validation, and transport across the full lifecycle of MAP data structures.
