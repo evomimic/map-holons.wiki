@@ -3,7 +3,7 @@
 The MAP platform is built around a structured and layered type system that supports self-describing, active holons. Each layer serves a specific purpose and role in the system, from foundational storage types to dynamic, agent-defined extensions.
 
 
-### **Layer 1: BaseTypes (a.k.a. Storage Type)**
+### **Layer 1: BaseTypes and BaseValues (a.k.a. Storage Type)**
 **BaseTypes** are the foundational, portable types in the MAP system.  The BaseType determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). The BaseTypes layer includes both scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). It also includes types defined by the Holochain hdk (e.g., ActionHash, Record). The set of BaseTypes is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
 
 
