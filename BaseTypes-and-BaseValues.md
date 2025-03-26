@@ -191,8 +191,178 @@ A **`PropertyType`** defines a named, typed field that can appear on one or more
 
 > In short: A `PropertyType` defines a named, typed field that can appear on a Holon, and supports validation, lookup, and introspection across MAP-based systems.
 
+### 🔗 `RelationshipType`
 
+A **`RelationshipType`** defines a **uni-directional** connection from one holon type (the source) to a **collection** of target holons. It specifies the relationship's name, ownership semantics, deletion behavior, and whether the relationship is considered definitional to the source holon.
 
+#### 🔹 Role in the Type System
+
+- `RelationshipType` is a **Holon**:
+  - It is an **instance of** the `RelationshipType` HolonType.
+  - It is **`DESCRIBED_BY`** the `RelationshipType` core descriptor type.
+  - It is a **COMPONENT_OF** a `Schema`.
+
+- Each `RelationshipType`:
+  - Has a **`relationship_name`** (as a `RelationshipName`).
+  - Points to a **target collection type** via the `TARGET_COLLECTION_TYPE` relationship.
+  - Is optionally paired with an **inverse relationship** via `HAS_INVERSE`.
+
+#### 🔹 Properties
+
+| Property                | Type           | Description                                                                 |
+|------------------------|----------------|-----------------------------------------------------------------------------|
+| `relationship_name`     | `RelationshipName` | Unique name for this relationship                                          |
+| `source_owns_relationship` | `MapBoolean`     | Whether the source holon "owns" the relationship and manages its lifecycle |
+| `deletion_semantic`     | `DeletionSemantic` | Specifies what happens to relationships when source or target is deleted  |
+| `is_definitional`       | `MapBoolean`     | Whether this relationship is essential to the meaning of the source holon  |
+
+#### 🔹 Relationships
+
+- **`PROPERTY_OF`** → Declares the `HolonType` that can serve as the **source** for this relationship.
+- **`TARGET_COLLECTION_TYPE`** → Points to a `HolonCollectionType` that defines how targets are collected.
+- **`HAS_INVERSE`** → Optionally links to another `RelationshipType` that expresses the inverse relationship.
+
+> In short: A `RelationshipType` defines a named, directed relationship between a source holon and a **collection** of target holons, with fine-grained control over structure, ownership, and semantics.
+
+---
+
+### 📦 `HolonCollectionType`
+
+A **`HolonCollectionType`** defines the structure and constraints of the **target collection** in a `RelationshipType`. It specifies how target holons are grouped, including ordering, cardinality, and duplication rules.
+
+#### 🔹 Role in the Type System
+
+- `HolonCollectionType` is a **Holon**:
+  - It is an **instance of** the `HolonCollectionType` HolonType.
+  - It is **`DESCRIBED_BY`** the `HolonCollectionType` core descriptor type.
+  - It is a **COMPONENT_OF** a `Schema`.
+
+- It serves as the **target of** the `TARGET_COLLECTION_TYPE` relationship from a `RelationshipType`.
+- It is the **source of** the `TARGET_HOLON_TYPE` relationship that defines which type of holon can appear in the collection.
+
+#### 🔹 Properties
+
+| Property              | Type           | Description                                                       |
+|----------------------|----------------|-------------------------------------------------------------------|
+| `collection_type_name` | `MapString`     | Human-readable name for this collection type                      |
+| `is_ordered`           | `MapBoolean`    | Whether the collection preserves ordering                         |
+| `allows_duplicates`    | `MapBoolean`    | Whether duplicate entries of the same target holon are permitted  |
+| `min_cardinality`      | `MapInteger`    | Minimum number of elements required                               |
+| `max_cardinality`      | `MapInteger`    | Maximum number of elements allowed                                |
+
+#### 🔹 Relationships
+
+- **`TARGET_HOLON_TYPE`** → Declares the `HolonType` of the items allowed in this collection.
+
+> In short: A `HolonCollectionType` defines how a relationship organizes its target holons — including ordering, duplication, and cardinality rules.
+
+### 🗑️ `DeletionSemantic` (Core `EnumType`)
+
+`DeletionSemantic` is a **Core EnumType** used by `RelationshipType` to define how target holons are affected when the **source holon** is deleted.
+
+It determines the lifecycle dependency between the source and its related targets, giving developers fine-grained control over data integrity and referential semantics.
+
+#### 🔹 Enum Variants
+
+```rust
+<EnumType>
+DeletionSemantic
+```
+
+- `Allow` — Deleting the source holon has **no effect** on the related target holons.  
+  > Use this when relationships are **non-owning** or purely referential.
+
+- `Block` — Prevents deletion of the source holon **if any target holons** are still related.  
+  > Use this when the relationship must be **manually cleared** before deletion is allowed.
+
+- `Propagate` — If the source holon is deleted, all related target holons are **also deleted**.  
+  > Use this for **owning relationships** where the source holon’s existence is required for the targets.
+
+#### 🔹 Usage
+
+- Used as a **property** on `RelationshipType` (via the `deletion_semantic` field).
+- Typically paired with `source_owns_relationship` to declare intent and ownership.
+- Enum values are stored as `BaseValue::EnumValue(MapEnumValue)`.
+
+> In short: `DeletionSemantic` tells the MAP what to do with related target holons when a source holon is removed — Allow it, Block it, or Propagate the deletion.
+
+---
+
+### 📘 Example: `AUTHORED_BY` Relationship
+
+This example shows how to model a one-directional relationship where a `Book` holon is related to one or more `Person` holons who authored it.
+
+---
+
+#### 🧬 Source HolonType: `BookType`
+
+- **Type Name**: `BookType`
+- **BaseType**: `Holon`
+- **Properties**: `title`, `publication_date`, `isbn`
+- **Relationships**: `AUTHORED_BY`
+
+---
+
+#### 🧑 Target HolonType: `PersonType`
+
+- **Type Name**: `PersonType`
+- **BaseType**: `Holon`
+- **Properties**: `name`, `email`, `biography`
+
+---
+
+#### 📦 HolonCollectionType: `BookAuthorsCollectionType`
+
+This defines how the authors of a book are stored as a collection.
+
+| Property            | Value      |
+|---------------------|------------|
+| `collection_type_name` | `"BookAuthorsCollection"` |
+| `is_ordered`        | `true`     |
+| `allows_duplicates` | `false`    |
+| `min_cardinality`   | `1`        |
+| `max_cardinality`   | `5`        |
+
+- **TARGET_HOLON_TYPE**: `PersonType`
+
+This configuration ensures that:
+- Every book must have **at least one author**.
+- The order of authors is preserved (e.g., for display on a cover).
+- Authors cannot be duplicated in the list.
+
+---
+
+#### 🔗 RelationshipType: `AUTHORED_BY`
+
+Defines the actual relationship from `BookType` to `PersonType`.
+
+| Property                  | Value                  |
+|---------------------------|------------------------|
+| `relationship_name`       | `"AUTHORED_BY"`        |
+| `source_owns_relationship`| `true`                 |
+| `deletion_semantic`       | `Block`                |
+| `is_definitional`         | `true`                 |
+
+- **PROPERTY_OF**: `BookType`
+- **TARGET_COLLECTION_TYPE**: `BookAuthorsCollectionType`
+
+##### Deletion Behavior:
+Since `deletion_semantic = Block`, a `Book` **cannot be deleted** if it still has one or more `AUTHORED_BY` relationships.  
+This enforces a rule that books must be explicitly unlinked from their authors before being removed.
+
+---
+
+### 🔁 Optional Inverse
+
+If needed, we can define a separate `RelationshipType` named `AUTHORED`:
+
+- **Source**: `PersonType`
+- **Target Collection**: `PersonBooksCollectionType` → `BookType`
+- **HAS_INVERSE** links both `AUTHORED_BY` ↔ `AUTHORED`
+
+---
+
+> ✅ This example illustrates how the MAP type system models relationships with clear constraints, reusability, and semantics — including name, structure, cardinality, and deletion behavior.
 ---
 ---
 
