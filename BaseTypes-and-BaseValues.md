@@ -12,7 +12,7 @@ Each definer accepts a **specification struct**, conventionally named `<BaseType
 
 ## 🧾 MAP `TypeHeader`
 
-Every MAP type is represented by a **`TypeHeader` holon** and its associated **base-type-specific details**, stored in a sibling holon (e.g., `PropertyType`, `RelationshipType`, etc.).
+Every MAP type is represented by a **`TypeHeader` holon** and an associated `<BaseTypeName>Type` holon that specifies **base-type-specific** details.
 
 Together, the `TypeHeader` and `<BaseTypeName>Type` holons define the **identity**, **structure**, and **constraints** of a given type.
 
