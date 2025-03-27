@@ -1,6 +1,6 @@
 # 🧠 MAP Type System
 
-The **MAP Type System** is designed to support a living, evolving knowledge ecosystem — one in which all data structures are self-describing, composable, and extensible by agents.
+The **MAP Type System** is designed to support a living, evolving agent-centric ecosystem — one in which all data structures are self-describing, composable, and extensible by agents.
 
 In MAP, **everything is a holon**, including types themselves. Holons are linked by meaningful relationships, own structured values, and participate in shared schemas that define the logic of entire domains. At the core of this system is a **type architecture** that supports:
 
@@ -15,21 +15,23 @@ This page introduces the **MAP Type System** by walking through the foundational
 
 ## 🔧 All Types Are Defined as Holons
 
-Every type in MAP — from a simple string to a complex relationship — is represented by a holon. Each **type holon** consists of:
+In the MAP **every type** — from simple scalar types like strings and booleans to rich structures like relationships and holons — is described by holons.
 
-- A **`TypeHeader`** — shared metadata for all types (e.g., name, label, description)
+Each **_type descriptor_** is composed of:
+
+- A **`TypeHeader` holon** — shared metadata for all types (e.g., name, label, description)
 - A **type-specific holon** — such as `PropertyType`, `HolonType`, `RelationshipType`, etc.
-- Optionally, a **`ValueType`** holon — for scalar types with constraints
-
-These components are linked together and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
+- Optionally, a **`ValueType` holon** — for scalar types with constraints
 
 Together, these elements make up what we informally call a **type descriptor** — the complete specification for a type in MAP.
+
+These components are linked together and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
 
 ---
 
 ## 🧱 Foundation: Base Types and Value Types
 
-All type descriptors are ultimately grounded in a small, portable set of **Base Types** and **Value Types**. These are defined in the MAP’s Rust core and act as the low-level building blocks for everything else.
+All types are ultimately grounded in a small, portable set of **Base Types** and **Value Types**. These are defined in the MAP’s Rust core and act as the low-level building blocks for everything else.
 
 ### `BaseType`
 
