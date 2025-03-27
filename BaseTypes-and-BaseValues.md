@@ -40,9 +40,9 @@ For types that involve scalar values, a third holon may participate in defining 
 
 A complete **type descriptor** for a value-bearing type may involve:
 
-- **`TypeHeader`** — defines the **identity** and **shared metadata** (e.g., name, schema, ownership)
-- **`<BaseTypeName>Type`** — defines **type-specific structure** (e.g., constraints)
-- **`ValueType`** — identifies the type as a scalar value type and connects it to patterns like `VALUE_TYPE_FOR` used in properties
+- **`TypeHeader` Holon** — defines the **identity** and **shared metadata** (e.g., name, schema, ownership)
+- **`<BaseTypeName>Type` Holon** — defines **type-specific structure** (e.g., constraints)
+- **`ValueType` Holon** — identifies the type as a scalar value type and serves as the target for relationships like `VALUE_TYPE_FOR` used in properties
 
 This triad ensures that type definitions are:
 
@@ -50,7 +50,7 @@ This triad ensures that type definitions are:
 - **Compositional** (components can be reused and extended)
 - **Queryable** (all aspects live as holons with relationships)
 
----
+
 ---
 
 # PRIOR VERSION
