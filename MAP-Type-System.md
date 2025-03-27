@@ -1,39 +1,42 @@
 # 🧠 MAP Type System
 
-The MAP platform is built around a structured and layered type system that supports self-describing, active holons. The **Type System** provides a consistent and extensible foundation for defining, validating, and interrelating all data structures within the MAP. It is implemented as a combination of:
+The **MAP Type System** is designed to support a living, evolving knowledge ecosystem — one in which all data structures are self-describing, composable, and extensible by agents.
 
-- **Type holons**: Represented and stored as structured holons, grouped into Schemas, owned by specific HolonSpaces, linked via semantic relationships, and fully introspectable at runtime.
-- **Rust data types**: Compile-time representations (enums, structs, traits) that mirror and enforce the semantic structure of the type holons in executable code.
+In MAP, **everything is a holon**, including types themselves. Holons are linked by meaningful relationships, own structured values, and participate in shared schemas that define the logic of entire domains. At the core of this system is a **type architecture** that supports:
 
-This page documents both the **holonic architecture** and the **Rust type system**, and shows how they work together to power schema definition, validation, and extension.
+- ✅ Clear, consistent structure
+- ✅ Runtime introspection and validation
+- ✅ Agent-driven extension
+- ✅ Shared semantics without central control
 
----
-
-## 📚 Structure of the Type System
-
-The type system is organized into four major layers:
-
-1. **Foundation: BaseTypes and ValueTypes**  
-   → Primitive, portable types that underlie all other types in the system
-2. **MAP Extensibility – Defining New Types**  
-   → How agents and core functions define new structured types based on `BaseType`  
-3. **MAP Core Types**  
-   → System-defined types used by the MAP internally (e.g. `HolonType`, `RelationshipType`, `PropertyType`)  
-4. **Extension Types**  
-   → Agent-defined types layered on top of core structures, supporting user-specific schemas and applications
+This page introduces the **MAP Type System** by walking through the foundational concepts, built-in types, and extension mechanisms that power it.
 
 ---
 
-## 🧱 1. Foundation: BaseTypes and ValueTypes
+## 🔧 All Types Are Defined as Holons
 
-The MAP type system begins with a small set of **primitive types** defined in Rust and used pervasively throughout MAP schemas.
+Every type in MAP — from a simple string to a complex relationship — is represented by a holon. Each **type holon** consists of:
+
+- A **`TypeHeader`** — shared metadata for all types (e.g., name, label, description)
+- A **type-specific holon** — such as `PropertyType`, `HolonType`, `RelationshipType`, etc.
+- Optionally, a **`ValueType`** holon — for scalar types with constraints
+
+These components are linked together and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
+
+Together, these elements make up what we informally call a **type descriptor** — the complete specification for a type in MAP.
+
+---
+
+## 🧱 Foundation: Base Types and Value Types
+
+All type descriptors are ultimately grounded in a small, portable set of **Base Types** and **Value Types**. These are defined in the MAP’s Rust core and act as the low-level building blocks for everything else.
 
 ### `BaseType`
 
-The `BaseType` enum defines the **universal kinds of data** the MAP can represent, including both scalar values and structural types like holons and relationships.
+The `BaseType` enum defines the broad category a type belongs to:
 
 ```rust
-pub enum BaseType {
+enum BaseType {
   Holon,
   Collection,
   Property,
@@ -44,80 +47,114 @@ pub enum BaseType {
 }
 ```
 
-### `ValueType`
+This allows the MAP to reason generically about types, e.g., “this field holds an integer value” or “this link points to a collection of holons.”
 
-`ValueType` specifies the scalar value kinds supported by the MAP. These are always wrapped in a `BaseType::Value(...)` or `BaseType::ValueArray(...)`.
+### `ValueType` and `BaseValue`
 
-```rust
-pub enum ValueType {
-  Boolean,
-  Enum,
-  Integer,
-  String,
-}
-```
+- `ValueType` defines the **kind** of a scalar value: `String`, `Integer`, `Boolean`, or `Enum`
+- `BaseValue` holds **actual instances** of those values, wrapped in types like `MapString`, `MapInteger`, etc.
 
-### `BaseValue`
-
-Represents actual runtime values of these scalar types, using strongly typed wrappers like `MapString`, `MapInteger`, etc.
+These types are designed to be:
+- Portable across platforms (e.g., serialized to JSON)
+- Easy to validate and format
+- Extensible through agent-defined constraints (see below)
 
 ---
 
-## 🧩 2. MAP Extensibility — Defining New Types
+## 🧩 Defining New Types
 
-Each `BaseType` (except `ValueType`) has a corresponding definer function (`define_<BaseTypeName>_type`) and input struct (`<BaseTypeName>Spec`) used to create new types.
+MAP provides a consistent mechanism for defining new types, both in system code and at runtime.
 
-👉 See [MAP Extensibility — Defining New Types](#) for details and examples.
+Every `BaseType` (except `ValueType`) has a corresponding **definer function**, such as:
+
+- `define_property_type`
+- `define_relationship_type`
+- `define_enum_type`
+- `define_holon_type`
+
+Each definer accepts a corresponding **`<BaseTypeName>Spec`** struct containing the fields needed to define that type — like its name, required properties, relationships, or cardinality.
+
+Each definer creates:
+- A new `TypeHeader` holon
+- A `<BaseTypeName>Type` holon (e.g., `PropertyType`, `RelationshipType`)
+- Optionally, a linked `ValueType` holon
+
+This pattern applies to both **core MAP types** and **user-defined extensions**.
 
 ---
 
-## 🔧 3. MAP Core Types
+## 🧬 Core Types in MAP
 
-MAP includes a fixed set of **Core Types** that define its own semantics and internal behaviors. These include:
+MAP comes with a small set of **core types** baked into the system. These are the building blocks for modeling schemas and behaviors. Examples include:
 
-- `HolonType`
-- `PropertyType`
-- `RelationshipType`
-- `ValueType`
-- `SchemaType`
-- `HolonSpaceType`
-- `DanceType`
-- `EnumVariantType`
+- `HolonType` — defines the structure and semantics of a class of holons (e.g., `BookType`, `PersonType`)
+- `PropertyType` — defines named fields on holons
+- `RelationshipType` — defines uni-directional links between holons
+- `HolonCollectionType` — defines structure of relationship targets
+- `SchemaType` — a container for related types
+- `HolonSpaceType` — defines boundaries of ownership and federation
+- `DanceType` — defines actions holons can perform
 
 Each core type is:
-- Represented as a holon
-- Described by a `TypeHeader`
-- Stored in the system schema
-- Referenced by descriptors, constraints, and relationships
-
-👉 See [MAP Core Types](#) for descriptions and examples of each.
+- A holon
+- Defined with a TypeHeader + TypeDetails
+- Stored in a core Schema
+- Usable by agent-defined extensions
 
 ---
 
-## 🧬 4. Extension Types
+## 🌱 Extension Types: Agent-Defined and Runtime-Created
 
-Agents may define their own types that extend the MAP. These are called **Extension Types**, and include:
+The MAP Type System is built for **extensibility**. Agents can define new types without recompiling the MAP core, and these types behave exactly like core types:
 
-- User-defined `HolonType`s like `BookType`, `PersonType`, `OrganizationType`
-- Custom `PropertyType`s (e.g. `impact_score`, `slogan`)
-- New `EnumValueType`s and `ValueType` definitions
+- A new `BookType` holon might use `PropertyType`s like `title`, `published_date`, and `summary`
+- A `PersonType` could be linked via a `RelationshipType` like `AUTHORED_BY` or `MEMBER_OF`
+- A custom `EnumValueType` might define options for `status` or `affiliation`
 
-Each Extension Type:
-- Follows the same pattern as Core Types (TypeHeader + `<BaseTypeName>Type`)
-- Is stored in the agent's `Schema` holon
-- Is owned by a `HolonSpace`
-- May reuse or reference types from other schemas
-
-👉 See [Extension Type Examples](#) to understand how agents build their own ontologies within the MAP.
+Agent-defined types:
+- Use the same definer pattern (`<BaseTypeName>Spec`)
+- Are stored in Schemas owned by that agent’s HolonSpace
+- May reference types from other Schemas (via `REFERENCE` links)
+- Are fully introspectable, validatable, and composable
 
 ---
 
-> ✅ The MAP Type System ensures that all types are:
-> - Fully introspectable as data
-> - Strictly validated via structured definitions
-> - Extensible without modifying MAP core code
-> - Interoperable across agents, schemas, and contexts
+## 🔄 How It All Connects
 
+Each MAP type is made up of three core elements:
+
+| Component      | Role                                 |
+|----------------|--------------------------------------|
+| `TypeHeader`   | Shared metadata and schema links     |
+| `<BaseTypeName>Type` | Type-specific constraints and fields |
+| `ValueType` (optional) | Scalar validation and formatting rules |
+
+These holons are connected via:
+
+- `HAS_ASPECT` → links from the type to each of its components
+- `VALUE_TYPE_FOR` → links from `ValueType` to `PropertyType`
+- `PROPERTY_OF`, `SOURCE_FOR`, etc. → define how types relate to one another
+
+---
+
+## 🧭 Summary
+
+The MAP Type System:
+
+- 📦 Is built from holons that represent types and relationships
+- 🧱 Begins with a portable set of base types and values
+- 🔧 Defines new types through consistent `define_<type>` functions
+- 🧠 Expresses all types through self-describing holons
+- 🌱 Allows any agent to define, share, and evolve their own schemas
+- 🔗 Makes all aspects of type definition introspectable and queryable
+
+In MAP, types are **not just code** — they are **living data structures**, versioned and governed like any other shared knowledge.
+
+---
+
+
+
+====================== PRIOR CONTENT =====================================
 
 ### **Layer 1: BaseTypes and BaseValues (a.k.a. Storage Type)**
 **BaseTypes** are the foundational, portable types in the MAP system.  The BaseType determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). The BaseTypes layer includes both scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). It also includes types defined by the Holochain hdk (e.g., ActionHash, Record). The set of BaseTypes is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
