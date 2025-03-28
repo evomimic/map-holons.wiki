@@ -35,5 +35,6 @@
 
 * [A New MAP Overview](https://github.com/evomimic/map-holons/wiki/A-New-MAP-Overview)
   * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
+  * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
 
 
