@@ -77,6 +77,11 @@ MAP is for anyone building or participating in **regenerative systems** — syst
 
 ---
 
+## Want to Go Deeper?
+
+  * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
+  * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
+
 ## 🌐 How Do I Engage?
 
 - **Join the Commons**: Set up your Cell and start expressing your Life Code  
