@@ -1,6 +1,8 @@
 # PromiseWeave
 
-Here’s a proposed data model for PromiseWeave holons in the MAP, designed to:
+## AI Generated this Proposal -- it needs to be reviewed and refined
+
+Here’s a data model proposed by ChatGPT for PromiseWeave holons in the MAP, designed to:
 	•	Reflect its living, dynamic structure
 	•	Support composability with Promises, Agreements, Cells, and Dances
 	•	Enable governance, flow mapping, and visualization
