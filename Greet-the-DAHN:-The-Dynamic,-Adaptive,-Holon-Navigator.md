@@ -71,7 +71,7 @@ DAHN’s visual layer is radically adaptable. Each Cell may:
 
 - Choose from a commons of **visualizers** created by other Cells  
 - Remix or fork visualizers to better represent their own ways of seeing  
-- Configure gestures, animations, colors, sounds, textures, and temporal rhythms
+- Configure themes, gestures, animations, colors, sounds, textures, and temporal rhythms
 
 These aesthetic choices are more than personal style — they are **memetic votes**.  
 The collective design choices of all DAHNs subtly shape:
