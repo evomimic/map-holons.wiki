@@ -79,6 +79,7 @@ MAP is for anyone building or participating in **regenerative systems** — syst
 
 ## Want to Go Deeper?
 
+  * [Collective Cell Governance Scaffolds](https://github.com/evomimic/map-holons/wiki/Collective-Cell-Governance-Scaffolds)    
   * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
   * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
   * [Promise Weaves in the MAP (Agreements)](https://github.com/evomimic/map-holons/wiki/Promise-Weaves-in-the-MAP--(Agreements))
