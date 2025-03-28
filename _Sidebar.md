@@ -38,6 +38,7 @@
   * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
   * [Collaboration at Scale -- The Emergence of Promise Weaves](https://github.com/evomimic/map-holons/wiki/Collaboration-at-Scale-%E2%80%90%E2%80%90-The-Emergence-of-Promise-Weaves)
   * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
+  * [Greet the DAHN: Dynamic, Adaptive, Holon Navigator](https://github.com/evomimic/map-holons/wiki/Greet-the-DAHN:-The-Dynamic,-Adaptive,-Holon-Navigator)
   * [Promise Weaves in the MAP (Agreements)](https://github.com/evomimic/map-holons/wiki/Promise-Weaves-in-the-MAP--(Agreements))
 
 
