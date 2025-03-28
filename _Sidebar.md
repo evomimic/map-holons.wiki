@@ -40,5 +40,6 @@
   * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
   * [Greet the DAHN: Dynamic, Adaptive, Holon Navigator](https://github.com/evomimic/map-holons/wiki/Greet-the-DAHN:-The-Dynamic,-Adaptive,-Holon-Navigator)
   * [Promise Weaves in the MAP (Agreements)](https://github.com/evomimic/map-holons/wiki/Promise-Weaves-in-the-MAP--(Agreements))
+  * [MAP Uniform API -- Dances as the Universal Interface](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API:-Dances-as-the-Universal-Interface)
 
 
