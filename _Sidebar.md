@@ -33,4 +33,6 @@
 
 * [MAP Holons Test Strategy](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Test-Strategy)
 
+  * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
+
 
