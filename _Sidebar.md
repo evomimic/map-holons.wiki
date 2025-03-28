@@ -34,7 +34,10 @@
 * [MAP Holons Test Strategy](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Test-Strategy)
 
 * [A New MAP Overview](https://github.com/evomimic/map-holons/wiki/A-New-MAP-Overview)
+  * [Collective Cell Governance Scaffolds](https://github.com/evomimic/map-holons/wiki/Collective-Cell-Governance-Scaffolds) 
+  * [The Emergence of Promise Weaves](https://github.com/evomimic/map-holons/wiki/The-Emergence-of-Promise-Weaves)
   * [MAP Promises](https://github.com/evomimic/map-holons/wiki/MAP-Promises)
   * [Vital Capital Flows in the MAP](https://github.com/evomimic/map-holons/wiki/Vital-Capital-Flows-in-the-MAP)
+  * [Promise Weaves in the MAP (Agreements)](https://github.com/evomimic/map-holons/wiki/Promise-Weaves-in-the-MAP--(Agreements))
 
 
