@@ -68,3 +68,84 @@ Every **Promise** in MAP includes one or more **Vital Capital Flows**, specifyin
     "impact": "Strengthened mutual trust within community"
   }
 ]
+```
+
+## 🔄 Patterns of Flow
+
+MAP supports several **flow archetypes**, encoded in Promise Types:
+
+| **Pattern**             | **Description**                                                               |
+|-------------------------|--------------------------------------------------------------------------------|
+| **Gift Flow**           | Unconditional giving (e.g. "I will share this resource freely.")              |
+| **Reciprocal Flow**     | Mutual exchange based on parity or complementarity                            |
+| **Mutualism**           | Coordinated flows for shared benefit (e.g. co-creation of a shared resource)  |
+| **Stewardship Flow**    | One party promises to care for or maintain value on behalf of others          |
+| **Commons Contribution**| Value flows into a collectively accessible pool                               |
+| **Conditional Flow**    | Value flows only if certain criteria are met (e.g. trust, role, proposal outcome) |
+
+These patterns shape how Vital Capital is **activated**, **trusted**, and **restored** over time.
+
+---
+
+## 📊 Flow Tracking and Impact
+
+Vital Capital Flows can be:
+
+- **Observed** by peers or stewards  
+- **Tracked** using DAHN modules (e.g. the Capital Compass)  
+- **Summarized** in Weaves or Collective Cell dashboards  
+- **Visualized** with timelines, Sankey diagrams, or graph overlays  
+
+### Impact Awareness
+
+Each flow may optionally include:
+
+- **Intended Impact**: the goal or purpose of the flow  
+- **Observed Impact**: narrative or quantitative feedback  
+- **Replenishment Policy**: how the capital will be renewed (if applicable)  
+
+This allows **capital-aware decision-making**, such as:
+
+- Pausing new Promises if a capital type is overdrawn  
+- Rebalancing within a Collective Cell  
+- Inviting support or restoration from allied Cells  
+
+---
+
+## 🔎 Open Threads for Vital Capital Design
+
+### 1. **Quantification & Subjectivity**  
+How do we model subjective capital (e.g. trust, care, presence) without oversimplifying or abstracting away its richness?
+
+### 2. **Capital Health & Balance**  
+What tools or visualizations help a Cell or Collective Cell know:
+- What’s flowing in/out?
+- What’s depleted or thriving?
+- What needs replenishment?
+
+### 3. **Emergent Capital Types**  
+How can communities define their own capital ontologies (e.g. Ritual Capital, Ancestral Capital) and make them interoperable?
+
+### 4. **Reputation and Feedback**  
+How do we track fulfillment and impact of capital flows without coercion or surveillance?
+
+### 5. **Collective Flow Governance**  
+What scaffolds and protocols allow Collective Cells to:
+- Define policies for commons contributions  
+- Steward pooled capital responsibly  
+- Encourage reciprocal, regenerative flows?  
+
+---
+
+## 💡 Why Vital Capital?
+
+By modeling value as flow — not as static assets — the MAP supports:
+
+- Regenerative economics  
+- Transparent coordination  
+- Adaptive governance  
+- Distributed decision-making  
+- Systemic trust and resilience  
+
+> MAP doesn't just move information or money.  
+> It flows *what matters* — care, knowledge, trust, story, time, and presence.
