@@ -42,4 +42,6 @@
   * [Promise Weaves in the MAP (Agreements)](https://github.com/evomimic/map-holons/wiki/Promise-Weaves-in-the-MAP--(Agreements))
   * [MAP Uniform API -- Dances as the Universal Interface](https://github.com/evomimic/map-holons/wiki/MAP-Uniform-API:-Dances-as-the-Universal-Interface)
 
+  * [MAP for Ethical AI]()
+
 
