@@ -1,4 +1,4 @@
-# 🕸️ Promise Weaves in the MAP  
+# 🕸️ MAP Agreements   
 ### Interdependent networks of Promises that give rise to collective intelligence
 
 ---
