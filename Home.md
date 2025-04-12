@@ -1,6 +1,8 @@
 ## MAP Holons Home
 
-This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptors_ and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN),**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_. 
+This document specifies the design for the _**MAP Holons**_ component of the MAP. _**MAP Holons**_, in concert with _MAP Descriptors_ and the MAP's _**Dynamic, Adaptive Holon Navigator (DAHN),**_ comprise the foundational (L0) layer of the _Memetic Activation Platform (MAP)_.
+
+These pages focus on the design of the MAP from an MAP implementors perspective. If you want to better understand what the MAP is for and how it can be used, refer to these [MAP Narratives](https://evomimic.github.io//map-narratives/).
 
 ### MAP Prototype Architecture
 
