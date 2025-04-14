@@ -24,7 +24,7 @@ This document presents a structured overview of the MAP Type System, including i
 
 At the foundation of the MAP Type System is a **portable set of primitive types** used to store and validate scalar values across platforms like Rust, TypeScript, and JSON.
 
-### ✅ BaseTypes
+### ✅ Base Types
 
 MAP defines several fundamental, platform-independent types, such as:
 
