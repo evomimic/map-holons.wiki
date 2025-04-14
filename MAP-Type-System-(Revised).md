@@ -12,7 +12,7 @@ This document presents a structured overview of the MAP Type System, including i
 
 | Layer | Purpose                     | Key Concepts                                 |
 |-------|-----------------------------|----------------------------------------------|
-| 1     | Primitive value representation | BaseType, BaseValue, MapString, MapBytes     |
+| 1     | Primitive value representation | BaseValue, MapString, MapBytes     |
 | 2     | Type definition & schema logic | TypeHeader, TypeKind, TypeDescriptor         |
 | 3     | Schema composition           | HolonType, PropertyType, RelationshipType    |
 | 4     | Core system descriptors      | CoreDescriptorTypes                          |
@@ -20,7 +20,7 @@ This document presents a structured overview of the MAP Type System, including i
 
 ---
 
-## 🔹 Layer 1: BaseTypes and BaseValues (Storage Types)
+## 🔹 Layer 1: Base Types and BaseValues (Storage Types)
 
 At the foundation of the MAP Type System is a **portable set of primitive types** used to store and validate scalar values across platforms like Rust, TypeScript, and JSON.
 
@@ -96,7 +96,9 @@ Each `TypeKind` corresponds to a schema-specific type holon (like `PropertyType`
 
 ### ✅ ValueType
 
-A `ValueType` is a holon that wraps a primitive `BaseType` (like `MapString`) and adds semantic constraints:
+A `ValueType` is a holon that defines semantic and validation rules for values of a specific kind of Base Type (such as String, Integer, Boolean, Enum, or Bytes).
+
+It does not wrap a concrete Rust type like MapString, but instead describes constraints — such as minimum and maximum length, regex patterns, numeric ranges, or formatting hints — for values of that type.
 
 - Min/max values
 - Regex patterns
@@ -104,6 +106,15 @@ A `ValueType` is a holon that wraps a primitive `BaseType` (like `MapString`) an
 - Enum options
 
 These are used in conjunction with `PropertyType` to enforce and communicate rules about scalar fields.
+
+If we had a `ValueType` for short titles, it might conceptually say:
+	Base Type: String
+	Constraints:
+	* min_length: 5
+        * max_length: 100
+        * pattern: ^[A-Za-z0-9 ,.!?]+$
+
+That ValueType can be reused across multiple PropertyTypes, each of which may apply it to a different field like title, name, or label.
 
 ---
 
