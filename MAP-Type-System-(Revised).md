@@ -1,32 +1,43 @@
 # MAP Type System
 
-The **Memetic Activation Platform (MAP)** Type System enables a **living, evolving, agent-centric ecosystem** — where all data structures are **self-describing**, **introspectable**, and **extensible** at runtime.
+The **Memetic Activation Platform (MAP)** Type System enables a living, evolving, agent-centric ecosystem — one in which all data structures are **self-describing**, **introspectable**, and **extensible** at runtime.
 
-It supports shared semantics and safe evolution of schemas without requiring a central authority or core recompilation.
-
-This document presents a structured overview of the MAP Type System, including its layers, core components, and extension mechanisms.
+MAP treats types not as static code structures, but as **living knowledge artifacts**. All types — including schema elements, constraints, and core system dependencies — are represented using **type descriptors**: structured, linkable, versioned data objects that exist within the same holonic graph as everything else.
 
 ---
 
-## 🧭 Overview: Layered Architecture
+# 🧭 Descriptor Roles: One Concept, Many Uses
+
+A **type descriptor** is a versatile structure with multiple roles. Depending on context, a descriptor may be viewed:
+
+- **In its role as a holon** — It is a persistent, versioned, queryable data object.
+- **In its role as a type** — It defines structural or semantic constraints on data.
+- **In its role as a schema node** — It participates in a graph of interrelated descriptors.
+- **In its role as a validator** — It governs runtime data integrity.
+- **In its role as a visualization hint** — It guides the UI in how to render and configure inputs.
+- **In its role as a system dependency** — It is a required element used by core MAP logic.
+
+---
+
+## 🔄 Layered Overview of the MAP Type System
 
 | Layer | Purpose                     | Key Concepts                                 |
 |-------|-----------------------------|----------------------------------------------|
-| 1     | Primitive value representation | BaseValue, MapString, MapBytes     |
-| 2     | Type definition & schema logic | TypeHeader, TypeKind, TypeDescriptor         |
-| 3     | Schema composition           | HolonType, PropertyType, RelationshipType    |
-| 4     | Core system descriptors      | CoreDescriptorTypes                          |
-| 5     | Agent-defined extensions     | ExtensionDescriptorTypes                     |
+| 1     | Primitive value representation | Base Type, BaseValue, MapString, MapBytes     |
+| 2     | Type definition & schema logic | Type Descriptor, TypeHeader, ValueType        |
+| 3     | Schema composition           | HolonType, PropertyType, RelationshipType     |
+| 4     | Core descriptors             | Core Types (system-critical descriptors)      |
+| 5     | Agent-defined extensions     | ExtensionDescriptorTypes                      |
 
 ---
 
-## 🔹 Layer 1: Base Types and BaseValues (Storage Types)
+## 🔹 Layer 1: Base Types and Base Values
 
-At the foundation of the MAP Type System is a **portable set of primitive types** used to store and validate scalar values across platforms like Rust, TypeScript, and JSON.
+At the foundation of the MAP Type System is a portable set of **Base Types** — simple, primitive value kinds shared across all environments.
 
 ### ✅ Base Types
 
-MAP defines several fundamental, platform-independent types, such as:
+Defined as lightweight wrappers in Rust:
 
 - `MapString(pub String)`
 - `MapBoolean(pub bool)`
@@ -34,11 +45,11 @@ MAP defines several fundamental, platform-independent types, such as:
 - `MapEnumValue(pub String)`
 - `MapBytes(pub Vec<u8>)`
 
-These types are individually bound to each host language but preserve consistent behavior and validation.
+These types are stable and versioned within the MAP core. Any change requires coordination with persistent data.
 
-### ✅ BaseValue
+### ✅ Base Values
 
-To represent actual values, MAP uses a runtime enum:
+MAP represents actual values using the `BaseValue` enum:
 
     pub enum BaseValue {
         StringValue(MapString),
@@ -48,24 +59,22 @@ To represent actual values, MAP uses a runtime enum:
         BytesValue(MapBytes),
     }
 
-This enum allows holons to carry strongly typed property values in a portable, serializable form.
-
-### ✅ Usage in Holons
+Used in holon property maps:
 
     pub type PropertyValue = BaseValue;
     pub type PropertyMap = BTreeMap<PropertyName, Option<PropertyValue>>;
 
-> `Option<PropertyValue>` allows for nullable fields in holon data.
-
 ---
 
-## 🔹 Layer 2: Type Descriptors and TypeKinds
+## 🔹 Layer 2: Type Descriptors and Type Kinds
 
-MAP defines all types — including its own schema — as **holons**. This makes the system self-hosting and introspectable.
+All schema elements in MAP are modeled using **type descriptors**, each composed of:
+
+- A `TypeHeader` (metadata, kind, schema)
+- A type-specific detail holon (e.g., `PropertyType`, `RelationshipType`)
+- An optional `ValueType` holon
 
 ### ✅ TypeHeader
-
-Each type begins with a shared metadata record:
 
     pub struct TypeHeader {
         id: GlobalId,
@@ -77,7 +86,7 @@ Each type begins with a shared metadata record:
 
 ### ✅ TypeKind
 
-TypeKind is an enum used in TypeHeader to specify the kind of type being described.
+Used in `TypeHeader` to classify the descriptor:
 
     pub enum TypeKind {
         Holon,
@@ -92,136 +101,144 @@ TypeKind is an enum used in TypeHeader to specify the kind of type being describ
         HolonSpace,
     }
 
-Each `TypeKind` corresponds to a schema-specific type holon (like `PropertyType`, `ValueType`, etc.).
+### ✅ Value Type Descriptor
 
-### ✅ ValueType
+A **value type descriptor** defines constraints on scalar values of a given Base Type. It includes:
 
-A `ValueType` is a holon that defines semantic and validation rules for values of a specific kind of Base Type (such as String, Integer, Boolean, Enum, or Bytes).
+- `base_kind`: a `BaseTypeKind` enum identifying String, Integer, etc.
+- Constraint fields like `min_length`, `max_value`, `pattern`, etc.
 
-It does not wrap a concrete Rust type like MapString, but instead describes constraints — such as minimum and maximum length, regex patterns, numeric ranges, or formatting hints — for values of that type.
+    pub enum BaseTypeKind {
+        String,
+        Integer,
+        Boolean,
+        Enum,
+        Bytes,
+    }
 
-- Min/max values
-- Regex patterns
-- Display formatting
-- Enum options
+Example: a descriptor for short titles might include:
 
-These are used in conjunction with `PropertyType` to enforce and communicate rules about scalar fields.
+- `base_kind: String`
+- `min_length: 5`
+- `max_length: 100`
+- `pattern: ^[A-Za-z0-9 ,.!?]+$`
 
-If we had a `ValueType` for short titles, it might conceptually say:
-	Base Type: String
-	Constraints:
-	* min_length: 5
-        * max_length: 100
-        * pattern: ^[A-Za-z0-9 ,.!?]+$
-
-That ValueType can be reused across multiple PropertyTypes, each of which may apply it to a different field like title, name, or label.
+This descriptor, in its role as a visualization hint, could inform the UI to use a single-line text input with validation.
 
 ---
 
 ## 🔹 Layer 3: Schema Composition with Core Types
 
-The MAP schema is built as a graph of interrelated type holons, all defined and stored using the same model.
+MAP builds up schemas by composing type descriptors into a graph. These descriptors are connected by named relationships.
 
-### ✅ Common Type Holons
+### ✅ Common Schema Types
 
-| TypeKind        | Description                                      |
-|------------------|--------------------------------------------------|
-| `HolonType`      | Defines a reusable data structure                |
-| `PropertyType`   | Declares a named, typed field on a holon        |
-| `RelationshipType` | Describes uni-directional links between holons |
-| `EnumVariantType` | Enumerates allowed symbolic values              |
-| `ValueType`      | Adds constraints to scalar BaseTypes            |
-| `SchemaType`     | Groups and versions related types                |
-| `HolonSpaceType` | Describes agent domains and trust boundaries     |
-| `DanceType`      | Declares valid actions or state transitions      |
+| Type Kind         | Description                                      |
+|-------------------|--------------------------------------------------|
+| `HolonType`       | Defines a reusable data structure                |
+| `PropertyType`    | Declares a named, typed field on a holon        |
+| `RelationshipType`| Describes uni-directional links between holons   |
+| `EnumVariantType` | Enumerates symbolic values                       |
+| `HolonCollectionType` | Declares the structure of multi-target relationships |
+| `SchemaType`      | Groups and versions related descriptors          |
+| `DanceType`       | Defines valid actions or state transitions       |
+| `HolonSpaceType`  | Declares a boundary of ownership and federation  |
 
-### ✅ TypeDescriptor
+### ✅ Descriptor Graph
 
-Each MAP type is described by a bundle of holons:
+Relationships between descriptors include:
 
-- `TypeHeader`: metadata and TypeKind
-- `TypeDetail`: a specific type holon (e.g., `PropertyType`)
-- `ValueType`: (optional) rules for scalar types
-
-These holons are linked via:
-
-- `HAS_ASPECT` → From `TypeHeader` to its components
-- `VALUE_TYPE_FOR` → From `PropertyType` to `ValueType`
-- `PROPERTY_OF`, `SOURCE_FOR`, etc. → Define structural relationships
+- `HAS_ASPECT` — connects `TypeHeader` to its detail holons
+- `PROPERTY_OF`, `SOURCE_FOR`, etc. — define structural relationships
+- `VALUE_TYPE_FOR` — connects `PropertyType` to a value type descriptor
 
 ---
 
-## 🔹 Layer 4: CoreDescriptorTypes
+## 🔹 Layer 4: Core Types (MAP System Dependencies)
 
-Some types are **built into the MAP core** and cannot be redefined by agents.
+**Core types** are a special class of type descriptors required by the MAP system itself. They are **not special in structure**, but they are **used directly by the core codebase**.
 
-### ✅ Example: Core String Descriptor Types
+For example:
 
-    pub enum CoreStringDescriptorType {
-        MapStringType,
-        PropertyNameType,
-        RelationshipNameType,
-        SemanticVersionType,
+- The `with_properties(...)` method takes a `PropertyMap` keyed by known `PropertyName`s.
+- The `add_related_holon(...)` function references known `RelationshipName`s.
+- The relationship from a holon to its type must be named `DESCRIBED_BY`.
+
+### ✅ Enum-Driven Registry
+
+Rather than using hardcoded strings, MAP uses **shared enums** like:
+
+    pub enum CoreRelationship {
+        DescribedBy,
+        HasAspect,
+        ValueTypeFor,
+        ...
     }
 
-These core descriptors are used internally by system logic and schema validation routines.
+These enums:
+
+- Are shared across the schema loader and runtime logic
+- Can derive names, labels, and descriptions using conventions
+- Ensure compile-time safety and centralized control
+
+### ✅ Core Schema Loader
+
+A separate Holochain zone (HAP) is responsible for defining core types at runtime. It:
+
+- Leverages standard definer functions (e.g. `define_relationship_type`)
+- Uses the shared enums to derive type names, labels, and documentation
+- Populates the schema with descriptors required by MAP logic
+
+This loader is optional and can be included only in spaces that need to initialize core types.
 
 ---
 
-## 🔹 Layer 5: ExtensionDescriptorTypes (Agent-Defined Types)
+## 🔹 Layer 5: Extension Descriptor Types (Agent-Defined)
 
-MAP empowers agents to define their own types at runtime, without recompiling the core.
+Agents can define their own types at runtime using the same pattern as core types.
 
-### ✅ Agent-Defined Types
+### ✅ Examples
 
-Examples:
+- A `BookType` with properties like `title`, `summary`, and `publication_date`
+- A `ValueType` descriptor for ISO-8601 strings or localized currency values
+- A `RelationshipType` linking `PersonType` and `BookType` via `AUTHORED_BY`
 
-- A `BookType` holon that uses `PropertyType`s like `title`, `summary`, and `publication_date`
-- A `PersonType` holon linked via `RelationshipType`s like `AUTHORED_BY`
-- A `ValueType` for an ISO-8601 timestamp string with formatting hints
+### ✅ Characteristics
 
-### ✅ Extension Characteristics
+- Use the same `define_<type>` functions and spec structs
+- Are stored in agent-owned schemas
+- May link to core types or types from other schemas
+- Are versioned, composable, and introspectable
 
-- Use the same definer pattern (`define_<type>_type`)
-- Stored in schemas controlled by the agent’s `HolonSpace`
-- May reference types from other schemas (`REFERENCE` links)
-- Are fully composable and introspectable
-
-> ⚠️ Agents cannot redefine or shadow core descriptor types.
+> Agents must not redefine core types or reuse reserved names.
 
 ---
 
-## 🔄 Type Definer Pattern
+## 🔧 Definer Pattern
 
-Every type is created using a consistent definer function:
+Each type descriptor is created using a consistent definer function:
 
-| TypeKind Variant     | Definer Function               |
-|----------------------|--------------------------------|
-| `Property`           | `define_property_type`         |
-| `Relationship`       | `define_relationship_type`     |
-| `Value(ValueType)`   | `define_value_type`            |
-| `ValueArray(ValueType)` | `define_value_array_type`  |
-| `Holon`              | `define_holon_type`            |
-| `Schema`             | `define_schema_type`           |
-| `Dance`              | `define_dance_type`            |
-| `EnumVariant`        | `define_enum_variant_type`     |
+| Type Kind              | Definer Function               |
+|------------------------|--------------------------------|
+| `Property`             | `define_property_type`         |
+| `Relationship`         | `define_relationship_type`     |
+| `Value(ValueType)`     | `define_value_type`            |
+| `ValueArray(ValueType)`| `define_value_array_type`      |
+| `Holon`                | `define_holon_type`            |
+| `Schema`               | `define_schema_type`           |
+| `Dance`                | `define_dance_type`            |
+| `EnumVariant`          | `define_enum_variant_type`     |
 
-Each definer:
-- Accepts a `*TypeSpec` struct
-- Creates a `TypeHeader`
-- Creates one or more type holons
-- Optionally links to a `ValueType`
+Each definer accepts a `*TypeSpec` struct and returns a set of linked holons that form the descriptor.
 
 ---
 
-## 🧠 Summary
+## ✅ Summary
 
-The MAP Type System:
+- 📦 **Base Types** define the portable value kinds
+- 🧱 **Type Descriptors** define structure, constraints, and semantics
+- 🔗 **Schemas** organize descriptors into shareable graphs
+- 🧠 **Core Types** are required by MAP system logic and registered by enum
+- 🌱 **Extension Types** are agent-defined, composable, and introspectable
 
-- 📦 Starts with a portable, strongly typed value layer
-- 🧱 Defines all schema types as composable holons
-- 🔧 Uses a consistent definer pattern to create new types
-- 🌱 Supports dynamic, agent-defined type creation
-- 🧠 Makes all type definitions self-describing and queryable
-
-> In MAP, **types are not just code** — they are **first-class knowledge**, versioned and governed like any other holon.
+> In MAP, types are **not just code** — they are **living, structured knowledge**, versioned and reasoned about like any other holon.
