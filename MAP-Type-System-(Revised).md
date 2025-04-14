@@ -32,7 +32,7 @@ MAP defines several fundamental, platform-independent types, such as:
 - `MapBoolean(pub bool)`
 - `MapInteger(pub i64)`
 - `MapEnumValue(pub String)`
-- `MapBytes(pub Vec<u8>)` ← NEW: for binary data like hash digests
+- `MapBytes(pub Vec<u8>)`
 
 These types are individually bound to each host language but preserve consistent behavior and validation.
 
