@@ -1,13 +1,6 @@
-# 🧠 MAP Type System
+# MAP Type System
 
 The **MAP Type System** is designed to support a living, evolving agent-centric ecosystem — one in which all data structures are self-describing, composable, and extensible by agents.
-
-In MAP, **everything is a holon**, including types themselves. Holons are linked by meaningful relationships, own structured values, and participate in shared schemas that define the logic of entire domains. At the core of this system is a **type architecture** that supports:
-
-- ✅ Clear, consistent structure
-- ✅ Runtime introspection and validation
-- ✅ Agent-driven extension
-- ✅ Shared semantics without central control
 
 This page introduces the **MAP Type System** by walking through the foundational concepts, built-in types, and extension mechanisms that power it.
 
@@ -16,12 +9,17 @@ This page introduces the **MAP Type System** by walking through the foundational
 ## 🔧 All Types Are Defined as Holons
 
 In the MAP **every type** — from simple scalar types like strings and booleans to rich structures like relationships and holons — is described by holons.
+In MAP, **everything is a holon**, including types themselves. Holons are linked by meaningful relationships, own structured values, and participate in shared schemas that define the logic of entire domains. At the core of this system is a **type architecture** that supports:
+
+- ✅ Clear, consistent structure
+- ✅ Runtime introspection and validation
+- ✅ Agent-driven extension
+- ✅ Shared semantics without central control
 
 Each **_type descriptor_** is composed of:
 
 - A **`TypeHeader` holon** — shared metadata for all types (e.g., name, label, description)
 - A **type-specific holon** — such as `PropertyType`, `HolonType`, `RelationshipType`, etc.
-- Optionally, a **`ValueType` holon** — for scalar types with constraints
 
 Together, these elements make up what we informally call a **type descriptor** — the complete specification for a type in MAP.
 
