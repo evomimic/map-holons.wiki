@@ -4,6 +4,48 @@ The **MAP Type System** is designed to support a living, evolving agent-centric 
 
 This page introduces the **MAP Type System** by walking through the foundational concepts, built-in types, and extension mechanisms that power it.
 
+### **Layer 1: BaseTypes and BaseValues (a.k.a. Storage Type)**
+
+**BaseTypes** are the foundational, portable types in the MAP system.  The BaseType determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). 
+
+```
+pub enum BaseType {
+    Holon,
+    Collection,
+    Property,
+    Relationship,
+    EnumVariant,
+    Value(ValueType),
+    ValueArray(ValueType),
+}
+```
+
+
+
+
+The BaseTypes layer includes  types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). It also includes types defined by the Holochain hdk (e.g., ActionHash, Record). The set of BaseTypes is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
+
+
+#### Key Characteristics
+1. **Scalar Types**: Simple, atomic values such as integers, strings, and booleans.
+2. **Non-Scalar Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
+
+
+#### BaseTypes Enum
+
+```rust
+#[derive(Clone, PartialEq, Eq, new)]
+pub enum BaseType {
+    String(MapString),       // Portable string type
+    Integer(MapInteger),     // Portable integer type
+    Boolean(MapBoolean),     // Portable boolean type
+    Bytes(MapBytes),         // Portable binary type (e.g., hash digest)
+    Enum(MapEnumValue),      // Portable enum value
+}
+```
+
+---
+
 ---
 
 ## 🔧 All Types Are Defined as Holons
@@ -156,29 +198,7 @@ In MAP, types are **not just code** — they are **living data structures**, ver
 
 ====================== PRIOR CONTENT =====================================
 
-### **Layer 1: BaseTypes and BaseValues (a.k.a. Storage Type)**
-**BaseTypes** are the foundational, portable types in the MAP system.  The BaseType determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). The BaseTypes layer includes both scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). It also includes types defined by the Holochain hdk (e.g., ActionHash, Record). The set of BaseTypes is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
 
-
-#### Key Characteristics
-1. **Scalar Types**: Simple, atomic values such as integers, strings, and booleans.
-2. **Non-Scalar Types**: Includes `MapBytes`, which is used to represent raw binary data, such as hash digests, commonly used as identifiers in the system.
-
-
-#### BaseTypes Enum
-
-```rust
-#[derive(Clone, PartialEq, Eq, new)]
-pub enum BaseType {
-    String(MapString),       // Portable string type
-    Integer(MapInteger),     // Portable integer type
-    Boolean(MapBoolean),     // Portable boolean type
-    Bytes(MapBytes),         // Portable binary type (e.g., hash digest)
-    Enum(MapEnumValue),      // Portable enum value
-}
-```
-
----
 
 ### **Layer 2: CoreTypes**
 
