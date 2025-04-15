@@ -188,6 +188,78 @@ In each of these cases, the values shown are **agent-defined instances** of the 
 
 ## 🔹 Layer 3: Extension Types
 
+If Core Types define the categories that structure the MAP ecosystem, then **Extension Types are the specific concepts, identifiers, and semantics that agents bring to life within it.**
+
+Extension Types are user-defined types — names for properties, identifiers for relationships, semantic enums, and more — that **extend** the MAP Type System in open-ended ways. They allow agents to represent their domain knowledge without requiring changes to the MAP core.
+
+MAP is designed so that Extension Types can be created, evolved, and shared at runtime — enabling decentralized, collaborative schema modeling.
+
+### ✅ What Is an Extension Type?
+
+An **Extension Type** is any type defined by an agent that:
+
+- Belongs to a known Core Type (e.g., `PropertyName`, `SchemaName`, `RelationshipName`, etc.)
+- Classifies real values used in holons, relationships, and schemas
+- Can be shared, versioned, and referenced across spaces
+
+In other words:
+
+- `"title"` is an Extension Type that belongs to the Core Type `PropertyName`
+- `"AUTHORED_BY"` belongs to the Core Type `RelationshipName`
+- `"LibrarySchema"` belongs to the Core Type `SchemaName`
+- `"Draft"` may be an enum value belonging to an agent-defined `Status` enum type, which itself may belong to the Core Type `TypeName`
+
+These types **do not modify the system**, but they **participate in it** by being valid, meaningful values in MAP’s typed ecosystem.
+
+### ✅ Extension Types Are Instances of Core Types
+
+This is a key concept in MAP:
+
+> **Extension Types are values that instantiate Core Types.**
+
+They are not structurally different from core values — but they are defined by agents, not the system. MAP uses Core Types to define the categories of values it understands, and Extension Types to **fill in** those categories with agent-defined semantics.
+
+For example:
+
+- `"title"` is a valid `PropertyName`, but MAP does not know or care what `"title"` means — it simply recognizes that it is a member of a known type.
+- `"HAS_PUBLISHER"` is an Extension Type that MAP will store and link, because it is a valid `RelationshipName` — but its semantics are defined entirely by the agent or schema that introduced it.
+
+This architecture makes MAP **open-ended by design** — allowing agents to express their own models without diverging from a shared type system.
+
+### ✅ Why Extension Types Matter
+
+Extension Types unlock:
+
+- **Decentralized schema modeling** — Agents define their own vocabularies
+- **Semantic interoperability** — Types can be reused and referenced across schemas
+- **Ontological creativity** — Agents and communities can invent new concepts and evolve their understanding together
+- **Scalable extensibility** — The system never needs to "know in advance" what concepts might be needed
+
+MAP doesn’t require the designers to anticipate every domain or structure. Instead, it provides a compact core of well-understood types, and a flexible, agent-governed mechanism for extending them — forever.
+
+### ✅ Examples of Extension Types
+
+- `"title"`, `"subtitle"`, `"summary"` — Extension Types belonging to `PropertyName`
+- `"HAS_AUTHOR"`, `"MENTORED_BY"` — Extension Types of `RelationshipName`
+- `"LibrarySchema"`, `"BookSchema"` — Extension Types of `SchemaName`
+- `"EN"`, `"FR"` — Extension Types that may be enum variants for an agent-defined `Language` enum
+- `"BookType"`, `"PersonType"` — Types that classify holons, and belong to the Core Type `TypeName`
+
+Each of these types contributes meaningfully to an agent’s domain — but all are grounded in known, system-defined Core Types that ensure consistency and interoperability.
+
+### 📌 Summary
+
+- Extension Types are values created by agents to extend the type system
+- Every Extension Type is an **instance of a Core Type**
+- MAP treats Extension Types as valid members of known categories — even though it does not depend on their presence
+- This architecture makes the type system open-ended, introspectable, and adaptable to evolving semantic needs
+
+> Extension Types give agents the power to define, evolve, and share their own conceptual worlds — while remaining part of a shared, federated knowledge space.
+
+=================== OLDER VERSION FOLLOWS ===================
+
+## 🔹 Layer 3: Extension Types
+
 While Core Types form the foundational structure of the MAP Type System, it is **Extension Types** that bring the platform to life.
 
 Extension Types are where agents express their own semantics, their own data models, and their own worldviews. They represent the **open-ended, decentralized vocabulary** of the system — created, evolved, and shared without central control.
