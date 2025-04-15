@@ -7,8 +7,7 @@ The **MAP Type System** is designed to support a living, evolving agent-centric 
 
 MAP types can be characterized by their _**kind**_ and their _**layer**_.
 
-
-The `TypeKind` enum defines the different kinds of types that are distinguished within the system:
+The `TypeKind` enum defines the different _kinds_ of types that are distinguished within the system:
 
 ```
     pub enum TypeKind {
@@ -23,51 +22,115 @@ The `TypeKind` enum defines the different kinds of types that are distinguished 
     }
 ```
 
-* DanceType (TBD)  
-* EnumVariantType (16)  
-* HolonType (24)  
-* IndexedType (2)    
-* PropertyType (24)    
-* RelationshipType (27)    
-* ValueType (8)  
-
 All MAP types belong to one of the following layers:
 
 | Layer | Name                        | Purpose                                      | Examples                |
 |-------|-----------------------------|----------------------------------------------|-------------------------|
 |   1   | Base Types                  | Foundational type layer portable across languages | MapString, MapBytes |
-|   2   | Core Types                  | Types required by the MAP core code itself | RelationshipName, HolonType |
-|   3   | Extension Types             |  Agent-Defined Types | Book Holon Type, STEWARDS Relationship Type |
-
-
-
-All MAP types, regardless of layer, are described by _**type descriptors**_.
-
-| Layer | Name                        | Purpose                                      | Examples                |
-|-------|-----------------------------|----------------------------------------------|------------------------|
-|   1   | Base Types                  | Foundational type layer portable across languages | MapString, MapBytes |
-|   2   | Type Descriptors            | Define type meta-data (e.g., type_name, constraints) | Person Holon Type Descriptor |
-|   3   | Core Types                  | Types required by the MAP core code itself | RelationshipName, HolonType |
-|   4   | Core Type Descriptors       | Provide descriptions of the Core Types | HolonTypeDescriptor
-|   5   | Extension Type Descriptors  | Descriptions of Agent-Defined Types | Book Holon Type, STEWARDS Relationship Type |
+|   2   | Core Types                  | Types required by the MAP core code itself | RelationshipName, Holon |
+|   3   | Extension Types             | Agent-Defined Types | Book Holon Type, STEWARDS Relationship Type |
 
 ---
 
 ## 🔹 Layer 1: Base Types and Base Values
 
-**BaseTypes** are the foundational, portable types in the MAP system.  The Base Type determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). 
+**BaseTypes** are the foundational, portable types in the MAP system.  The Base Type determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). The Base Types layer includes scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). The set of Base Types is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
 
-### ✅ Base Types
+✅ Principle: Preserve Type Identity Across Platforms  
+* The Base Type name should be treated as portable name, used consistently across environments, and interpretable as such by the MAP type system.
+* In Rust, we get this via `pub struct MapString(pub String)` — which gives us a unique type identity at the compiler level.
+* In TypeScript, and even JSON, we can do similar things — not with strong typing, but through type aliases, tagging, or enforced schema constraints.
 
-Defined as lightweight wrappers in Rust:
+### Current Base Types with Portable Name Bindings
 
-- `MapString(pub String)`
-- `MapBoolean(pub bool)`
-- `MapInteger(pub i64)`
-- `MapEnumValue(pub String)`
-- `MapBytes(pub Vec<u8>)`
+The set of Base Types offered by the MAP with their language bindings are shown in the following table.
 
-The BaseTypes layer includes scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). The set of Base Types is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
+
+| Base Type       | Rust Binding                          | TypeScript Binding                  | JSON Binding (Tagged Format)         |
+|-----------------|----------------------------------------|-------------------------------------|--------------------------------------|
+| `MapString`     | `pub struct MapString(pub String)`     | `export type MapString = string;`   | `{ "type": "MapString", "value": "..." }` |
+| `MapBoolean`    | `pub struct MapBoolean(pub bool)`      | `export type MapBoolean = boolean;` | `{ "type": "MapBoolean", "value": true }`  |
+| `MapInteger`    | `pub struct MapInteger(pub i64)`       | `export type MapInteger = number;`  | `{ "type": "MapInteger", "value": 42 }`    |
+| `MapEnumValue`  | `pub struct MapEnumValue(pub String)`  | `export type MapEnumValue = string;` | `{ "type": "MapEnumValue", "value": "DRAFT" }` |
+| `MapBytes`      | `pub struct MapBytes(pub Vec<u8>)`     | `export type MapBytes = string; // base64` | `{ "type": "MapBytes", "value": "aGVsbG8=" }` |
+
+
+### Base Values
+
+MAP represents actual runtime values using the `BaseValue` enum. This enum wraps each of the base types, enabling them to be used uniformly in property maps, serialized holons, and validation contexts.
+
+    pub enum BaseValue {
+        StringValue(MapString),
+        BooleanValue(MapBoolean),
+        IntegerValue(MapInteger),
+        EnumValue(MapEnumValue),
+        BytesValue(MapBytes),
+    }
+
+Each variant corresponds to a specific MAP Base Type. This allows property values to be stored and inspected in a type-safe and introspectable way.
+
+Only `BaseValue` variants may be used as `PropertyValue`s within a holon's `PropertyMap`:
+
+    pub type PropertyValue = BaseValue;
+    pub type PropertyMap = BTreeMap<PropertyName, Option<PropertyValue>>;
+
+By wrapping all scalar values in a unified enum, MAP ensures that holon properties are portable, self-describing, and easy to serialize and deserialize across environments.
+
+### Notes
+
+- **Rust bindings use the newtype pattern** (e.g. `pub struct MapString(pub String)`) to distinguish each base type with a unique identity while still leveraging native Rust primitives. This allows custom trait implementations, typed serialization, and compile-time safety.
+
+- **All types derive `Clone`, `PartialEq`, and other basic traits**, ensuring they are usable in Holochain entry types, maps, and standard logic.
+
+- **Display implementations** are provided for all base types and for `BaseValue`, with formatting that is human-readable and variant-specific. This is especially helpful for debugging, logging, or visualization.
+
+- **`BaseValue`** acts as the unified runtime representation of scalar values. Its variant names are aligned with the base type wrappers (e.g., `StringValue(MapString)`), and it includes:
+  - A method `into_bytes()` for deterministic binary encoding
+  - A `Display` implementation
+  - A `From<&BaseValue> for String` conversion (via `Into<String>`)
+
+- **TypeScript bindings** are currently defined as simple aliases (e.g., `type MapString = string`) for interoperability with JSON and browser-based UIs. This preserves the MAP naming scheme in typed code.
+
+- **JSON bindings** assume a tagged format for clarity and round-tripping, such as:
+
+    {
+      "type": "StringValue",
+      "value": "Hello"
+    }
+
+- **`ValueType`** defines the kind of scalar value a property can hold, and is used within type descriptors to constrain values semantically (e.g., enforce that a field is a `String`, `Integer`, etc.).
+
+- The previously defined `BaseType` enum has been removed. Its responsibilities are now handled more cleanly by:
+  - `TypeKind` — for classifying descriptors at the schema level (e.g., `Property`, `Value`, `Relationship`)
+  - `ValueType` — for describing scalar semantics in descriptors
+  - `BaseValue` — for representing actual runtime values
+
+---
+
+### ❓ Open Design Questions
+
+- **Should the inner fields of base types be made private?**  
+  This would allow constructors to enforce normalization or validation (e.g., trimming, case enforcement), and would encourage use of `.as_str()` or `.into_inner()` methods over `.0` direct access.
+
+- **Should branded types be adopted in TypeScript?**  
+  While simple aliases preserve type names, branded types (e.g., `type MapString = string & { __brand: "MapString" }`) could prevent accidental interchange of semantically distinct types and support safer form generation and validation.
+
+- **Should base types provide a standard set of convenience methods?**  
+  Common methods like `new()`, `as_str()`, `len()`, or `is_empty()` could make the base types more ergonomic and reduce boilerplate.
+
+- **Should `BaseValue::into_bytes()` support alternate encodings?**  
+  The current implementation uses an 8-byte big-endian format for integers, which is excellent for deterministic hashing but not ideal for human readability or interop. Supporting multiple encoding strategies (e.g., base10 strings, compact varints) could provide more flexibility.
+
+- **Should a `MapBytes` wrapper support bidirectional base64 conversion?**  
+  Since JSON and TypeScript serialize `Vec<u8>` as base64 strings, `MapBytes` might benefit from explicit `to_base64()` and `from_base64()` methods to clarify this boundary.
+
+- **Should `MapEnumValue` wrap a `MapString`, or should it just hold a `String` directly?**  
+  While the current design is semantically layered, it might introduce unnecessary indirection or confusion. Alternatives could simplify usage or increase clarity.
+
+- **Is there any residual role for a unified base type abstraction?**  
+  With the removal of the `BaseType` enum, responsibilities are clearly separated, but future scenarios (e.g., type-based visualizer dispatch or schema browsing tools) might benefit from an abstraction that spans both runtime and schema-level categories.
+
+---
 
 ### ✅ Base Values
 
@@ -208,6 +271,17 @@ Relationships between descriptors include:
 - `HAS_ASPECT` — connects `TypeHeader` to its detail holons
 - `PROPERTY_OF`, `SOURCE_FOR`, etc. — define structural relationships
 - `VALUE_TYPE_FOR` — connects `PropertyType` to a value type descriptor
+
+
+* DanceType (TBD)  
+* EnumVariantType (16)  
+* HolonType (24)  
+* IndexedType (2)    
+* PropertyType (24)    
+* RelationshipType (27)    
+* ValueType (8)  
+
+
 
 ---
 
