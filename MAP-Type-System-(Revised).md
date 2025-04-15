@@ -1,39 +1,61 @@
 # MAP Type System
 
-The **Memetic Activation Platform (MAP)** Type System enables a living, evolving, agent-centric ecosystem — one in which all data structures are **self-describing**, **introspectable**, and **extensible** at runtime.
+The **MAP Type System** is designed to support a living, evolving agent-centric ecosystem — one in which all data structures are self-describing, composable, and extensible by agents. This page introduces the _MAP Type System_ by walking through the foundational concepts, built-in types, and extension mechanisms that power it. 
 
-MAP treats types not as static code structures, but as **living knowledge artifacts**. All types — including schema elements, constraints, and core system dependencies — are represented using **type descriptors**: structured, linkable, versioned data objects that exist within the same holonic graph as everything else.
 
----
+## 🔄 Type Kinds and Layers
 
-# 🧭 Descriptor Roles: One Concept, Many Uses
+MAP types can be characterized by their _**kind**_ and their _**layer**_.
 
-A **type descriptor** is a versatile structure with multiple roles. Depending on context, a descriptor may be viewed:
 
-- **In its role as a holon** — It is a persistent, versioned, queryable data object.
-- **In its role as a type** — It defines structural or semantic constraints on data.
-- **In its role as a schema node** — It participates in a graph of interrelated descriptors.
-- **In its role as a validator** — It governs runtime data integrity.
-- **In its role as a visualization hint** — It guides the UI in how to render and configure inputs.
-- **In its role as a system dependency** — It is a required element used by core MAP logic.
+The `TypeKind` enum defines the different kinds of types that are distinguished within the system:
 
----
+```
+    pub enum TypeKind {
+        Holon,
+        Collection,
+        Property,
+        Relationship,
+        EnumVariant,
+        Value(BaseTypeKind),
+        ValueArray(BaseTypeKind),
+        Dance,
+    }
+```
 
-## 🔄 Layered Overview of the MAP Type System
+* DanceType (TBD)  
+* EnumVariantType (16)  
+* HolonType (24)  
+* IndexedType (2)    
+* PropertyType (24)    
+* RelationshipType (27)    
+* ValueType (8)  
 
-| Layer | Purpose                     | Key Concepts                                 |
-|-------|-----------------------------|----------------------------------------------|
-| 1     | Primitive value representation | Base Type, BaseValue, MapString, MapBytes     |
-| 2     | Type definition & schema logic | Type Descriptor, TypeHeader, ValueType        |
-| 3     | Schema composition           | HolonType, PropertyType, RelationshipType     |
-| 4     | Core descriptors             | Core Types (system-critical descriptors)      |
-| 5     | Agent-defined extensions     | ExtensionDescriptorTypes                      |
+All MAP types belong to one of the following layers:
+
+| Layer | Name                        | Purpose                                      | Examples                |
+|-------|-----------------------------|----------------------------------------------|-------------------------|
+|   1   | Base Types                  | Foundational type layer portable across languages | MapString, MapBytes |
+|   2   | Core Types                  | Types required by the MAP core code itself | RelationshipName, HolonType |
+|   3   | Extension Types             |  Agent-Defined Types | Book Holon Type, STEWARDS Relationship Type |
+
+
+
+All MAP types, regardless of layer, are described by _**type descriptors**_.
+
+| Layer | Name                        | Purpose                                      | Examples                |
+|-------|-----------------------------|----------------------------------------------|------------------------|
+|   1   | Base Types                  | Foundational type layer portable across languages | MapString, MapBytes |
+|   2   | Type Descriptors            | Define type meta-data (e.g., type_name, constraints) | Person Holon Type Descriptor |
+|   3   | Core Types                  | Types required by the MAP core code itself | RelationshipName, HolonType |
+|   4   | Core Type Descriptors       | Provide descriptions of the Core Types | HolonTypeDescriptor
+|   5   | Extension Type Descriptors  | Descriptions of Agent-Defined Types | Book Holon Type, STEWARDS Relationship Type |
 
 ---
 
 ## 🔹 Layer 1: Base Types and Base Values
 
-At the foundation of the MAP Type System is a portable set of **Base Types** — simple, primitive value kinds shared across all environments.
+**BaseTypes** are the foundational, portable types in the MAP system.  The Base Type determines how a given value will actually be represented in different programming language environments. (i.e., TypeScript and JSON on the client and Rust on the server-side). 
 
 ### ✅ Base Types
 
@@ -45,7 +67,7 @@ Defined as lightweight wrappers in Rust:
 - `MapEnumValue(pub String)`
 - `MapBytes(pub Vec<u8>)`
 
-These types are stable and versioned within the MAP core. Any change requires coordination with persistent data.
+The BaseTypes layer includes scalar types (e.g., MapInteger, MapString) and compound types (e.g., MapBytes). The set of Base Types is fixed for any given version of the MAP. Changes or additions to any of these types requires a recompile of the MAP code and an evolution of the persistent data stored using a prior version of the MAP.
 
 ### ✅ Base Values
 
@@ -59,7 +81,7 @@ MAP represents actual values using the `BaseValue` enum:
         BytesValue(MapBytes),
     }
 
-Used in holon property maps:
+Only variants of BaseValue may be used as PropertyValues within holon property maps:
 
     pub type PropertyValue = BaseValue;
     pub type PropertyMap = BTreeMap<PropertyName, Option<PropertyValue>>;
@@ -68,11 +90,48 @@ Used in holon property maps:
 
 ## 🔹 Layer 2: Type Descriptors and Type Kinds
 
+All types — whether delivered as part of the MAP itself or defined by agents — are described by **type descriptors**. Each **_type descriptor_** is composed of:
+
+- A **`TypeHeader` holon** — shared metadata for all types (e.g., name, label, description)
+- A **type-specific holon** — such as `PropertyType`, `HolonType`, `RelationshipType`, etc.
+
+Together, these elements make up what we informally call a **type descriptor** — the complete specification for a type in MAP.
+
+These components are linked together via the and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
+
+All types — including schema elements, constraints, and core system dependencies — are described by **type descriptors**: structured, linkable, versioned data objects that exist within the same holonic graph as everything else.
+
+
+Holons are linked by meaningful relationships, own structured values, and participate in shared schemas that define the logic of entire domains. At the core of this system is a **type architecture** that supports:
+
+- ✅ Clear, consistent structure
+- ✅ Runtime introspection and validation
+- ✅ Agent-driven extension
+- ✅ Shared semantics without central control
+
+
+
+---
+
+# 🧭 Descriptor Roles: One Concept, Many Uses
+
+A **type descriptor** is a versatile structure with multiple roles:
+
+- **In its role as a holon** — It is a persistent, versioned, queryable data object.
+- **In its role as a type** — It defines structural or semantic constraints on data.
+- **In its role as a schema component** — It participates in a graph of interrelated descriptors.
+- **In its role as a validator** — It governs runtime data integrity.
+- **In its role as a visualization hint** — It guides the UI in how to render and configure inputs.
+- **In its role as a system dependency** — It is a required element used by core MAP logic.
+
+
+
+
 All schema elements in MAP are modeled using **type descriptors**, each composed of:
 
-- A `TypeHeader` (metadata, kind, schema)
-- A type-specific detail holon (e.g., `PropertyType`, `RelationshipType`)
-- An optional `ValueType` holon
+- A `TypeHeader` holon (metadata, kind, schema)
+- A TypeKind -specific details holon (e.g., `PropertyType`, `RelationshipType`)
+- Descriptors for ValueTypes include a `ValueType` holon
 
 ### ✅ TypeHeader
 
@@ -94,11 +153,9 @@ Used in `TypeHeader` to classify the descriptor:
         Property,
         Relationship,
         EnumVariant,
-        Value(ValueType),
-        ValueArray(ValueType),
-        Schema,
+        Value(BaseTypeKind),
+        ValueArray(BaseTypeKind),
         Dance,
-        HolonSpace,
     }
 
 ### ✅ Value Type Descriptor
@@ -127,7 +184,7 @@ This descriptor, in its role as a visualization hint, could inform the UI to use
 
 ---
 
-## 🔹 Layer 3: Schema Composition with Core Types
+## 🔹 Layer 3: Core Types
 
 MAP builds up schemas by composing type descriptors into a graph. These descriptors are connected by named relationships.
 
