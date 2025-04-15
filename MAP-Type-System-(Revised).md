@@ -2,26 +2,6 @@
 
 The **MAP Type System** is designed to support a living, evolving agent-centric ecosystem — one in which all data structures are self-describing, composable, and extensible by agents. This page introduces the _MAP Type System_ by walking through the foundational concepts, built-in types, and extension mechanisms that power it. 
 
-
-## 🔄 Type Kinds and Layers
-
-MAP types can be characterized by their _**kind**_ and their _**layer**_.
-
-The `TypeKind` enum defines the different _kinds_ of types that are distinguished within the system:
-
-```
-    pub enum TypeKind {
-        Holon,
-        Collection,
-        Property,
-        Relationship,
-        EnumVariant,
-        Value(BaseTypeKind),
-        ValueArray(BaseTypeKind),
-        Dance,
-    }
-```
-
 All MAP types belong to one of the following layers:
 
 | Layer | Name                        | Purpose                                      | Examples                |
@@ -132,24 +112,208 @@ By wrapping all scalar values in a unified enum, MAP ensures that holon properti
 
 ---
 
-### ✅ Base Values
 
-MAP represents actual values using the `BaseValue` enum:
+## 🔹 Layer 2: Core Types
 
-    pub enum BaseValue {
-        StringValue(MapString),
-        BooleanValue(MapBoolean),
-        IntegerValue(MapInteger),
-        EnumValue(MapEnumValue),
-        BytesValue(MapBytes),
-    }
+In MAP, **Core Types** are predefined, system-governed types that classify values the platform depends on for schema modeling, behavior definition, and runtime introspection. They are the types that the MAP codebase directly relies on — including names, identifiers, constraints, and semantic categories.
 
-Only variants of BaseValue may be used as PropertyValues within holon property maps:
+Whereas Base Types represent primitive value kinds (like strings and booleans), Core Types represent **semantically meaningful categories of values**. These categories are not arbitrary — they are essential to the functioning of MAP’s schema and behavior systems.
 
-    pub type PropertyValue = BaseValue;
-    pub type PropertyMap = BTreeMap<PropertyName, Option<PropertyValue>>;
+### ✅ What Is a Core Type?
+
+A Core Type is any type that:
+
+- Is defined by the MAP core schema
+- Has known structure, semantics, and naming conventions
+- Is used directly by MAP’s validation, introspection, and behavior logic
+- Classifies values that appear throughout schemas, holons, and type descriptors
+
+Importantly, Core Types are not defined structurally differently than other types — they are described by descriptors like `ValueType`, `PropertyType`, or `EnumVariantType`. What makes them “core” is their role: **the MAP system logic depends on them being present and correctly defined**.
+
+### ✅ Examples of Core Types
+
+Here are some examples of Core Types and what they classify:
+
+- PropertyName — classifies names of properties (e.g., "title", "summary")
+- RelationshipName — classifies names of relationships (e.g., "AUTHORED_BY")
+- TypeName — classifies the names of type descriptors
+- SchemaName — classifies schema identifiers
+- BaseType — classifies scalar base types like `MapString` and `MapInteger`
+- DeletionSemantic — an enum type defining deletion behaviors
+- DeletionSemanticAllow, DeletionSemanticBlock, DeletionSemanticCascade — enum variant types that constrain the possible values of the `DeletionSemantic` enum
+- MaxCardinality — classifies numeric constraints on relationships
+- Label, Description — classifies display-oriented metadata
+
+
+These types appear throughout the core MAP schemas and are often required in the definition of other types and descriptors.
+
+### ✅ Core Types and Their Instances
+
+Most agent-defined _**values**_ in MAP — such as schema names, property identifiers, or semantic flags — are _instances_ of Core Types. For example:
+
+- "title", "short_description", and "published_date" are instances of the Core Type `PropertyName`
+- "AUTHORED_BY" and "MEMBER_OF" are instances of `RelationshipName`
+- "LibrarySchema" is an instance of `SchemaName`
+- "Cascade" is constrained by the enum type `DeletionSemantic`, and corresponds to a specific Core Enum Variant Type: `DeletionSemanticCascade`
+
+MAP enum types are structured as **core type descriptors**, and each of their allowed variants is **also a Core Type**, ensuring that both the category and the set of legal values are modeled explicitly.
+
+This approach makes enum values composable, referenceable, and introspectable — just like any other type.
+
+### ✅ Core Type Hierarchy Example
+
+Core Type: PropertyName  
+├── "title"  
+├── "short_description"  
+├── "published_date"  
+
+Core Type: RelationshipName  
+├── "AUTHORED_BY"  
+├── "MEMBER_OF"  
+
+Core Type: SchemaName  
+├── "BookSchema"  
+├── "LibrarySchema"  
+
+In each of these cases, the values shown are **agent-defined instances** of the Core Type. The system uses the Core Type to validate, interpret, and introspect the values, but their actual semantics are defined by agents and communities.
+
+### 📌 Summary
+
+- Core Types define semantic categories used throughout MAP
+- They have instances — values used in schemas, properties, and descriptors
+- They are required by MAP logic and are never agent-defined
+- They provide the backbone for agent extensibility
 
 ---
+
+## 🔹 Layer 3: Extension Types
+
+While Core Types form the foundational structure of the MAP Type System, it is **Extension Types** that bring the platform to life.
+
+Extension Types are where agents express their own semantics, their own data models, and their own worldviews. They represent the **open-ended, decentralized vocabulary** of the system — created, evolved, and shared without central control.
+
+Unlike traditional schema systems, where the type system is fixed and imposed, MAP allows agents to define entirely new types at runtime — using the same structure and mechanisms as the system itself. This makes the MAP ecosystem:
+
+- Open-ended and adaptable
+- Interoperable across communities and domains
+- Capable of supporting ontological creativity and schema evolution
+
+### ✅ What Is an Extension Type?
+
+An Extension Type is any user-defined type that:
+
+- Is stored in a schema owned by that agent or space
+- Is an instance of a system-defined Core Type
+- Describes part of the agent’s domain model — such as books, people, events, messages, or anything else
+
+Extension Types can define:
+
+- New property names (e.g., "title", "published_date", "tags")
+- New relationships (e.g., "HAS_AUTHOR", "IS_MEMBER_OF")
+- New enums and their variants (e.g., a `Genre` type with values like "SciFi", "Mystery")
+- New holon types (e.g., `BookType`, `PersonType`, `MessageType`)
+- New schemas that group and version related types
+
+Each of these types is built using standard type descriptors (see: `PropertyType`, `EnumType`, `RelationshipType`, etc.), but their meaning and semantics are entirely defined by the agent or schema author.
+
+### ✅ The Power of Extension Types
+
+Extension Types are what make MAP:
+
+- **Composable** — Agents can combine types from multiple schemas to build new domains.
+- **Introspectable** — Types can be queried, inspected, and reasoned about at runtime.
+- **Federated** — Agents can define their own types while referencing and interoperating with types from others.
+- **Evolvable** — Types can be versioned, refined, and extended over time — all without breaking system guarantees.
+- **Creatively expressive** — The system places no limits on the concepts or categories an agent can define. Whether you're modeling a library, a learning ecosystem, or an alien cosmology, the same tools apply.
+
+In short, Extension Types unlock the possibility of **collaborative meaning-making** — where agents define and share not just data, but the very structures of knowledge itself.
+
+### ✅ Examples of Extension Types
+
+- "title", "summary", "publication_date" — agent-defined instances of `PropertyName`
+- "HAS_AUTHOR", "MENTORED_BY" — instances of `RelationshipName`
+- "BookSchema", "ProjectSchema" — instances of `SchemaName`
+- "Status" — an agent-defined enum type with variants like "Draft", "Published", "Archived"
+- "EventType", "PlaceType", "PersonType" — reusable holon types that describe structured concepts
+
+Each of these is defined using the same underlying mechanisms as core types — but is owned and governed by the agent who created it.
+
+### ✅ Agent Ownership and Schema Federation
+
+Extension Types live inside schemas — which are themselves holons. These schemas are:
+
+- **Owned** by a holon space (a domain or community)
+- **Versioned** for evolution over time
+- **Referenceable** by other agents or schemas
+
+This creates a decentralized ecosystem where:
+
+- Agents can define and evolve their own types
+- Communities can agree on shared schemas
+- Type definitions can be inspected, validated, and queried across the network
+
+### 📌 Summary
+
+- Extension Types are user-defined types that extend the MAP Type System
+- They are instances of Core Types — but their semantics are defined by agents
+- They are versioned, composable, and introspectable
+- They enable open-ended modeling, schema federation, and creative knowledge architecture
+
+> Extension Types are not just configuration — they are the building blocks of decentralized semantics. They make MAP not just a platform for data, but a platform for meaning.
+
+---
+================================================
+## 🔹 Layer 3: Extension Types (older version)
+
+While Core Types are defined by the system, **Extension Types** are defined by agents. These include domain-specific concepts, constraints, and identifiers that agents need to describe their application models.
+
+Extension Types are created at runtime using a consistent definer mechanism and stored in schemas owned by the agent’s holon space. These types are:
+
+- Versioned and queryable
+- Structured using the same descriptors as core types
+- Subject to validation and introspection
+- Fully interoperable with the MAP system
+
+### ✅ What Is an Extension Type?
+
+An Extension Type is any type created by an agent (e.g., schema designer, application developer) that:
+
+- Is stored in a schema owned by that agent
+- Belongs to a Core Type (e.g., is a `PropertyName`, `SchemaName`, etc.)
+- Describes part of the agent’s domain model — such as books, people, messages, tasks
+
+### ✅ Examples of Extension Types
+
+- "title", "publication_date" — instances of `PropertyName`
+- "BookSchema", "LibrarySchema" — instances of `SchemaName`
+- "GenreType", "PublisherType" — instances of `TypeName`
+- "Language" — an agent-defined Enum Type with values like "EN", "FR", "ES"
+- "HAS_AUTHOR" — a RelationshipName connecting `BookType` to `PersonType`
+
+All of these Extension Types are composed into descriptors (like `PropertyType`, `EnumType`, or `RelationshipType`), but at their core they are values of system-defined Core Types.
+
+### ✅ Agent Ownership and Federation
+
+Extension Types are always defined within a specific schema, and schemas are always owned by a holon space. This provides a clear boundary of authority and makes type evolution manageable.
+
+Agents may:
+
+- Define their own schemas and types
+- Reuse and reference types from other schemas
+- Compose types from multiple schemas into a shared model
+
+The MAP system allows full introspection of these types and schemas — but does not depend on their existence to function.
+
+### 📌 Summary
+
+- Extension Types are instances of Core Types, created by agents
+- They are used to describe application-specific structure and semantics
+- They are defined at runtime, versioned, and shareable
+- They behave exactly like Core Types structurally — but are not system-required
+
+
+
+======================
 
 ## 🔹 Layer 2: Type Descriptors and Type Kinds
 
@@ -172,6 +336,24 @@ Holons are linked by meaningful relationships, own structured values, and partic
 - ✅ Agent-driven extension
 - ✅ Shared semantics without central control
 
+## 🔄 Type Kinds and Layers
+
+MAP types can be characterized by their _**kind**_ and their _**layer**_.
+
+The `TypeKind` enum defines the different _kinds_ of types that are distinguished within the system:
+
+```
+    pub enum TypeKind {
+        Holon,
+        Collection,
+        Property,
+        Relationship,
+        EnumVariant,
+        Value(BaseTypeKind),
+        ValueArray(BaseTypeKind),
+        Dance,
+    }
+```
 
 
 ---
