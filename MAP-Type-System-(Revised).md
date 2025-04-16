@@ -186,11 +186,54 @@ In each of these cases, the values shown are **agent-defined instances** of the 
 
 ## 🔹 Layer 3: Extension Types
 
-If Core Types define the categories that structure the MAP ecosystem, then **Extension Types are the specific concepts, identifiers, and semantics that agents bring to life within it.**
-
-Extension Types are user-defined types — names for properties, identifiers for relationships, semantic enums, and more — that **extend** the MAP Type System in open-ended ways. They allow agents to represent their domain knowledge without requiring changes to the MAP core.
+_Extension Types_ are agent-defined types that **extend** the MAP Type System in open-ended ways. They allow agents to represent their domain knowledge without requiring changes to the MAP core.
 
 MAP is designed so that Extension Types can be created, evolved, and shared at runtime — enabling decentralized, collaborative schema modeling.
+
+> ### 🧠 Principle: Types Are Both Classifiers and Data
+> 
+> In MAP, every type is simultaneously:
+> 
+> - A **classifier** — it defines a category of values (e.g., `BookType` classifies books)
+> - **Data** — it is itself an instance of a Core Type (e.g., `BookType` is an instance of `HolonType`)
+> 
+> Just as every holon is both a _whole_ and a _part_, every type in MAP is both a _type_ and _data_.
+> 
+> This dual nature allows types to be introspected, versioned, linked, and reasoned about — just like any other holon.
+
+### 🌀 Dual Roles: Extension Types are BOTH Classifiers and Instances
+
+This dual role mirrors the holon principle the MAP is grounded in:
+
+Just as, every holon is BOTH a _whole_ and a _part_.
+Every type is BOTH a _type_ (i.e., a classifier of instances) and _data_ (an instance of a type).
+
+In fact, in its role as _data_, every type is, itself a Holon (i.e., an instance of HolonType).
+
+Consider the following example:
+
+```
+HolonType (Core Type)
+└── BookType (Extension Type)
+    └── Future Primal (Instance of BookType)
+```
+
+In its role as a _type_, the `BookType` classifies instances of holons as being _Books_. 
+It is role as _data_, the `BookType` is an instance of the `HolonType` Core Type.
+
+This recursive, holonic design makes MAP both expressive and extensible — but it can also be a source of confusion. In MAP, these roles are not mutually exclusive — they are layered and dynamic.
+
+
+This means an Extension Type — say, `BookType` — is:
+
+- **An instance** of the Core Type `HolonType`
+- **A classifier** of other holons (like "Future Primal", "Think Like a Commoner")
+
+This dual role allows every type to be:
+- Stored and queried like data
+- Versioned and composed like any other structure
+- Used as the schema-defining classifier for holons in the system
+
 
 ### ✅ What Is an Extension Type?
 
@@ -211,7 +254,7 @@ These types **do not modify the system**, but they **participate in it** by bein
 
 ### ✅ Extension Types Are Instances of Core Types
 
-This is a key concept in MAP:
+This is a key concept in MAP that is both powerful and can be a source of confusion.
 
 > **Extension Types are values that instantiate Core Types.**
 
@@ -244,6 +287,58 @@ MAP doesn’t require the designers to anticipate every domain or structure. Ins
 - `"BookType"`, `"PersonType"` — Types that classify holons, and belong to the Core Type `TypeName`
 
 Each of these types contributes meaningfully to an agent’s domain — but all are grounded in known, system-defined Core Types that ensure consistency and interoperability.
+
+> ### 🌀 Bootstrapped Types in MAP
+>
+> Some types in MAP are **self-classifying** — they are instances of the very type they define.
+>
+> This bootstrapping is required for the MAP Type System to be:
+> - Fully **self-describing**
+> - Consistently **holonic**
+> - Extensible **without hardcoded primitives**
+>
+> #### ✅ Confirmed Bootstrapped Types
+> - `HolonType` — classifies holons, and is itself a holon of type `HolonType`
+> - `TypeKind` — classifies type kinds (e.g., `PropertyType`, `ValueType`) and is itself of kind `TypeKind`
+>
+> #### 🧬 Likely Additional Examples
+> - `EnumVariantType` — defines enum variant types and classifies itself
+> - `SchemaType` — defines schemas and may be self-classifying
+> - `DanceType` — defines actions or transitions and may classify itself
+>
+> This pattern reflects MAP’s holonic architecture:
+> > **Every type is both a classifier and an instance — even of itself.**
+
+```mermaid
+graph TD
+  HolonType["📦 HolonType"]
+  BookType["📄 BookType"]
+  FuturePrimal["📘 'Future Primal'"]
+
+  TypeKind["📦 TypeKind"]
+  ValueType["📄 ValueType"]
+  PropertyType["📄 PropertyType"]
+
+  EnumVariantType["📦 EnumVariantType"]
+  DeletionSemanticAllow["🧩 DeletionSemanticAllow"]
+
+  SchemaType["📦 SchemaType"]
+  CoreSchema["📁 CoreSchema"]
+
+  HolonType -->|classifies| BookType
+  BookType -->|classifies| FuturePrimal
+  HolonType -->|is instance of| HolonType
+
+  TypeKind -->|classifies| ValueType
+  ValueType -->|used by| PropertyType
+  TypeKind -->|is instance of| TypeKind
+
+  EnumVariantType -->|classifies| DeletionSemanticAllow
+  EnumVariantType -->|is instance of| EnumVariantType
+
+  SchemaType -->|classifies| CoreSchema
+  SchemaType -->|is instance of| SchemaType
+```
 
 ### 📌 Summary
 
