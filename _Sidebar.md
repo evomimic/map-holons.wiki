@@ -1,5 +1,6 @@
 [MAP Holons](https://github.com/evomimic/map-holons/wiki/Home)
 
+* [MAP Wiki Structure and Style Guide](https://github.com/evomimic/map-holons/wiki/MAP-Wiki-Style-and-Structure-Guide)
 * [MAP Holons Prototype Development Plan](https://github.com/evomimic/map-holons/wiki/MAP-Holons-Prototype-Development-Plan) 
   
 * [MAP Prototype Use Case Model](https://github.com/evomimic/map-holons/wiki/MAP-Prototype-Use-Case-Model)
