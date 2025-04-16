@@ -264,9 +264,8 @@ All types — whether delivered as part of the MAP itself or defined by agents �
 - A **`TypeHeader` holon** — shared metadata for all types (e.g., name, label, description)
 - A **type-specific holon** — such as `PropertyType`, `HolonType`, `RelationshipType`, etc.
 
-Together, these elements make up what we informally call a **type descriptor** — the complete specification for a type in MAP.
-
-Type Descriptors are organized into Schemas. These components are linked together via the and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
+Note that the element
+_Type Descriptors_ are organized into **_Schemas_**. EachThese components are linked together via the and stored in a **Schema**, which is itself a holon and can be shared, versioned, and reused.
 
 All types — including schema elements, constraints, and core system dependencies — are described by **type descriptors**: structured, linkable, versioned data objects that exist within the same holonic graph as everything else.
 
