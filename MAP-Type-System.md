@@ -550,9 +550,9 @@ These conventions are:
 |----------------------|-----------------------------------|--------------------------------|
 | `PropertyType`       | `snake_case`                      | `title`, `summary`, `published_date` |
 | `RelationshipType`   | `SCREAMING_SNAKE_CASE`            | `HAS_AUTHOR`, `MEMBER_OF`      |
-| `HolonType`          | `ClassCase` (a.k.a. PascalCase)   | `BookType`, `PersonType`       |
+| `HolonType`          | `PascalCase` (a.k.a. ClassCase)   | `BookType`, `PersonType`       |
 | `EnumVariantType`    | `PascalCase`                      | `Published`, `Draft`, `Archived` |
-| `SchemaType`         | `ClassCase`                       | `LibrarySchema`, `CoreSchema`  |
+| `SchemaType`         | `PascalCase`                       | `LibrarySchema`, `CoreSchema`  |
 
 These conventions are often automatically derived from enum variant names in core code, or enforced at runtime by schema validators.
 
