@@ -8,11 +8,12 @@ The MAP Type System represents **all types as holons**. This includes the types 
 
 Each MAP type descriptor consists of:
 
-1. **📄 `TypeHeader`** — shared metadata for all types, such as name, label, base type, and version
-2. **📄 `XxxType`** — specialized holon with type-specific fields (e.g. `PropertyType`, `HolonType`)
-3. **📄 Optional `ValueType`** — defines scalar constraints when describing scalar-based data
+1. \*\*📄 \*\***`TypeHeader`** — shared metadata for all types, such as name, label, base type, and version
+2. \*\*📄 \*\***`XxxType`** — specialized holon with type-specific fields (e.g. `PropertyType`, `HolonType`)
+3. \*\*📄 Optional \*\***`ValueType`** — defines scalar constraints when describing scalar-based data
 
 Together, these elements describe a MAP Type. They are linked together via relationships like:
+
 - 🔗 `HAS_ASPECT` → from TypeHeader to its XxxType component
 - 🔗 `VALUE_TYPE_FOR` → from ValueType to PropertyType
 - 🔗 `DESCRIBED_BY` → every descriptor is itself described by a descriptor
@@ -41,7 +42,7 @@ pub struct TypeHeader {
 }
 ```
 
-> 🔧 **Pattern:** The `TypeHeader` contains common metadata and establishes that all descriptors are COMPONENT_OF a 📁 `Schema`.
+> 🔧 **Pattern:** The `TypeHeader` contains common metadata and establishes that all descriptors are COMPONENT\_OF a 📁 `Schema`.
 
 ---
 
@@ -69,11 +70,13 @@ This pattern repeats for all descriptor kinds: `PropertyType`, `RelationshipType
 ## 🌱 Agent-Defined Descriptors
 
 MAP supports extensibility by allowing agents to define their own descriptor types:
+
 - A new descriptor is created using a definer function (e.g. `define_holon_type`)
 - It receives a `Spec` object (e.g. `HolonTypeSpec`) containing all fields
 - This creates and links a `TypeHeader` and an appropriate `XxxType`
 
 These descriptors:
+
 - Live in a 📁 `Schema`
 - Are `OWNED_BY` the agent’s `HolonSpace`
 - Can be reused or referenced by other agents
@@ -85,6 +88,7 @@ These descriptors:
 ## 🔁 Descriptors Are Holons
 
 Type descriptors are ordinary holons. This means:
+
 - They are versioned via a `SemanticVersion` holon
 - They participate in normal relationships (`COMPONENT_OF`, `OWNED_BY`, `DESCRIBED_BY`)
 - They are instantiated and staged like any other holon
@@ -96,25 +100,32 @@ Type descriptors are ordinary holons. This means:
 ## ⚠️ Outdated Concepts
 
 The following concepts from the old wiki page are deprecated or clarified:
+
 - ✅ `TypeDescriptor` → renamed to `TypeHeader`
 - ❌ EnumVariants do not yet support data-carrying variants — only `variant_name` is used
-- ❌ The "supertype / subtype_xxx" terminology is no longer preferred. Instead, use the holonic pattern of `HAS_ASPECT` and component holons
+- ❌ The "supertype / subtype\_xxx" terminology is no longer preferred. Instead, use the holonic pattern of `HAS_ASPECT` and component holons
 - ❌ The distinction between "inheritance" and "delegation" is now unnecessary: all descriptors are composed using holonic relationships, not Rust-style inheritance
+- ❌ `BaseType` is no longer part of the current architecture. Its previous responsibilities are now split across `TypeKind` (for schema-level classification), `ValueType` (for scalar kinds), and `BaseValue` (for runtime data representation).
 
-> ⚠️ **Caution:** Do not assume any one-to-one mapping between Rust enum variants and MAP type holons. Descriptors are modeled as composable holons, not enums.
+> ⚠️ **Caution:** Do not assume any one-to-one mapping between Rust enum variants and MAP type holons. Descriptors are modeled as composable holons, not enums. Concepts
+>
+>
 
 ---
 
 ## 📎 Related Concepts
-- 📦 `BaseType` — the kind of entity being described (holon, relationship, value, etc.)
-- 🧩 `ValueType` — the scalar kind, if the base type is a value
+
+- 📦 `TypeKind` — the semantic category of a type descriptor (replaces the now-deprecated `BaseType` enum)
+- 🧩 `ValueType` — the scalar kind used in value descriptors
 - 🧩 `BaseValue` — runtime value stored in holon properties
 - 📁 `Schema` — the container for a group of type descriptors
 - 🔗 `DESCRIBED_BY`, `COMPONENT_OF`, `OWNED_BY`, `HAS_ASPECT` — universal descriptor relationships
 
+
 ---
 
 ## 📌 Summary
+
 - Every MAP type is defined as a descriptor composed of a `TypeHeader` and a `XxxType`
 - Descriptors are holons and live in schemas
 - Descriptor types are themselves described by meta-descriptors
