@@ -8,9 +8,9 @@ The MAP Type System represents **all types as holons**. This includes the types 
 
 Each MAP type descriptor consists of:
 
-1. \*\*📄 \*\***`TypeHeader`** — shared metadata for all types, such as name, label, base type, and version
-2. \*\*📄 \*\***`XxxType`** — specialized holon with type-specific fields (e.g. `PropertyType`, `HolonType`)
-3. \*\*📄 Optional \*\***`ValueType`** — defines scalar constraints when describing scalar-based data
+1. 📄 **`TypeHeader`** — shared metadata for all types, such as name, label, base type, and version
+2. 📄 **`XxxType`** — specialized holon with type-specific fields (e.g. `PropertyType`, `HolonType`)
+3. 📄 Optional **`ValueType`** — defines scalar constraints when describing scalar-based data
 
 Together, these elements describe a MAP Type. They are linked together via relationships like:
 
