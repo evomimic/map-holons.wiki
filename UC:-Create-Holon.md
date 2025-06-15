@@ -8,10 +8,8 @@
 
 **Post-conditions:**
 
-* The request to create a new holon has been canceled and there are no changes to the persistent state.
-* OR...
-    * A new holon has been persisted in the system 
-    * Holons have been added to relationships that the newly created holon is the SOURCE_FOR
+* A new holon has been persisted in the system and Holons have been added to relationships that the newly created holon is the SOURCE_FOR 
+* OR... The request to create a new holon has been canceled and there are no changes to the persistent state.
 
 **Assumptions:**
 
