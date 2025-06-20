@@ -55,20 +55,116 @@ This flow is followed when the Human Agent selects `Cancel` from the `Select Rel
 
 
 ### Visualizers
-This use case requires the following DAHN visualizers:
-- [ ] _**String Property Visualizer and Editor**_
-- [ ] _**Integer Property Visualizer and Editor**_
-- [ ] _**Boolean Property Visualizer and Editor**_
-- [ ] _**Value Array Property Visualizer and Editor**_
-- [ ] _**Holon Collection Visualizer (single-instance)**_
-- [ ] _**Holon Collection Visualizer (list)**_
-- [ ] _**Holon Collection Selector (single-select)**_
-- [ ] _**Holon Collection Selector (multi-select)**_
-- [ ] _**Single-Action Visualizer (button)**_
-- [ ] _**Action Selector (menu)**_
-- [ ] _**Node Visualizer and Editor**_
-- [ ] _**String Property Visualizer**_
+## 🔧 **Implementation Notes – Create Holon Use Case**
 
+### 🎯 **Architectural Purpose**
+This use case serves as the first complete end-to-end demonstration of the **DAHN dynamic, adaptive interface architecture**. It exercises the full visualizer hierarchy and the DAHN Selector Function, and it introduces runtime composition of views based on holon metadata.
+
+Specifically, this use case will:
+- Instantiate all major visualizer types (Canvas, Node, Property, Action)
+- Drive UI construction using the **DAHN Selector Function**
+- Use a **HolonType descriptor** to generate an appropriate interface for editing and submitting a new holon
+- Set the groundwork for dynamic personalization and future integration with holon dances
+
+---
+
+### 🧩 **Visualizer Usage Overview**
+
+| Visualizer Type         | Usage in This Flow                                                        |
+|-------------------------|---------------------------------------------------------------------------|
+| **Canvas Visualizer**   | Already instantiated by View MAP Home Page; persists through this flow   |
+| **Action Visualizer**   | Renders form-level actions like "Submit", "Cancel", and "Add Related Holons" |
+| **Node Visualizer**     | Renders the editable holon instance based on selected HolonType          |
+| **Property Visualizer** | Used for each editable property, chosen based on property descriptor     |
+| **Collection Visualizer** | Used for selecting related holons in 1-to-many relationships (Issue #132) |
+| **Graph Visualizer**    | *Not required for MVP* but relevant for future visual graph context      |
+
+---
+
+### 🧠 **Selector Function Behavior**
+
+Once the user selects a HolonType, the **DAHN Selector Function** is invoked to:
+- Choose the appropriate **Node Visualizer** for the holon type
+- For each property, choose a **Property Visualizer** based on its data type and metadata
+- Choose **Action Visualizers** for available form commands
+- (Optionally) Choose a **Collection Visualizer** for adding related holons
+
+This runtime selection ensures the interface is assembled from modular parts based on metadata — no hardcoded form layouts or static UI definitions.
+
+---
+
+### 🏗 **Runtime Construction Flow (Simplified)**
+
+1. **From the MAP Home Page**, the user selects “Create New Holon”  
+   → Action Visualizer triggers the start of this use case
+
+2. **System** presents the **Select Holon Type Dialog**  
+   → A Collection Visualizer displays available HolonTypes with Action Visualizer buttons for selection
+
+3. **User selects a HolonType**  
+   → System fetches its descriptor and uses the **Selector Function** to:
+   - Choose a Node Visualizer for the form layout
+   - Choose Property Visualizers for each defined property
+   - Choose Action Visualizers for “Submit” and “Cancel”
+   - Optionally display “Add Related Holons” controls for applicable relationships
+
+4. **User enters property values**, optionally adds related holons (see Alternate Flow)
+
+5. **User clicks Submit**  
+   → Action Visualizer collects values, validates them, and invokes the appropriate MAP API to create the holon
+
+6. **System** persists the new holon and any staged relationships, then confirms success
+
+---
+
+### 🧪 **Initial Visualizer Selection Example**
+
+```json
+{
+  "nodeVisualizers": {
+    "default": "HolonNodeVisualizer"
+  },
+  "propertyVisualizers": {
+    "string": "TextInputPropertyVisualizer",
+    "enum": "DropdownPropertyVisualizer",
+    "date": "DatePickerPropertyVisualizer"
+  },
+  "actionVisualizers": {
+    "default": "MaterialActionBar"
+  },
+  "collectionVisualizers": {
+    "default": "HolonSelectorList"
+  }
+}
+```
+
+---
+
+### 🔄 **Alternate Flow Support (Issue #132)**
+
+When the user selects “Add Related Holons”:
+- The system presents a **Collection Visualizer** of eligible related holons
+- The user multi-selects one or more entries (or cancels)
+- The system stages the selected relationships but does not persist until the main form is submitted
+
+> This allows us to demonstrate dynamic subview injection and relationship-aware selection logic.
+
+---
+
+### 🛠 **Personalization/Adaptivity (Optional for MVP)**
+
+Scaffold for future expansion:
+- Selector Function may optionally check for:
+  - Agent-specific visualizer preferences
+  - Crowd-sourced visualizer affinity data
+- Property ordering may be influenced by **salience scores**
+- Personalization controls may appear in the Node or Canvas Visualizers, even if not fully functional
+
+---
+
+### 🔗 **Preceding and Downstream Use Cases**
+- **Preceded by:** View MAP Home Page
+- **May lead to:** View Holon Details, Edit Holon, or other post-creation flows
 
 ## Github Issues
 
