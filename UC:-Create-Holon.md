@@ -54,30 +54,65 @@ This flow is followed when the Human Agent selects `Cancel` from the `Select Rel
 
 
 
-### Visualizers
 ## 🔧 **Implementation Notes – Create Holon Use Case**
 
 ### 🎯 **Architectural Purpose**
 This use case serves as the first complete end-to-end demonstration of the **DAHN dynamic, adaptive interface architecture**. It exercises the full visualizer hierarchy and the DAHN Selector Function, and it introduces runtime composition of views based on holon metadata.
 
 Specifically, this use case will:
-- Instantiate all major visualizer types (Canvas, Node, Property, Action)
+- Instantiate all major visualizer types (Canvas, Node, Property, Action, Value Type)
 - Drive UI construction using the **DAHN Selector Function**
-- Use a **HolonType descriptor** to generate an appropriate interface for editing and submitting a new holon
+- Use a **HolonType descriptor** with its PropertyTypes (which reference ValueTypes) to generate an appropriate interface for editing and submitting a new holon
 - Set the groundwork for dynamic personalization and future integration with holon dances
 
 ---
 
 ### 🧩 **Visualizer Usage Overview**
 
-| Visualizer Type         | Usage in This Flow                                                        |
-|-------------------------|---------------------------------------------------------------------------|
-| **Canvas Visualizer**   | Already instantiated by View MAP Home Page; persists through this flow   |
-| **Action Visualizer**   | Renders form-level actions like "Submit", "Cancel", and "Add Related Holons" |
-| **Node Visualizer**     | Renders the editable holon instance based on selected HolonType          |
-| **Property Visualizer** | Used for each editable property, chosen based on property descriptor     |
-| **Collection Visualizer** | Used for selecting related holons in 1-to-many relationships (Issue #132) |
-| **Graph Visualizer**    | *Not required for MVP* but relevant for future visual graph context      |
+| Visualizer Type           | Usage in This Flow                                                                 |
+|---------------------------|------------------------------------------------------------------------------------|
+| **Canvas Visualizer**     | Already instantiated by View MAP Home Page; persists through this flow            |
+| **Action Visualizer**     | Renders form-level actions like "Submit", "Cancel", and "Add Related Holons"      |
+| **Node Visualizer**       | Renders the editable holon instance based on selected HolonType                   |
+| **Property Visualizer**   | Used for each editable property; wraps and contextualizes the Value Type Visualizer |
+| **Value Type Visualizer** | Renders the input control based on the property's referenced ValueType             |
+| **Collection Visualizer** | Used for selecting related holons in 1-to-many relationships (Issue #132)          |
+| **Graph Visualizer**      | *Not required for MVP* but relevant for future visual graph context               |
+
+---
+
+### Visualizer Hierarchy
+
+Canvas Visualizer (DAHN-2D Canvas Visualizer)
+│
+├── Action Visualizer (Page-Level Actions)
+│   ├── "Cancel"
+│   └── "Submit"
+│
+└── Node Visualizer (HolonNodeVisualizer or Type-Specific)
+    │
+    ├── Property Visualizer: "name"
+    │   └── Value Type Visualizer: ShortString (TextInput)
+    │
+    ├── Property Visualizer: "description"
+    │   └── Value Type Visualizer: MarkdownString (MarkdownEditor)
+    │
+    ├── Property Visualizer: "isActive"
+    │   └── Value Type Visualizer: Boolean (RadioButtons or Toggle)
+    │
+    ├── Property Visualizer: "createdOn"
+    │   └── Value Type Visualizer: Date (DatePicker)
+    │
+    ├── Property Visualizer: "profileImage"
+    │   └── Value Type Visualizer: Image (ImageUploader/Preview)
+    │
+    ├── Collection Visualizer: "tags" (if multi-valued)
+    │   └── Value Type Visualizer: Enum/String (MultiSelectDropdown)
+    │
+    └── Related Holon Section(s)
+        ├── Action Visualizer: "Add Related Holons"
+        └── Collection Visualizer: Related Holon Selector
+
 
 ---
 
@@ -85,7 +120,9 @@ Specifically, this use case will:
 
 Once the user selects a HolonType, the **DAHN Selector Function** is invoked to:
 - Choose the appropriate **Node Visualizer** for the holon type
-- For each property, choose a **Property Visualizer** based on its data type and metadata
+- For each PropertyType:
+  - Select a **Property Visualizer** to contextualize the field (labeling, layout, etc.)
+  - Select a **Value Type Visualizer** based on the referenced ValueType (e.g., ShortString, MarkdownString, Boolean)
 - Choose **Action Visualizers** for available form commands
 - (Optionally) Choose a **Collection Visualizer** for adding related holons
 
@@ -104,7 +141,9 @@ This runtime selection ensures the interface is assembled from modular parts bas
 3. **User selects a HolonType**  
    → System fetches its descriptor and uses the **Selector Function** to:
    - Choose a Node Visualizer for the form layout
-   - Choose Property Visualizers for each defined property
+   - For each property:
+     - Choose a Property Visualizer
+     - Choose and embed the appropriate Value Type Visualizer
    - Choose Action Visualizers for “Submit” and “Cancel”
    - Optionally display “Add Related Holons” controls for applicable relationships
 
@@ -125,9 +164,15 @@ This runtime selection ensures the interface is assembled from modular parts bas
     "default": "HolonNodeVisualizer"
   },
   "propertyVisualizers": {
-    "string": "TextInputPropertyVisualizer",
-    "enum": "DropdownPropertyVisualizer",
-    "date": "DatePickerPropertyVisualizer"
+    "default": "LabeledFormFieldPropertyVisualizer"
+  },
+  "valueTypeVisualizers": {
+    "ShortString": "TextInputValueTypeVisualizer",
+    "MarkdownString": "MarkdownEditorValueTypeVisualizer",
+    "Boolean": "ToggleSwitchValueTypeVisualizer",
+    "Integer": "NumericInputValueTypeVisualizer",
+    "Date": "DatePickerValueTypeVisualizer",
+    "Image": "ImageUploaderValueTypeVisualizer"
   },
   "actionVisualizers": {
     "default": "MaterialActionBar"
