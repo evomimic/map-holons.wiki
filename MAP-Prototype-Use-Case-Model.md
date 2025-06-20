@@ -1,16 +1,20 @@
 This is the home page for initial MAP prototype's Use Case Model. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. 
 
-## Basic Idea
-* A Graph Visualizer interface for the MAP that allows human agents to visualize MAP holons as _nodes_ and holon relationships as _links_ with dynamic layout generation.
-* Incrementally bootstrap presentation/interaction capabilities in parallel with the development of more zome functionality
+This prototype is our starting point for proving the DAHN model: that views are constructed at runtime via the Selector Function, and composed from modular visualizers. We’re not just building a Human Interface — we’re demonstrating the viability of DAHN’s decentralized, adaptive interface architecture, starting with a real flow.
+
+From the beginning, we want to:
+* Instantiate all major visualizer types (Canvas, Node, Property, Action)
+* Select visualizers dynamically at runtime based on holon metadata
+* Drive selection via an initial DAHN Selector Function, even if it’s basic
+* Demonstrate how visualizer selection and personalization can evolve without centralized UI design
+
 
 ### Basic Capabilities
 
 * Standalone (i.e., Canvas-level) Actions
   * Create (an empty) Holon
-  * View holon graphs (with MAP holons as _nodes_ and MAP holon relationships as _links_)
-    * ability to display a label on a node (e.g., the holon's key)
-    * Ability to display a label on a link (e.g., the relationship name)
+  * View Existing Holons
+  * Select/View Holon with Edit Option
 * Holon-Level Actions:
   * View and Select Actions for a Holon (adjacent possible dances)
   * View Details (i.e., view the properties of a holon)
