@@ -38,5 +38,87 @@ MAP Home Page:
 
 * See [images folder](https://github.com/evomimic/map-proto1/tree/main/images) for **MAP Icon** and **DAHN Icon** images.
 
+## 🔧 **Implementation Notes – View MAP Home Page**
 
+### 🎯 **Architectural Purpose**
+This use case initializes the DAHN interface and demonstrates the runtime selection of the **Canvas Visualizer**, including:
+- The first invocation of the **DAHN Selector Function** to choose the appropriate Canvas Visualizer
+- Instantiation of **Action Visualizers** to render the launch point actions
+- Optional display of **user-level personalization options** (e.g., theme, locale, timezone)
+- Setup of the **design system** context for all child visualizers
+
+It serves as the **root of the visualizer hierarchy** for all subsequent use cases.
+
+---
+
+### 🧩 **Visualizer Usage Overview**
+
+| Visualizer Type       | Usage in This Flow                                              |
+|-----------------------|-----------------------------------------------------------------|
+| **Canvas Visualizer** | Selected via DAHN Selector Function; hosts the MAP Home Page    |
+| **Action Visualizer** | Renders the available launch actions as buttons, cards, or menu items |
+| **Node/Collection/Property Visualizers** | *Not required* in this use case, but will be used by downstream views |
+| **Graph Visualizer**  | *Optional* (could be used to show a personal dashboard or recent activity graph in future iterations) |
+
+---
+
+### 🧠 **Selector Function Behavior**
+
+The **DAHN Selector Function** will:
+- Choose a **Canvas Visualizer** (initially, `DAHN-2D Canvas Visualizer`)
+- Select an **Action Visualizer** for the toolbar or main action area
+- Set up the context for:
+  - Current design system
+  - Locale and timezone
+  - Adaptive control settings (if applicable)
+
+> Even if the initial selection is hardcoded, the architectural pathway must be dynamic to support future alternate canvases or design systems (e.g., VR Canvas, Gaming Canvas).
+
+---
+
+### 🏗 **Runtime Construction Flow (Simplified)**
+
+1. **System startup:** MAP app initializes
+2. **Selector Function:**
+   - Selects and instantiates a **Canvas Visualizer**
+   - Injects a launch action panel via **Action Visualizer**
+   - Applies user profile context (theme, locale, timezone)
+3. **User sees:** The MAP Home Page with available launch actions:
+   - View Existing Holon Types
+   - Create New Holon Type
+   - Create New Holon
+   - View Holons Graph
+4. **User selects** an action, which launches the corresponding downstream use case (e.g., Create Holon)
+
+---
+
+### 🧪 **Initial Visualizer Selection Example**
+
+```json
+{
+  "canvasVisualizers": {
+    "default": "DAHN2DCanvasVisualizer"
+  },
+  "actionVisualizers": {
+    "homePageActions": "MaterialHomeActionGrid"
+  }
+}
+```
+
+---
+
+### 🛠 **Personalization/Adaptivity **
+
+Seed-level implementation may include:
+- Display of current design system and locale (even if not switchable)
+- Basic personalization control UI placeholder on the Canvas
+- Memory of agent's previously selected Canvas Visualizer (for later replay/return)
+
+---
+
+### 🔄 **Integration with Downstream Use Cases**
+Each launch action from this Home Page kicks off a distinct use case (e.g., **Create Holon**), which:
+- Initializes a new Canvas View or sub-view
+- May reuse the current Canvas Visualizer or launch a new one
+- Triggers the Selector Function again to build out a new visualizer hierarchy
 
