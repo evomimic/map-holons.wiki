@@ -16,9 +16,9 @@
 ## Main Flow
 
 1. This use case starts when a Human Agent selects _Create Holon_ from the MAP Home Page. 
-2. The system responds by presenting a `Select Holon Type Dialog Box`. This dialog box presents a scrollable list of HolonTypes and prompts the agents to select one.
+2. The system responds by presenting a `Select Holon Type Dialog Box`. This dialog box presents a scrollable list of HolonTypes and prompts the agents to select one as well as a `Create New Type` option
 2. The Human Agent selects the desired Holon Type.
-2. The system responds by presenting a `Holon Node Visualizer` that:
+3. If the Human Agent selected `Create New Type`, follow _**Alternate Flow: Create New Typ**_e to create a new Holon Type. Otherwise, The system responds by presenting a `Holon Node Visualizer` that:
 * displays the various properties of the selected Holon Type and makes them available for editing via type-specific Property Visualizers
 * displays the various relationship types that the selected HolonType is a SOURCE_FOR and offers an `Add Related Holons` command for each. [Issue #132]((https://github.com/evomimic/map-holons/issues/132))
 8. The agent can add values for one or more properties or selects `Add Related Holons` for a relationship. If the latter, follow _**Alternate Flow: Add Related Holon**_. When all desired properties have been added, the agent selects Submit
@@ -27,6 +27,9 @@
 
 
 ## Alternate Flows
+
+### Alternate Flow: Create New Type
+This flow is followed when the Human Agent selects `Create New Type`. The context will make it clear what kind of new type (HolonType, PropertyType, ValueType, RelationshipType, ActionType) is being created. 
 
 ### Alternate Flow: Add Related Holon -- [Issue #132]((https://github.com/evomimic/map-holons/issues/132))
 This flow is followed when the Human Agent selects `Add Related Holons` for a specific relationship.
