@@ -139,7 +139,8 @@ pub enum DanceTestStep {
 
 Each test step generally invokes one or more dances. 
 
-DancesTestCase
+### DancesTestCase
+
 Each test case is defined by an instance of DancesTestCase:
 
 ```
@@ -147,16 +148,55 @@ pub struct DancesTestCase {
     pub name: String,
     pub description: String,
     pub steps: VecDeque<DanceTestStep>,
+    pub test_session_state: TestSessionState,
+}
+
+
+pub struct TestSessionState {
+    transient_holons: SerializableHolonPool,
 }
 ```
 
-Notice that the test case defines a sequential set of steps. DancesTestCase offers a set of add_xxx_step methods that allow test steps to be added to the test case, where xxx specifies a particular a specific test step. For example, the following method adds a stage_holon_step to test case.
+Including `test_session_state` in the `DancesTestCase` allows the TransientHolons created by a fixture to be passed from the `fixture_context` into the `test_context`. As part of its initialization sequence, the `rstest_dance_tests` function initializes its `test_context` from the `test_session_state`. This means the `test_context's` TransientHolonManager will start with its HolonPool in the same state as the `fixture_context's` HolonPool. **_Key Takeaway: any TransientReferences created by the fixture are resolvable within the test_context_**. However, the fixtures Nursery is NOT passed into the test context. This means that StagedReferences created in the fixture are NOT resolvable in the `test_context`. For this reason, _**fixtures should NOT, themselves, stage any holons.**_
+
+Notice that the test case defines a sequential set of steps. `DancesTestCase` offers a set of `add_xxx_step` methods that allow test steps to be added to the test case, where xxx specifies a particular a specific test step. For example, the following method adds a stage_holon_step to test case.
 
 ```
-pub fn add_stage_holon_step(&mut self, holon: Holon) -> Result<(), HolonError> {
+ pub fn add_stage_holon_step(&mut self, holon: TransientReference) -> Result<(), HolonError> {
         self.steps.push_back(DanceTestStep::StageHolon(holon));
         Ok(())
     }
+```
+
+Notice the holon to be staged is identified via its TransientReference. Since this reference will resolve in the test_context, the test_stage_new_holon function can resolve that reference during test execution. 
+
+### DanceTestExecutionState
+
+```
+pub struct DanceTestExecutionState<C: ConductorDanceCaller> {
+    context: Arc<dyn HolonsContextBehavior>,
+    pub dance_call_service: Arc<DanceCallService<C>>,
+    pub created_holons: BTreeMap<MapString, Holon>,
+}
+```
+
+### TestReference
+
+`TestReferences` are created by fixtures. They are used to pass references to holons created in prior test steps to be passed into subsequent test steps. For example, the `simple_stage_new_from_clone_fixture`:
+
+1. Stages several holons into the fixture's Nursery
+2. Adds a `stage_new_from_clone_step` to the TestCase that (during execution phase) will stage a new holon that is a clone of one of the previously staged holons.
+2. Adds a stageClones the staged holon
+3. , Phase 2 clones a saved holon, changes some of its\n\
+        properties, adds a relationship, commits it and then compares essential content of existing \n\
+        holon and cloned holon
+
+```
+pub enum TestReference {
+    SavedHolon(MapString),
+    StagedHolon(StagedReference),
+    TransientHolon(TransientReference),
+}
 ```
 
 
