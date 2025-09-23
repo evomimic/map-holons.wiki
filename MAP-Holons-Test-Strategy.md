@@ -141,16 +141,23 @@ Each test step generally invokes one or more dances.
 
 DancesTestCase
 Each test case is defined by an instance of DancesTestCase:
+
+```
 pub struct DancesTestCase {
     pub name: String,
     pub description: String,
     pub steps: VecDeque<DanceTestStep>,
 }
+```
 
 Notice that the test case defines a sequential set of steps. DancesTestCase offers a set of add_xxx_step methods that allow test steps to be added to the test case, where xxx specifies a particular a specific test step. For example, the following method adds a stage_holon_step to test case.
+
+```
 pub fn add_stage_holon_step(&mut self, holon: Holon) -> Result<(), HolonError> {
         self.steps.push_back(DanceTestStep::StageHolon(holon));
         Ok(())
     }
+```
 
-Tryorama Tests
+
+# Tryorama Tests (TBD)
