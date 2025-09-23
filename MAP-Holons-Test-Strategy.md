@@ -172,12 +172,14 @@ Notice the holon to be staged is identified via its TransientReference. Since th
 
 ### Referencing Holons Staged or Saved within a Test Case Execution
 
-Some test cases require the ability to refer to holons staged or saved in earlier test steps. For example, suppose I want to add related holons (either staged or saved) to a holon staged in a prior step. Likewise, in the stage_new_from_clone test case we want to test the ability so clone a transient holon, staged holon, and saved holon (to make sure all three possibilities are tested). 
+Some test cases require the ability to refer to holons staged or saved in earlier test steps. For example, suppose I want to add related holons (either staged or saved) to a holon staged in a prior step. Likewise, in the `stage_new_from_clone` test case we want to test the ability so clone a transient holon, staged holon, and saved holon (to make sure all three possibilities are tested). 
 
 The fixture doesn't know what temporary id the test executor will assign for the holons staged during the test, nor does it know what HolonId will be assigned by holochain for holons committed to the DHT during the test. **_So how can it pass references to those holon to subsequent steps it is adding to the test case?_**
 
 
-### DanceTestExecutionState
+### Current Approach: Test References and DanceTestExecutionState
+
+Our current solution was implemented prior to the introduction of the TransientHolonManager. This section describes the current approach and is then followed by a proposed approach.
 
 ```
 pub struct DanceTestExecutionState<C: ConductorDanceCaller> {
@@ -194,7 +196,7 @@ pub struct DanceTestExecutionState<C: ConductorDanceCaller> {
 1. Stages several holons into the fixture's Nursery
 2. Adds a `stage_new_from_clone_step` to the TestCase that (during execution phase) will stage a new holon that is a clone of one of the previously staged holons.
 2. Adds a stageClones the staged holon
-3. , Phase 2 clones a saved holon, changes some of its\n\
+3. Phase 2 clones a saved holon, changes some of its\n\
         properties, adds a relationship, commits it and then compares essential content of existing \n\
         holon and cloned holon
 
