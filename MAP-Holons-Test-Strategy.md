@@ -170,6 +170,13 @@ Notice that the test case defines a sequential set of steps. `DancesTestCase` of
 
 Notice the holon to be staged is identified via its TransientReference. Since this reference will resolve in the test_context, the test_stage_new_holon function can resolve that reference during test execution. 
 
+### Referencing Holons Staged or Saved within a Test Case Execution
+
+Some test cases require the ability to refer to holons staged or saved in earlier test steps. For example, suppose I want to add related holons (either staged or saved) to a holon staged in a prior step. Likewise, in the stage_new_from_clone test case we want to test the ability so clone a transient holon, staged holon, and saved holon (to make sure all three possibilities are tested). 
+
+The fixture doesn't know what temporary id the test executor will assign for the holons staged during the test, nor does it know what HolonId will be assigned by holochain for holons committed to the DHT during the test. **_So how can it pass references to those holon to subsequent steps it is adding to the test case?_**
+
+
 ### DanceTestExecutionState
 
 ```
