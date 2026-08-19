@@ -1,5 +1,7 @@
 **Description:** This use case enables a Human Agent to view a selected holon. In the initial prototype, this consists of displaying the list of properties for this holon. In the future, this visualizer will also display the actions offered by this holon and the relationships in which it participates. Alternate visualizers will also be available.  
 
+
+
 **Actor:** Human Agent
 
 **Preconditions:**
